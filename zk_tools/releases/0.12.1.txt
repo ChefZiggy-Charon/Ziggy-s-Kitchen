@@ -1,0 +1,33 @@
+Ziggy's Kitchen 0.12.1 released 2026-11-29 22:46 (was 0.12.0)
+zip: ziggys_kitchen-0.12.1.zip (2,494,803 bytes, 21 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.12.0-before-0.12.1.zip
+held files moved to: Claude outputs/_to_delete/released_0.12.1
+
+held entries:
+  cleaver.py 49124217 — incremental prepare on depsgraph updates, numpy + throttled counts, cheaper click / sliced box select, key-map items only while a cut is on, _stats counters (Cleaver overhead reduction 2026-11-29)
+  cleaver.py 582b0f7e — overhead reduction (held earlier) + Snap off once for old files, Shy Mode only on the tray (Cleaver overhead + round 2026-11-29)
+  sieve.py fa0f9a41 — Max Piece 1-10 m in 0.1 m steps (default 9.5), Clear Collision and Report button, info icon after the title (Cleaver overhead + round 2026-11-29)
+  core.py 8d000b45 — HEADER_INFO: a tool can put an info button right after its title (Sieve); panels carry zk_title (Cleaver overhead + round 2026-11-29)
+
+md5s:
+  __init__.py 8b0083da2bcb2ea1907de60af7bef02a
+  balance_scale.py 48ff4e0dee67d665dbaa126464de74d2
+  blender_manifest.toml 60a6564d36fcd1ce778f1f94164ea42d
+  broom.py 41c869e4ccb93b04faf34527f8b58271
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py 582b0f7e325d06436b440362fec9662e
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py 8d000b45f96d292ba6d0a04430262527
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py f0b1b411fee27164f80f1fae14c53923
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py cdcb5ee8060c25d0040cf4827c00c254
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 2b9e6a16c4c3d0f8395d61723eb46451
+  mm_texmatch.py 38396002f70b9e29a0f6202715cec531
+  mm_threemf.py 8ff291120563eeeef5300fdfde1a9ab0
+  model_monkey.py 40e95af05cb66e0c446c58dc7ce6b971
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py fa0f9a415b3147beb23e69a2fc625ef4
+  the_pass.py a9ecd983098542bbe262e9c77a91250e
+  z_referee.py 3183a8385e4162181bb02c0035ee98c6

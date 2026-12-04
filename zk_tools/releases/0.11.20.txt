@@ -1,0 +1,28 @@
+Ziggy's Kitchen 0.11.20 released 2026-11-25 03:34 (was 0.11.19)
+zip: ziggys_kitchen-0.11.20.zip (2,445,095 bytes, 18 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.11.19-before-0.11.20.zip
+held files moved to: Claude outputs/_to_delete/released_0.11.20
+
+held entries:
+  cleaver.py 2ad2d4b8 — render_init/complete run in the render thread: nothing made or tagged there (Cut Final Renders crash); materials kept ready while Cut Final Renders is on; undo skips rewriting unchanged scene numbers; box select checks the parts' vertices inside the cut and works with the Transform tool's drag (Cleaver render-thread fix 2026-11-25)
+  sieve.py e0b7d859 — Split Long Cables: power / bytebeat / pipe lines over Max Piece (10 m) cut into equal pieces end to end (Base Builder rig kept), teleport cables left alone, Show Cuts preview, Selected Only (Sieve Split Long Cables 2026-11-24)
+
+md5s:
+  __init__.py 424e702cfb45893dc39ea000167d1838
+  balance_scale.py 48ff4e0dee67d665dbaa126464de74d2
+  blender_manifest.toml 5a257e187819be45293d6684d8079063
+  broom.py 41c869e4ccb93b04faf34527f8b58271
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py 2ad2d4b88797ad1c70768d526c0df0b6
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py e026965c0844efe98cf00535dedff920
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py f0b1b411fee27164f80f1fae14c53923
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py cdcb5ee8060c25d0040cf4827c00c254
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 2b9e6a16c4c3d0f8395d61723eb46451
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py e0b7d85995b18aac7e45576592d77b8e
+  the_pass.py a9ecd983098542bbe262e9c77a91250e
+  z_referee.py 3183a8385e4162181bb02c0035ee98c6

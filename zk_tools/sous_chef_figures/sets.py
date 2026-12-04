@@ -1,0 +1,9 @@
+SETS={
+ 'ANOMALY':['Ast1R','TorsoAstroNew','ChestAstro_XR','_AstroNeck_XA','WristsAstro','L_GlovesAstro','R_GlovesAstro','LegsAstronaut','SuitBelt_1','BootsAstronaut'],
+ 'GEK':['GekHeadSkinny','EyesGek','_ChestGek_XR','GekShirt','_GekNeck_XA','WristsGek','R_GlovesGek','L_GlovesGek','GekLegs','GekFeet'],
+ 'KORVAX':['HeadK_1','TorsoVanilla','_ChestVan_XR','_VanillaNeck_XA','WristsVanilla','L_GlovesVanilla','R_GlovesVanilla','LegsVanilla','BeltVanilla','BootsVanilla'],
+ 'VYKEEN':['WarOrc','OrcEyes','TorsoVyk','ChestVykXL4','_VykNeck_XV','WristsVyk','L_GlovesVyk','R_GlovesVyk','LegsVyk1','BootsVyk'],
+ 'TRAVELLER':['Head_Default','_Eyes_Default','Mouth_Default','FourthBodyNew','_ChestFourth_XR','_FourthNeck_XA','WristsFourth','L_GlovesFourth','R_GlovesFourth','FourthLegs','FourthBootsNew'],
+ 'AUTOPHAGE':['BHeadBase','B1Hoodup','neckconnector1','RobotTorso','RobotArms','_Robot1Neck_XA','RoboConnectArms','RoboConnectTorso','BWrists','L_GlovesB','R_GlovesB1','RoboLegs','RoboConnectLegs','RobotBoots','RobotFeet','RoboShellChest','RoboShellLegs','RoboShellBoots'],
+ 'ARMOURED':['AstGHelm','TorsoAstroNew','ChestAstro_XR','_AstroNeck_XA','WristsAstro','L_GlovesAstro','R_GlovesAstro','LegsAstronaut','SuitBelt_1','BootsAstronaut'],
+}

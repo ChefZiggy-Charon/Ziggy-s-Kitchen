@@ -1,0 +1,26 @@
+Ziggy's Kitchen 0.11.14 released 2026-11-22 20:52 (was 0.11.13)
+zip: ziggys_kitchen-0.11.14.zip (2,412,000 bytes, 17 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.11.13-before-0.11.14.zip
+held files moved to: Claude outputs/_to_delete/released_0.11.14
+
+held entries:
+  broom.py f52ead47 — ring top above every overlapped floor tile (real thickness), inside corners closed (tuck a gap tile, wall-side gap edges snap to the wall), Picked room shape (walls round selected floor tiles) (The Broom round 8 2026-11-22)
+
+md5s:
+  __init__.py c0b783ea49a75d8d11cd850478728ae5
+  balance_scale.py 48ff4e0dee67d665dbaa126464de74d2
+  blender_manifest.toml cf9c8d1d696ef432623204e5dbc71f6f
+  broom.py f52ead4755c85620103005fd428d2fda
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py e026965c0844efe98cf00535dedff920
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py f0b1b411fee27164f80f1fae14c53923
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py 84c9f4bb7699e78e065cebd9bacdd207
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 2b9e6a16c4c3d0f8395d61723eb46451
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py 789c3479e754e184ecf92aa78c3819c2
+  the_pass.py 1d37c90f6db3d6de20c2f936060ead21
+  z_referee.py 3183a8385e4162181bb02c0035ee98c6

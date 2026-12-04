@@ -1,0 +1,30 @@
+# Workflow state (HOLD AND COMMIT)
+Claude outputs/
+unreleased/
+HELD.md
+held.json
+_to_delete/
+_release_backups/
+pass_tmp/
+work_*/
+
+# Third-party / large / test material
+real_floor_meshes.json
+glb_r9/
+bbe_*_src/
+Test_Data/
+*.blend
+*.blend1
+*.zip
+*.rar
+*.nmsship
+
+# Personal / machine specific
+preferences.json
+*.hg
+
+# Python / OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

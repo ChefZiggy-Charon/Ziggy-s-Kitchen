@@ -1,0 +1,26 @@
+Ziggy's Kitchen 0.11.5 released 2026-11-18 00:55 (was 0.11.4)
+zip: ziggys_kitchen-0.11.5.zip (163,257 bytes, 13 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.11.4-before-0.11.5.zip
+held files moved to: Claude outputs/_to_delete/released_0.11.5
+
+held entries:
+  core.py abc80013 — Main header: forward eye right of Solo (hides when narrow, after the version); main panel is header-only; fixed-panel support (The Pass pinned under main) (UI header task 2026-11-17)
+  forward.py f0b1b411 — Forward indicator: Fighter only (other ship styles removed) (UI header task 2026-11-17)
+  __init__.py b7f22ac4 — forward_ship setting removed; The Pass registered as a fixed panel (FIXED) (UI header task 2026-11-17)
+  the_pass.py 9c9357e4 — Order Up! moved into The Pass header (red hidden count beside it); rest stays in the panel (UI header task 2026-11-17)
+  the_pass.py 77d4362e — Floating Order Up! button, lower-right of the viewport (gizmo): 75% opacity slider, solid on hover, follows N sidebar and heads-up toggle, hidden while the Kitchen Window D-pad is up; red hidden-parts badge (UI header task 2026-11-17)
+
+md5s:
+  __init__.py b7f22ac402d1cbbb9073ed787dcfe55a
+  balance_scale.py 306340c0bbe318843c1ba1b9232ee758
+  blender_manifest.toml 8349dc2410eb9eef0f2132f4e96bdfb1
+  chopping_board.py 8c89257c3f5adbd730fbbb860b3a4fa1
+  core.py abc8001342899fbec31f5110d216ca7e
+  dpad.py fe5ec30f1bff7ca93db26903e6973b52
+  forward.py f0b1b411fee27164f80f1fae14c53923
+  kitchen_window.py d7e84b07c8fa1553acc77fa542c579a3
+  mesh_curves.py 2b9e6a16c4c3d0f8395d61723eb46451
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py 6b90ce5ca4a02ffcfd73ff45e3f894cd
+  the_pass.py 77d4362e200683945d52ec0a2529ff45
+  z_referee.py 3183a8385e4162181bb02c0035ee98c6

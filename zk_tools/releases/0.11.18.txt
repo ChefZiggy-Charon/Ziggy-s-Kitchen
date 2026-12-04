@@ -1,0 +1,32 @@
+Ziggy's Kitchen 0.11.18 released 2026-11-24 23:08 (was 0.11.17)
+zip: ziggys_kitchen-0.11.18.zip (2,438,020 bytes, 18 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.11.17-before-0.11.18.zip
+held files moved to: Claude outputs/_to_delete/released_0.11.18
+
+held entries:
+  cleaver.py 1ae7ec9b — click-select through the cut fixed (walks the ray, skips culled back faces, fixes the selection after Blender's own click); Cut to Selection pads 3 m and zooms in; grow/shrink (+/- on the plate, wheel over its bar, panel); plate, panel buttons and handle drags are undo steps (0.11.18 2026-11-24)
+  __init__.py 424e702c — The Pass back: show_the_pass kept in the extension's user folder (survives updates) and put back after register (0.11.18 2026-11-24)
+  broom.py 4223df88 — out of beta (no '(Beta)' in the panel title) (0.11.18 2026-11-24)
+  kitchen_window.py cdcb5ee8 — out of beta (no '(Beta)' in the panel title) (0.11.18 2026-11-24)
+  sieve.py fc73550c — out of beta (no '(Beta)' in the panel title) (0.11.18 2026-11-24)
+  the_pass.py a9ecd983 — out of beta (no '(Beta)' in the panel title) (0.11.18 2026-11-24)
+
+md5s:
+  __init__.py 424e702cfb45893dc39ea000167d1838
+  balance_scale.py 48ff4e0dee67d665dbaa126464de74d2
+  blender_manifest.toml 53ac13a0d28ccc37fb418699740532b9
+  broom.py 4223df88c0c11bf916f63bf02a6f7795
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py 1ae7ec9b50f1c10951c2d33c51486bd5
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py e026965c0844efe98cf00535dedff920
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py f0b1b411fee27164f80f1fae14c53923
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py cdcb5ee8060c25d0040cf4827c00c254
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 2b9e6a16c4c3d0f8395d61723eb46451
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py fc73550cb9a11ed94ea797b4ed0b75ce
+  the_pass.py a9ecd983098542bbe262e9c77a91250e
+  z_referee.py 3183a8385e4162181bb02c0035ee98c6

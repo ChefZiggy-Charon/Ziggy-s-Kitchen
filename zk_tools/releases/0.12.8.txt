@@ -1,0 +1,34 @@
+Ziggy's Kitchen 0.12.8 released 2026-12-01 04:42 (was 0.12.7)
+zip: ziggys_kitchen-0.12.8.zip (3,549,906 bytes, 23 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.12.7-before-0.12.8.zip
+held files moved to: Claude outputs/_to_delete/released_0.12.8
+
+held entries:
+  sous_chefs.py 13b45f20 — Sous Chefs builds the figures from an installed Base Builder Extended's reference meshes reduced to about 3,600 triangles; simple figures when BBE is not found; previews face front (Sous Chefs 4: figures from installed BBE)
+  sous_chefs.py be747421 — Sous Chefs figures are the game's own player models (14, about 7,200 triangles) from the bundled sous_chefs_figures.npz; simple figures if the file is missing; BBE reading dropped (Sous Chefs 4: game-model figures)
+  sous_chefs_figures.npz 7bbb4582 — new data file: 14 figures decoded from the game files, reduced to about 7,200 triangles (Sous Chefs 4: game-model figures)
+
+md5s:
+  __init__.py 8b855eea8e2beb3db90e215a0fc15286
+  balance_scale.py 630b68fc4ff2fa2ddf89bcbc78d275b1
+  blender_manifest.toml eefc2991db7595a098ad858199d54260
+  broom.py e45e356aec9da7d810783dd62af9454d
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py e6d899309bc5712fd071ff7d55861060
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py ee93e3a0ad12c7a8d3605b594f13990c
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py 5fc9283e9f8e974cd05a15f3d194b416
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py f930a28787ba9f021b4854362dbbff1d
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 19bbc51b46d697c0a1d4da1babc2b9a0
+  mm_texmatch.py 38396002f70b9e29a0f6202715cec531
+  mm_threemf.py 8ff291120563eeeef5300fdfde1a9ab0
+  model_monkey.py 40e95af05cb66e0c446c58dc7ce6b971
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py 902b64c50ca54c39dd6149f54268c967
+  sous_chefs.py be747421c530f9b7171fbcaccc4f9501
+  sous_chefs_figures.npz 7bbb4582298969c24ad6b8ff1903c799
+  the_pass.py 14d8d5dd09f8519c3270dee1c19d3eb3
+  z_referee.py c54a230e4105fa01562726a6eb11f7ec

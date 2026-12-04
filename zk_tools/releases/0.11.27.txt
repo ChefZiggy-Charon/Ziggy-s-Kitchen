@@ -1,0 +1,30 @@
+Ziggy's Kitchen 0.11.27 released 2026-11-26 16:10 (was 0.11.26)
+zip: ziggys_kitchen-0.11.27.zip (2,485,996 bytes, 21 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.11.26-before-0.11.27.zip
+held files moved to: Claude outputs/_to_delete/released_0.11.27
+
+held entries:
+  cleaver.py 4779695d — Saved-cuts list: two clicks on a row within 0.45 s load it (timed in _click) (Cleaver popup double-click 2026-11-27)
+
+md5s:
+  __init__.py 9499a4eb4a55fa4d58e7942fa83e118f
+  balance_scale.py 48ff4e0dee67d665dbaa126464de74d2
+  blender_manifest.toml 9ce644dec2915c5d712fabb708abf125
+  broom.py 41c869e4ccb93b04faf34527f8b58271
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py 4779695dae880c71c8d538c7a07c9b7e
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py e026965c0844efe98cf00535dedff920
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py f0b1b411fee27164f80f1fae14c53923
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py cdcb5ee8060c25d0040cf4827c00c254
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 2b9e6a16c4c3d0f8395d61723eb46451
+  mm_texmatch.py 38396002f70b9e29a0f6202715cec531
+  mm_threemf.py 8ff291120563eeeef5300fdfde1a9ab0
+  model_monkey.py 40e95af05cb66e0c446c58dc7ce6b971
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py ce23acd9719c2703e64ffb1d7efe9598
+  the_pass.py a9ecd983098542bbe262e9c77a91250e
+  z_referee.py 3183a8385e4162181bb02c0035ee98c6

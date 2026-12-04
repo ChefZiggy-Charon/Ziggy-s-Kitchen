@@ -1,0 +1,30 @@
+Ziggy's Kitchen 0.11.17 released 2026-11-24 22:23 (was 0.11.16)
+zip: ziggys_kitchen-0.11.17.zip (2,434,992 bytes, 18 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.11.16-before-0.11.17.zip
+held files moved to: Claude outputs/_to_delete/released_0.11.17
+
+held entries:
+  cleaver.py 6fd9e634 — theme axis colours for plate/planes/handles; Show Cut Planes opacity slider (Cleaver follow-up 2026-11-24)
+  cleaver.py beae9ec2 — cut in Material Preview/Rendered via a shared cut node in every material (out on OFF and while saving); plate heartbeat + restart after file load; plate steps aside for Order Up!/Sweep/D-pad (Cleaver round 2 2026-11-24)
+  broom.py 285eedfc — Materials sub-panel before Room Shape; Add/Remove Tiles keeps the picked tiles selected (not hidden with the room, found by outline when renamed) (Broom round 10 2026-11-24)
+  cleaver.py fd0f657b — BBE-style rework: key-map input (no long-running modal), mask reads scene properties, materials only while Material Preview/Rendered, pause for save/F12/undo/load, temp materials for bare/linked parts, click-select through the cut, stand back for BBE's slicer, Cut Final Renders option (Cleaver round 3 2026-11-24)
+
+md5s:
+  __init__.py 946575a9212d55561d731db61c2fe5ac
+  balance_scale.py 48ff4e0dee67d665dbaa126464de74d2
+  blender_manifest.toml a41e23c0cad6d655310242c7238baca5
+  broom.py 285eedfc19a7dc93c329c8e0122c185a
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py fd0f657b1c4ad9b822484d5abcf431b1
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py e026965c0844efe98cf00535dedff920
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py f0b1b411fee27164f80f1fae14c53923
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py 84c9f4bb7699e78e065cebd9bacdd207
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 2b9e6a16c4c3d0f8395d61723eb46451
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py 789c3479e754e184ecf92aa78c3819c2
+  the_pass.py 1d37c90f6db3d6de20c2f936060ead21
+  z_referee.py 3183a8385e4162181bb02c0035ee98c6

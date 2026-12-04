@@ -1,0 +1,3868 @@
+{
+ "schema": 1,
+ "source": "NMS scenes (zk_collision/mxml), built by tools/zk_extract_sockets.py",
+ "units": "game metres, Y-up, object space (same frame as the Base Builder's snap matrices)",
+ "types": "power = POWERLINE_CONNECTOR / POWERLINE_SOCKET references and Pylon_Out locators; bytebeat = ByteBeatWire_Out*; teleport = PortalSocket_Out*; pipe = Pipeline connection references",
+ "labels": "POWER_A-D are conventions (interchangeable terminals): BB's table where it has the part and agrees within 2 cm, else the scene's node order",
+ "variants": "keyed by the game part ID that owns the model (a part model wins over the placement scene); objects with several variants (garage doors) differ per variant",
+ "objects": {
+  "BIOROOM": {
+   "variants": {
+    "part:_BIOROOM": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       4.524227,
+       0.448605,
+       -4.563129
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -4.563129,
+       0.448605,
+       -4.524227
+      ],
+      "node": "RefSnapScene6",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -4.524227,
+       0.448605,
+       4.563129
+      ],
+      "node": "RefSnapScene7",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       4.563129,
+       0.448605,
+       4.524227
+      ],
+      "node": "RefSnapScene8",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "BUILDDOOR": {
+   "variants": {
+    "part:_BUILDDOOR": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       1.104913,
+       0.795692,
+       0.628388
+      ],
+      "node": "RefSnapScene4",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -1.104803,
+       0.795692,
+       0.628388
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       1.054383,
+       0.795692,
+       -0.367728
+      ],
+      "node": "RefSnapScene6",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -1.05444,
+       0.795692,
+       -0.367728
+      ],
+      "node": "RefSnapScene7",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "BUILDLIGHT": {
+   "variants": {
+    "part:_BUILDLIGHT": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.423789,
+       0.281734
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "BUILDLIGHT2": {
+   "variants": {
+    "part:_BUILDLIGHT2": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.423789,
+       0.281734
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "BUILDLIGHT3": {
+   "variants": {
+    "part:_BUILDLIGHT3": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.423789,
+       0.281734
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "BYTEBEAT": {
+   "variants": {
+    "part:_BYTEBEAT": [
+     {
+      "type": "power",
+      "kind": "power_socket",
+      "p": [
+       0.199467,
+       0.210113,
+       -0.581939
+      ],
+      "node": "PowerLine_ConnectorA142142",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "bytebeat",
+      "kind": "bytebeat",
+      "p": [
+       0.19631,
+       1.08971,
+       -0.46887
+      ],
+      "node": "ByteBeatWire_Out9_ (placement scene)",
+      "linksocket": false
+     }
+    ]
+   }
+  },
+  "BYTEBEATSWITCH": {
+   "variants": {
+    "part:_BYTEBEATSWITCH": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.569584,
+       0.38,
+       0.0
+      ],
+      "node": "RefSnapScene3",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.58144,
+       0.20574,
+       -0.170085
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "scene order"
+     },
+     {
+      "type": "bytebeat",
+      "kind": "bytebeat",
+      "p": [
+       0.467437,
+       0.553212,
+       0.175408
+      ],
+      "node": "ByteBeatWire_Out_ (placement scene)",
+      "linksocket": false
+     }
+    ]
+   }
+  },
+  "B_GDOOR": {
+   "variants": {
+    "part:_GDOORB0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.032936,
+       3.132273,
+       0.429052
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.032936,
+       3.132273,
+       -0.4501
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     }
+    ],
+    "part:_GDOORM0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.032936,
+       3.132273,
+       0.429052
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.032936,
+       3.132273,
+       -0.4501
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     }
+    ],
+    "part:_GDOORT0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.032936,
+       3.132273,
+       0.429052
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.032936,
+       3.132273,
+       -0.4501
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "B_GDOORB0": {
+   "variants": {
+    "part:_GDOORB0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.032936,
+       3.132273,
+       0.429052
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.032936,
+       3.132273,
+       -0.4501
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "B_GDOORM0": {
+   "variants": {
+    "part:_GDOORM0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.032936,
+       3.132273,
+       0.429052
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.032936,
+       3.132273,
+       -0.4501
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "B_GDOORT0": {
+   "variants": {
+    "part:_GDOORT0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.032936,
+       3.132273,
+       0.429052
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.032936,
+       3.132273,
+       -0.4501
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "CARBONPLANTER": {
+   "variants": {
+    "part:_CARBONPLANTER": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.218582,
+       0.075884
+      ],
+      "node": "Pylon_Out9_",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "CEILINGLIGHT": {
+   "variants": {
+    "part:_CEILINGLIGHT": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.335589,
+       -1.793279
+      ],
+      "node": "RefPowerConnection",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "CONTAINER0": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Front",
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Right",
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       -2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Back",
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "CONTAINER1": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Front",
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Right",
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       -2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Back",
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "CONTAINER2": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Front",
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Right",
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       -2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Back",
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "CONTAINER3": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Front",
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Right",
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       -2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Back",
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "CONTAINER4": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Front",
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Right",
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       -2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Back",
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "CONTAINER5": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Front",
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Right",
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       -2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Back",
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "CONTAINER6": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Front",
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Right",
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       -2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Back",
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "CONTAINER7": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Front",
+      "label": "POWER_B",
+      "label_source": "wall side"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Right",
+      "label": "POWER_A",
+      "label_source": "wall side"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       -2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Back",
+      "label": "POWER_D",
+      "label_source": "wall side"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "wall side"
+     }
+    ]
+   }
+  },
+  "CONTAINER8": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Front",
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Right",
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       -2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Back",
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "CONTAINER9": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Front",
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Right",
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       -2.711095
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Back",
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefContainerSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "CREATURE_FARM": {
+   "variants": {
+    "part:_CREATURE_FARM": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.000114,
+       0.722096,
+       2.549332
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "CREATURE_FEED": {
+   "variants": {
+    "part:_CREATURE_FEED": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.299715,
+       1.220518
+      ],
+      "node": "RefSnapScene",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "CUBEGLASS": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       2.711095
+      ],
+      "node": "TkRefCubeRoomSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Front",
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefCubeRoomSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Right",
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       -2.711095
+      ],
+      "node": "TkRefCubeRoomSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Back",
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefCubeRoomSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "CUBEROOM": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       2.711095
+      ],
+      "node": "TkRefCubeRoomSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Front",
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefCubeRoomSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Right",
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       -2.711095
+      ],
+      "node": "TkRefCubeRoomSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Back",
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "TkRefCubeRoomSnapPoint/Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "CUBEROOMCURVED": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       2.711095
+      ],
+      "node": "Pylon_Out9_",
+      "linksocket": false,
+      "side": "Front",
+      "label": "POWER_B",
+      "label_source": "wall side"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "wall side"
+     }
+    ]
+   }
+  },
+  "CURVEDCUBEROOF": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "Pylon_Out9_",
+      "linksocket": false,
+      "side": "Right",
+      "label": "POWER_A",
+      "label_source": "wall side"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.483784,
+       -2.711095
+      ],
+      "node": "Pylon_Out9_",
+      "linksocket": false,
+      "side": "Back",
+      "label": "POWER_D",
+      "label_source": "wall side"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -2.711095,
+       0.483784,
+       0.0
+      ],
+      "node": "Pylon_Out9_",
+      "linksocket": false,
+      "side": "Left",
+      "label": "POWER_C",
+      "label_source": "wall side"
+     }
+    ]
+   }
+  },
+  "C_GDOOR": {
+   "variants": {
+    "part:_GDOORB0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ],
+    "part:_GDOORM0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ],
+    "part:_GDOORT0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "DRESSING_TABLE": {
+   "variants": {
+    "part:_DRESSING_TABLE": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.28917,
+       -2.15063
+      ],
+      "node": "RefSnapScene",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "F_GDOOR": {
+   "variants": {
+    "part:_GDOORB0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.516017
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.518638
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ],
+    "part:_GDOORM0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ],
+    "part:_GDOORT0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.868967
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.863869
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "F_GDOORB0": {
+   "variants": {
+    "part:_GDOORB0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.516017
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.518638
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "F_GDOORM0": {
+   "variants": {
+    "part:_GDOORM0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "F_GDOORT0": {
+   "variants": {
+    "part:_GDOORT0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.868967
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.863869
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "LIGHTBOX": {
+   "variants": {
+    "part:_LIGHTBOX": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.581444,
+       0.38,
+       0.0
+      ],
+      "node": "RefPowerConnection",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "L_FLOOR_Q": {
+   "variants": {
+    "part:_L_FLOOR_Q": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       -0.358383,
+       0.0
+      ],
+      "node": "RefPowerConnection",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "MAINROOM": {
+   "variants": {
+    "part:_MAINROOM_WALLS": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       4.563129,
+       0.448605,
+       4.524227
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -4.524227,
+       0.448605,
+       4.563129
+      ],
+      "node": "RefSnapScene6",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -4.563129,
+       0.448605,
+       -4.524227
+      ],
+      "node": "RefSnapScene7",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       4.524227,
+       0.448605,
+       -4.563129
+      ],
+      "node": "RefSnapScene8",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "MAINROOMCUBE": {
+   "variants": {
+    "part:_MAINROOMCUBE": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       5.713881,
+       0.448605,
+       5.67498
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -5.67498,
+       0.448605,
+       5.713881
+      ],
+      "node": "RefSnapScene6",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -5.713881,
+       0.448605,
+       -5.67498
+      ],
+      "node": "RefSnapScene7",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       5.67498,
+       0.448605,
+       -5.713881
+      ],
+      "node": "RefSnapScene8",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "MAINROOMCUBE_W": {
+   "variants": {
+    "part:_MAINROOMCUBE": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       5.713881,
+       0.448605,
+       5.67498
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -5.67498,
+       0.448605,
+       5.713881
+      ],
+      "node": "RefSnapScene6",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -5.713881,
+       0.448605,
+       -5.67498
+      ],
+      "node": "RefSnapScene7",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       5.67498,
+       0.448605,
+       -5.713881
+      ],
+      "node": "RefSnapScene8",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "MAINROOM_WATER": {
+   "variants": {
+    "part:_MAINROOM_WALLS": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       4.563129,
+       0.448605,
+       4.524227
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -4.524227,
+       0.448605,
+       4.563129
+      ],
+      "node": "RefSnapScene6",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -4.563129,
+       0.448605,
+       -4.524227
+      ],
+      "node": "RefSnapScene7",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       4.524227,
+       0.448605,
+       -4.563129
+      ],
+      "node": "RefSnapScene8",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "M_GDOOR": {
+   "variants": {
+    "part:_GDOORB0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ],
+    "part:_GDOORM0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ],
+    "part:_GDOORT0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "NOISEBOX": {
+   "variants": {
+    "part:_NOISEBOX": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.581444,
+       0.175642,
+       0.192613
+      ],
+      "node": "RefPowerConnection",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "PLANTER": {
+   "variants": {
+    "part:_PLANTER": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -1.2657,
+       0.327328,
+       0.0
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.327328,
+       1.2657
+      ],
+      "node": "RefSnapScene6",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       1.2657,
+       0.327328,
+       0.0
+      ],
+      "node": "RefSnapScene7",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.327328,
+       -1.2657
+      ],
+      "node": "RefSnapScene8",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "PLANTERMEGA": {
+   "variants": {
+    "part:_PLANTERMEGA": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -2.272058,
+       0.327328,
+       0.0
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.327328,
+       2.272058
+      ],
+      "node": "RefSnapScene6",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       2.272058,
+       0.327328,
+       0.0
+      ],
+      "node": "RefSnapScene7",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.327328,
+       -2.272058
+      ],
+      "node": "RefSnapScene8",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "SPAWNER_BALL": {
+   "variants": {
+    "part:_SPAWNER_BALL": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.292945,
+       -1.411652
+      ],
+      "node": "RefSnapScene",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "S_GDOOR": {
+   "variants": {
+    "part:_GDOORB0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ],
+    "part:_GDOORM0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector2",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector3",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ],
+    "part:_GDOORT0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "S_GDOORB0": {
+   "variants": {
+    "part:_GDOORB0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "S_GDOORM0": {
+   "variants": {
+    "part:_GDOORM0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector2",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector3",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "S_GDOORT0": {
+   "variants": {
+    "part:_GDOORT0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "TELEPORTER": {
+   "variants": {
+    "part:_TELEPORTER": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.162152,
+       1.194373
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "TELEPORTER_F": {
+   "variants": {
+    "part:_TELEPORTER_F": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.162152,
+       1.194373
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "T_GDOOR": {
+   "variants": {
+    "part:_GDOORB0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.276742
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.276742
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ],
+    "part:_GDOORM0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.276742
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.276742
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ],
+    "part:_GDOORT0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.276742
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.276742
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "T_GDOORB0": {
+   "variants": {
+    "part:_GDOORB0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.276742
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.276742
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "T_GDOORM0": {
+   "variants": {
+    "part:_GDOORM0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.276742
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.276742
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "T_GDOORT0": {
+   "variants": {
+    "part:_GDOORT0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.276742
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.276742
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector (placement scene)",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefGarageDoor/RefPowerlineConnector1 (placement scene)",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "U_BATTERY_S": {
+   "variants": {
+    "part:_U_BATTERY_S": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.77575,
+       0.24085,
+       0.0
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.24085,
+       -0.77575
+      ],
+      "node": "RefSnapScene4",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.24085,
+       0.77575
+      ],
+      "node": "RefSnapScene6",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.77575,
+       0.24085,
+       0.0
+      ],
+      "node": "RefSnapScene7",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "U_BIOGENERATOR": {
+   "variants": {
+    "part:_U_BIOGENERATOR": [
+     {
+      "type": "power",
+      "kind": "power_socket",
+      "p": [
+       0.0,
+       0.328511,
+       0.78929
+      ],
+      "node": "PowerLine_ConnectorA",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power_socket",
+      "p": [
+       -0.0,
+       0.32851,
+       -0.78929
+      ],
+      "node": "PowerLine_ConnectorA142",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "U_BYTEBEATLINE": {
+   "variants": {
+    "placement": [
+     {
+      "type": "bytebeat",
+      "kind": "bytebeat",
+      "p": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "node": "ByteBeatWire_Out9_",
+      "linksocket": false
+     }
+    ]
+   }
+  },
+  "U_EXTRACTOR_S": {
+   "variants": {
+    "part:_U_EXTRACTOR_S": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.32851,
+       -1.166286
+      ],
+      "node": "RefPowerLineSocket/Pylon_Out9_",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       -1.166286,
+       0.32851,
+       0.0
+      ],
+      "node": "RefPowerLineSocket0/Pylon_Out9_",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       1.166286,
+       0.32851,
+       0.0
+      ],
+      "node": "RefPowerLineSocket1/Pylon_Out9_",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     },
+     {
+      "type": "pipe",
+      "kind": "pipe",
+      "p": [
+       0.0,
+       0.433087,
+       0.977848
+      ],
+      "node": "Pipeline_Connection|PIPELINE_CONNECTION.SCENE.MBIN",
+      "linksocket": false
+     }
+    ]
+   }
+  },
+  "U_GASEXTRACTOR": {
+   "variants": {
+    "part:_U_GASEXTRACTOR": [
+     {
+      "type": "power",
+      "kind": "power_socket",
+      "p": [
+       0.0,
+       0.32851,
+       -1.166286
+      ],
+      "node": "RefPowerLine_Connector0",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     },
+     {
+      "type": "power",
+      "kind": "power_socket",
+      "p": [
+       -1.166286,
+       0.32851,
+       0.0
+      ],
+      "node": "RefPowerLine_Connector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "scene order"
+     },
+     {
+      "type": "pipe",
+      "kind": "pipe",
+      "p": [
+       0.0,
+       0.433087,
+       0.977848
+      ],
+      "node": "RefPipeline_Connection|PIPELINE_CONNECTION.SCENE.MBIN",
+      "linksocket": false
+     },
+     {
+      "type": "power",
+      "kind": "power_socket",
+      "p": [
+       1.166286,
+       0.32851,
+       0.0
+      ],
+      "node": "RefPowerLine_Connector2",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "U_GENERATOR_S": {
+   "variants": {
+    "part:_U_GENERATOR_S": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -1.176925,
+       0.322645,
+       0.0
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.322645,
+       -1.176925
+      ],
+      "node": "RefSnapScene4",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.322645,
+       1.176925
+      ],
+      "node": "RefSnapScene6",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       1.176925,
+       0.322645,
+       0.0
+      ],
+      "node": "RefSnapScene7",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "U_MINIPORTAL": {
+   "variants": {
+    "part:_U_MINIPORTAL": [
+     {
+      "type": "teleport",
+      "kind": "teleport",
+      "p": [
+       0.0,
+       1.593752,
+       -0.88916
+      ],
+      "node": "PortalSocket_Out_",
+      "linksocket": false
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.606372,
+       -1.495064
+      ],
+      "node": "RefLinkSocket0/Pylon_Out9_",
+      "linksocket": true,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "U_MINIPORTAL_CV": {
+   "variants": {
+    "part:_U_MINIPORTAL_CV": [
+     {
+      "type": "teleport",
+      "kind": "teleport",
+      "p": [
+       0.0,
+       1.593752,
+       -0.88916
+      ],
+      "node": "PortalSocket_Out_",
+      "linksocket": false
+     },
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.606372,
+       -1.495064
+      ],
+      "node": "RefLinkSocket0/Pylon_Out9_ (placement scene)",
+      "linksocket": true,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "U_PORTALLINE": {
+   "variants": {
+    "placement": [
+     {
+      "type": "teleport",
+      "kind": "teleport",
+      "p": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "node": "PortalSocket_Out_",
+      "linksocket": false
+     }
+    ]
+   }
+  },
+  "U_POWERLINE": {
+   "variants": {
+    "placement": [
+     {
+      "type": "power",
+      "kind": "pylon",
+      "p": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "node": "Pylon_Out9_",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "scene order"
+     }
+    ]
+   }
+  },
+  "U_SILO_S": {
+   "variants": {
+    "placement": [
+     {
+      "type": "pipe",
+      "kind": "pipe",
+      "p": [
+       0.0,
+       0.32845,
+       0.97785
+      ],
+      "node": "RefPipelineConnection|PIPELINE_CONNECTION.SCENE.MBIN",
+      "linksocket": false
+     },
+     {
+      "type": "pipe",
+      "kind": "pipe",
+      "p": [
+       -0.97785,
+       0.32845,
+       0.0
+      ],
+      "node": "RefPipelineConnection1|PIPELINE_CONNECTION.SCENE.MBIN",
+      "linksocket": false
+     },
+     {
+      "type": "pipe",
+      "kind": "pipe",
+      "p": [
+       0.0,
+       0.32845,
+       -0.97785
+      ],
+      "node": "RefPipelineConnection2|PIPELINE_CONNECTION.SCENE.MBIN",
+      "linksocket": false
+     },
+     {
+      "type": "pipe",
+      "kind": "pipe",
+      "p": [
+       0.97785,
+       0.32845,
+       0.0
+      ],
+      "node": "RefPipelineConnection3|PIPELINE_CONNECTION.SCENE.MBIN",
+      "linksocket": false
+     }
+    ]
+   }
+  },
+  "U_SOLAR_S": {
+   "variants": {
+    "part:_U_SOLAR_S": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.67595,
+       0.144809,
+       0.0
+      ],
+      "node": "RefSnapScene1",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.144809,
+       0.67595
+      ],
+      "node": "RefSnapScene3",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.67595,
+       0.144809,
+       0.0
+      ],
+      "node": "RefSnapScene4",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.144809,
+       -0.67595
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_D",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "U_SWITCHBUTTON": {
+   "variants": {
+    "part:_U_SWITCHBUTTON": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.354171,
+       0.144809,
+       0.0
+      ],
+      "node": "RefSnapScene3",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.354171,
+       0.144809,
+       0.0
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "U_SWITCHPRESS": {
+   "variants": {
+    "part:_U_SWITCHPRESS": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.48652,
+       0.120263,
+       -2.280403
+      ],
+      "node": "RefSnapScene3",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.46986,
+       0.121273,
+       -2.282633
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "U_SWITCHPROX": {
+   "variants": {
+    "part:_U_SWITCHPROX": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.354171,
+       0.144809,
+       0.0
+      ],
+      "node": "RefSnapScene3",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.354171,
+       0.144809,
+       0.0
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "U_SWITCHWALL": {
+   "variants": {
+    "part:_U_SWITCHWALL": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.354171,
+       0.144809,
+       0.0
+      ],
+      "node": "RefSnapScene3",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.354171,
+       0.144809,
+       0.0
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "U_TRANSISTOR1": {
+   "variants": {
+    "part:_U_TRANSISTOR1": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.354171,
+       0.144809,
+       0.0
+      ],
+      "node": "RefSnapScene3",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.354171,
+       0.144809,
+       0.0
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power_socket",
+      "p": [
+       0.00294,
+       0.138134,
+       0.350802
+      ],
+      "node": "PowerLine_ConnectorA",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "U_TRANSISTOR2": {
+   "variants": {
+    "part:_U_TRANSISTOR2": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       -0.354171,
+       0.144809,
+       0.0
+      ],
+      "node": "RefSnapScene3",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.354171,
+       0.144809,
+       0.0
+      ],
+      "node": "RefSnapScene5",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power_socket",
+      "p": [
+       -0.00294,
+       0.134739,
+       0.350802
+      ],
+      "node": "PowerLine_ConnectorA",
+      "linksocket": false,
+      "label": "POWER_C",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "WALLLIGHTBLUE": {
+   "variants": {
+    "part:_WALLLIGHTBLUE": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.048714,
+       -0.443783
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "WALLLIGHTGREEN": {
+   "variants": {
+    "part:_WALLLIGHTGREEN": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.048714,
+       -0.443783
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "WALLLIGHTPINK": {
+   "variants": {
+    "part:_WALLLIGHTPINK": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.048714,
+       -0.443783
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "WALLLIGHTRED": {
+   "variants": {
+    "part:_WALLLIGHTRED": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.048714,
+       -0.443783
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "WALLLIGHTWHITE": {
+   "variants": {
+    "part:_WALLLIGHTWHITE": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.048714,
+       -0.443783
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "WALLLIGHTYELLOW": {
+   "variants": {
+    "part:_WALLLIGHTYELLOW": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       0.048714,
+       -0.443783
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  },
+  "W_GDOOR": {
+   "variants": {
+    "part:_GDOORB0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ],
+    "part:_GDOORM0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ],
+    "part:_GDOORT0": [
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       0.386738
+      ],
+      "node": "RefPowerlineConnector",
+      "linksocket": false,
+      "label": "POWER_A",
+      "label_source": "BB table"
+     },
+     {
+      "type": "power",
+      "kind": "power",
+      "p": [
+       0.0,
+       3.19321,
+       -0.386738
+      ],
+      "node": "RefPowerlineConnector1",
+      "linksocket": false,
+      "label": "POWER_B",
+      "label_source": "BB table"
+     }
+    ]
+   }
+  }
+ }
+}

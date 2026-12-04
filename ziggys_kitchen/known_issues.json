@@ -1,0 +1,515 @@
+{
+  "about": "Parts known to cause collision trouble in game. Sieve lists them on the ship (Known Problem Parts) and can add or remove them. Keyed by ObjectID; min_scale = flag it only at this scale or above (0 = always).",
+  "parts": {
+    "BUILDDECAL": {
+      "note": "White Design Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECAL2": {
+      "note": "White Border Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALNMS": {
+      "note": "Atlas Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALNUM0": {
+      "note": "'0' Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALNUM1": {
+      "note": "'1' Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALNUM2": {
+      "note": "'2' Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALNUM3": {
+      "note": "'3' Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALNUM4": {
+      "note": "'4' Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALNUM5": {
+      "note": "'5' Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALNUM6": {
+      "note": "'6' Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALNUM7": {
+      "note": "'7' Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALNUM8": {
+      "note": "'8' Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALNUM9": {
+      "note": "'9' Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALSIMP1": {
+      "note": "Blue Design Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALSIMP2": {
+      "note": "Green Design Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALSIMP3": {
+      "note": "Red Design Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALSIMP4": {
+      "note": "Black Design Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALVIS1": {
+      "note": "Vy'Keen Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALVIS2": {
+      "note": "Gek Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALVIS3": {
+      "note": "Korvax Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALVIS4": {
+      "note": "Blob Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "BUILDDECALVIS5": {
+      "note": "Curious Fauna Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "B_CARRIAGEWHEEL": {
+      "note": "Oversized Spool: landing collision problems at 4x scale or more",
+      "min_scale": 4.0,
+      "source": "ChefZiggy, 2026-11-14"
+    },
+    "B_WNG_W": {
+      "note": "Collision is one hull round the whole wing, filling the gaps in its blade; known to cause collision problems",
+      "min_scale": 0.0,
+      "source": "ChefZiggy, 2026-11-14"
+    },
+    "DECAL_AF": {
+      "note": "Atlas Foundation Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_AGT": {
+      "note": "Alliance Of Galactic Travellers Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_AMINO": {
+      "note": "Amino Hub Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_BIOME3": {
+      "note": "Blue Stargaze Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_BLUESYS": {
+      "note": "Blue System Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_BONEJUDGE": {
+      "note": "Bones Of Justice Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_BONESOUP": {
+      "note": "Bone Broth Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_CAFE": {
+      "note": "Caf\u00e9 42 Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_CPLANET1": {
+      "note": "Red Strider Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_CREBEETLE": {
+      "note": "Coleopterology Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_CREFLY": {
+      "note": "Fluttering Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_CREPAWS": {
+      "note": "Pawprints Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_EXTINCT": {
+      "note": "Extinction Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_FPLANET2": {
+      "note": "Awakenings Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_GALCORE": {
+      "note": "Purple Galactic Core Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_HAZARD": {
+      "note": "Hazard Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_HORROR": {
+      "note": "Horrific Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_JELLY": {
+      "note": "Tentacled Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_NEXUSM": {
+      "note": "Space Anomaly Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_NMSCORD": {
+      "note": "Nmscord Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_NMS_FR": {
+      "note": "No Man'S Sky France Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_OOGC": {
+      "note": "Oogc Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_PEEP": {
+      "note": "Peeping Fauna Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_PIRATESYS": {
+      "note": "Outlaw System Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_QIT": {
+      "note": "Qitanian Empire Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_RSS": {
+      "note": "Royal Space Society Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_RUINMECH": {
+      "note": "Living Stone Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_SCAN": {
+      "note": "Atomic Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_SHIP1": {
+      "note": "Blue Flight Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_SKULL": {
+      "note": "Warning Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_SPOOKATL": {
+      "note": "Universal Heartbeat Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_STARTSHIP": {
+      "note": "Landed Ship Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_TOSTARS": {
+      "note": "To The Stars Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_UFT": {
+      "note": "United Federation Of Travelers Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_UN42": {
+      "note": "United Nations 42 Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_UWTREAS": {
+      "note": "Lost Bathysphere Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_WORM_P1": {
+      "note": "Worm Hunt I Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_WORM_P2": {
+      "note": "Worm Hunt Ii Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_WORM_P3": {
+      "note": "Worm Hunt Iii Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_WORM_P4": {
+      "note": "Worm Hunt Iv Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_WORM_P5": {
+      "note": "Worm Hunt V Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL01": {
+      "note": "Pioneers Expedition Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL02": {
+      "note": "Beachhead Expedition Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL03": {
+      "note": "Cartographers Expedition Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL04": {
+      "note": "Emergence Expedition Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL05": {
+      "note": "Exobiology Expedition Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL06": {
+      "note": "Blighted Expedition Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL07": {
+      "note": "Leviathan Expedition Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL08": {
+      "note": "Polestar Expedition Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL09": {
+      "note": "Utopia Expedition Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL10": {
+      "note": "Singularity Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL11": {
+      "note": "Voyagers Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL12": {
+      "note": "Omega Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL13": {
+      "note": "Adrift Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL14": {
+      "note": "Liquidator Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL15": {
+      "note": "Aquarius Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL16": {
+      "note": "Cursed Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL17": {
+      "note": "Titan Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL18": {
+      "note": "Relics Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL19": {
+      "note": "Corvette Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL20": {
+      "note": "Breach Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL21": {
+      "note": "Remnant Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL22": {
+      "note": "EXPD_DECAL22: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "EXPD_DECAL23": {
+      "note": "Our Journey Continues Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "SPEC_DECAL01": {
+      "note": "Anomaly Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "SPEC_DECAL02": {
+      "note": "Galactic Hub Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "SPEC_DECAL03": {
+      "note": "Hand Of Approval Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "SPEC_DECAL04": {
+      "note": "Nada Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "SPEC_DECAL05": {
+      "note": "Polo Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "SPEC_DECAL06": {
+      "note": "Apollo Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "SPEC_DECAL07": {
+      "note": "Artemis Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "SPEC_DECAL08": {
+      "note": "Null Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "S_PAN0": {
+      "note": "Vintage Cooking Pan: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "S_TRAY0": {
+      "note": "Vintage Dish: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
+      "min_scale": 1.01,
+      "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "U_BYTEBEATLINE": {
+      "note": "Bytebeat Cable: CONFIRMED in game 2026-11-16 (Vesper core, outlaw station). Lines of 5 m or less were clean in every direction, and lines up to 7 m landed on a planet without trouble. Along the ship: 20 m is fine at stations but already causes planet collisions; 25-30 m and more blocks re-entry (running forward) or bumps and then hangs the exit (running backward); 30 m made planet landing impossible. Sideways or straight up: 10 m hangs, 20 m could not leave the station. The line type does not matter. Cutting a run into short pieces stops the collisions but a teleport cable cut that way no longer works",
+      "min_scale": 0.0,
+      "source": "ChefZiggy, in-game tests ZK9-ZK14, 2026-11-16"
+    },
+    "U_PIPELINE": {
+      "note": "Supply Pipe: CONFIRMED in game 2026-11-16 (Vesper core, outlaw station). Lines of 5 m or less were clean in every direction, and lines up to 7 m landed on a planet without trouble. Along the ship: 20 m is fine at stations but already causes planet collisions; 25-30 m and more blocks re-entry (running forward) or bumps and then hangs the exit (running backward); 30 m made planet landing impossible. Sideways or straight up: 10 m hangs, 20 m could not leave the station. The line type does not matter. Cutting a run into short pieces stops the collisions but a teleport cable cut that way no longer works",
+      "min_scale": 0.0,
+      "source": "ChefZiggy, in-game tests ZK9-ZK14, 2026-11-16"
+    },
+    "U_PORTALLINE": {
+      "note": "Teleport Cable: CONFIRMED in game 2026-11-16 (Vesper core, outlaw station). Lines of 5 m or less were clean in every direction, and lines up to 7 m landed on a planet without trouble. Along the ship: 20 m is fine at stations but already causes planet collisions; 25-30 m and more blocks re-entry (running forward) or bumps and then hangs the exit (running backward); 30 m made planet landing impossible. Sideways or straight up: 10 m hangs, 20 m could not leave the station. The line type does not matter. Cutting a run into short pieces stops the collisions but a teleport cable cut that way no longer works",
+      "min_scale": 0.0,
+      "source": "ChefZiggy, in-game tests ZK9-ZK14, 2026-11-16"
+    },
+    "U_POWERLINE": {
+      "note": "Electrical Wiring: CONFIRMED in game 2026-11-16 (Vesper core, outlaw station). Lines of 5 m or less were clean in every direction, and lines up to 7 m landed on a planet without trouble. Along the ship: 20 m is fine at stations but already causes planet collisions; 25-30 m and more blocks re-entry (running forward) or bumps and then hangs the exit (running backward); 30 m made planet landing impossible. Sideways or straight up: 10 m hangs, 20 m could not leave the station. The line type does not matter. Cutting a run into short pieces stops the collisions but a teleport cable cut that way no longer works",
+      "min_scale": 0.0,
+      "source": "ChefZiggy, in-game tests ZK9-ZK14, 2026-11-16"
+    }
+  }
+}

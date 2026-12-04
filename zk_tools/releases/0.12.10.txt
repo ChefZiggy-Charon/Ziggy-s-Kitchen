@@ -1,0 +1,42 @@
+Ziggy's Kitchen 0.12.10 released 2026-12-01 15:58 (was 0.12.9)
+zip: ziggys_kitchen-0.12.10.zip (21,282,916 bytes, 27 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.12.9-before-0.12.10.zip
+held files moved to: Claude outputs/_to_delete/released_0.12.10
+
+held entries:
+  sous_chefs.py b3410f4e — Asset Browser library set up automatically: shipped asset file copied to the user folder, textures beside it, catalogs, library entry added on enable and removed on disable; panel button gone (Rebuild command kept) (Sous Chefs asset library ships 2026-12-01)
+  sous_chefs_assets.blend c718502e — NEW: ready-made Asset Browser file, 14 figures with previews, catalogs and relative texture paths (3 MB; build: zk_tools/sous_chef_figures/build_asset_file.py) (Sous Chefs asset library ships 2026-12-01)
+  sous_chefs.py af066e52 — Asset library set up on enable (as before) + fix: figures linked from another file no longer break Add Sous Chef / the library button (0.12.9 'name is read-only' error); only local meshes, materials and the collection are reused (Sous Chefs asset library ships 2026-12-01)
+  sous_chefs.py 7cd1f41d — Asset shelf (mockup A): VIEW3D_AST_zk_sous_chefs lists the 14 figures along the bottom of the 3D view in Object Mode, hidden by default; panel button Show / Hide Asset Shelf (view3d.zk_chefs_shelf) (Sous Chefs asset shelf 2026-12-01)
+  sous_chefs.py 9123faef — Heads-up picker tray (merged with the asset shelf task's held copy 7cd1f41d): panel draw installs the tray, Swap Selected button, sizes readout moved to the viewport, Shy Mode setting, swap_references (Sous Chefs heads-up picker 2026-12-01)
+  chefs_tray.py a2bb83dd — NEW: picker tray in the viewport (mockup D): seven races to scale, Seated/Standing, Shy Mode; click adds / swaps selected chefs, Shift-click adds, drag drops onto the surface under the mouse; handlers and keys only while the panel is open (Sous Chefs heads-up picker 2026-12-01)
+  sous_chefs_picker.npz 93fc97ed — NEW: the tray's 14 figure pictures (176 KB; build: zk_tools/sous_chef_figures/build_picker_pictures.py) (Sous Chefs heads-up picker 2026-12-01)
+
+md5s:
+  __init__.py 8b855eea8e2beb3db90e215a0fc15286
+  balance_scale.py 630b68fc4ff2fa2ddf89bcbc78d275b1
+  blender_manifest.toml 54dc3c0d7893b1300566ab00592712f7
+  broom.py e45e356aec9da7d810783dd62af9454d
+  chefs_tray.py a2bb83dd9e051e064d97f115f719d357
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py e6d899309bc5712fd071ff7d55861060
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py ee93e3a0ad12c7a8d3605b594f13990c
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py 5fc9283e9f8e974cd05a15f3d194b416
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py f930a28787ba9f021b4854362dbbff1d
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 19bbc51b46d697c0a1d4da1babc2b9a0
+  mm_texmatch.py 38396002f70b9e29a0f6202715cec531
+  mm_threemf.py 8ff291120563eeeef5300fdfde1a9ab0
+  model_monkey.py 40e95af05cb66e0c446c58dc7ce6b971
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py 902b64c50ca54c39dd6149f54268c967
+  sous_chefs.py 9123faef62be4ddcfd92db36a2b38d6f
+  sous_chefs_assets.blend c718502e3c87b832f1c998b6e39ac4fd
+  sous_chefs_figures.npz eb61e5fc67e8ea53212805cf408f2e3f
+  sous_chefs_picker.npz 93fc97edfb1ccf3d70959b9125dbdbb9
+  sous_chefs_textures.pack 072c9db96c6d9797767dbaf915b11b66
+  the_pass.py 14d8d5dd09f8519c3270dee1c19d3eb3
+  z_referee.py c54a230e4105fa01562726a6eb11f7ec

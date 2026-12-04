@@ -1,0 +1,35 @@
+Ziggy's Kitchen 0.11.23 released 2026-11-25 23:03 (was 0.11.22)
+zip: ziggys_kitchen-0.11.23.zip (2,476,813 bytes, 21 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.11.22-before-0.11.23.zip
+held files moved to: Claude outputs/_to_delete/released_0.11.23
+
+held entries:
+  cleaver.py ca0efa74 — box select with the cut drops parts hidden behind / below what you see (rays through each part's kept vertices must meet the part first) (Model Monkey + box select 2026-11-25)
+  __init__.py 6e29ed1a — Model Monkey registered as a tool; new default tool order (The Pass, Model Monkey, Sieve, Balance Scale, Z-Referee, The Cleaver, Chopping Board, Piping Bag, The Broom, Kitchen Window); Model Monkey prefs inside ZK prefs, kept in preferences.json (Model Monkey + box select 2026-11-25)
+  blender_manifest.toml 91fdd40c — files permission also covers unpacking model packs; Import-Export tag (Model Monkey + box select 2026-11-25)
+  model_monkey.py efc1716a — NEW: Model Monkey 1.0.6 as a Ziggy's Kitchen tool (panel 'Model Monkey', import_scene.zk_model_monkey, stands aside while the separate add-on is on) (Model Monkey + box select 2026-11-25)
+  mm_texmatch.py c4625704 — NEW: Model Monkey texture matching (texmatch.py 1.0.6, unchanged) (Model Monkey + box select 2026-11-25)
+  mm_threemf.py 8ff29112 — NEW: Model Monkey .3mf reader (threemf.py 1.0.6, unchanged) (Model Monkey + box select 2026-11-25)
+
+md5s:
+  __init__.py 6e29ed1a47f7ebac781d95c13a21100b
+  balance_scale.py 48ff4e0dee67d665dbaa126464de74d2
+  blender_manifest.toml 2a289fd97945db1b2581cba9bb732a83
+  broom.py 41c869e4ccb93b04faf34527f8b58271
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py ca0efa745f311f7f8fd88c7e0b24e3b8
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py e026965c0844efe98cf00535dedff920
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py f0b1b411fee27164f80f1fae14c53923
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py cdcb5ee8060c25d0040cf4827c00c254
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 2b9e6a16c4c3d0f8395d61723eb46451
+  mm_texmatch.py c4625704cd4f085a7b50ec21b9fa3245
+  mm_threemf.py 8ff291120563eeeef5300fdfde1a9ab0
+  model_monkey.py efc1716a17827348ad99358aafc99c01
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py ce23acd9719c2703e64ffb1d7efe9598
+  the_pass.py a9ecd983098542bbe262e9c77a91250e
+  z_referee.py 3183a8385e4162181bb02c0035ee98c6

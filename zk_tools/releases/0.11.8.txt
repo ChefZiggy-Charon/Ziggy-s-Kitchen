@@ -1,0 +1,24 @@
+Ziggy's Kitchen 0.11.8 released 2026-11-19 00:21 (was 0.11.7)
+zip: ziggys_kitchen-0.11.8.zip (187,170 bytes, 14 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.11.7-before-0.11.8.zip
+held files moved to: Claude outputs/_to_delete/released_0.11.8
+
+held entries:
+  broom.py 827920da — New tool The Broom: room builder (floors, walls, openings, patterns, other parts, preview, Sweep Again, two-storey warning) (The Broom build 2026-11-18)
+  __init__.py c0b783ea — Register The Broom (after Chopping Board) (The Broom build 2026-11-18)
+
+md5s:
+  __init__.py c0b783ea49a75d8d11cd850478728ae5
+  balance_scale.py 306340c0bbe318843c1ba1b9232ee758
+  blender_manifest.toml 411990bbbf0f9fc38d80f193b198d059
+  broom.py 827920da147021eef5a8b6d96ae6f865
+  chopping_board.py 8c89257c3f5adbd730fbbb860b3a4fa1
+  core.py e026965c0844efe98cf00535dedff920
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py f0b1b411fee27164f80f1fae14c53923
+  kitchen_window.py 84c9f4bb7699e78e065cebd9bacdd207
+  mesh_curves.py 2b9e6a16c4c3d0f8395d61723eb46451
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py 6b90ce5ca4a02ffcfd73ff45e3f894cd
+  the_pass.py 1d37c90f6db3d6de20c2f936060ead21
+  z_referee.py 3183a8385e4162181bb02c0035ee98c6

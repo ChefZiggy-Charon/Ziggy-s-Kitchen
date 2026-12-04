@@ -1,0 +1,43 @@
+Ziggy's Kitchen 0.12.14 released 2026-12-02 15:47 (was 0.12.13)
+zip: ziggys_kitchen-0.12.14.zip (23,851,774 bytes, 31 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.12.13-before-0.12.14.zip
+held files moved to: Claude outputs/_to_delete/released_0.12.14
+
+held entries:
+  chefs_tray.py a65d08ec — card 60 px off the seat, card text 30% bigger (0.12.13 feedback) (Sous Chefs pilot card gap + text 2026-12-02)
+  twine_sockets.json 4acc1ce7 — twine_sockets.json: typed sockets (power, ByteBeat, teleport, pipe) for 81 base objects from the game scenes; data only, no code reads it yet (Cooking Twine socket data 2026-12-02)
+  twine_sockets.json 26a818ce — twine_sockets.json: typed sockets for 81 base objects from the game scenes, labels from wall sides where the scene names them; data only, no code reads it yet (Cooking Twine socket data 2026-12-02)
+  cable_rig.py 0795db78 — cable_rig.py: shared cable rig helpers (rig, connect, divide, split, disconnect, socket lookup); no handlers, timers, operators or UI; not imported by the add-on yet (Cooking Twine cable rig 2026-12-02)
+
+md5s:
+  __init__.py c0acbf2026cadac55fa4199041b53b9d
+  balance_scale.py 630b68fc4ff2fa2ddf89bcbc78d275b1
+  blender_manifest.toml d0d9739c897f23c454556dd4d9aca3e7
+  broom.py e45e356aec9da7d810783dd62af9454d
+  cable_rig.py 0795db7844f551474846d2eec200d17d
+  chefs_tray.py a65d08ec6f3f8c9a09af7dc7529b2f06
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py e6d899309bc5712fd071ff7d55861060
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py 7df7c01a542285a30bedd9528bf97a6c
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py 5fc9283e9f8e974cd05a15f3d194b416
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py f930a28787ba9f021b4854362dbbff1d
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 19bbc51b46d697c0a1d4da1babc2b9a0
+  mm_texmatch.py 38396002f70b9e29a0f6202715cec531
+  mm_threemf.py 8ff291120563eeeef5300fdfde1a9ab0
+  model_monkey.py 40e95af05cb66e0c446c58dc7ce6b971
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py 902b64c50ca54c39dd6149f54268c967
+  sous_chefs.py c0b41a9836e015973d0ad69d65a45695
+  sous_chefs_assets.blend 6cd8e0a4df7f5268d659cd7843abea75
+  sous_chefs_figures.npz eb61e5fc67e8ea53212805cf408f2e3f
+  sous_chefs_heads.npz ecf7c5c4a497c4d1678d2e03dc09629e
+  sous_chefs_picker.npz 4113988232d843352f2b927c4e11a368
+  sous_chefs_pilot_extras.npz 1e03e032bf4ad2782adf2f6547e6dd43
+  sous_chefs_textures.pack 072c9db96c6d9797767dbaf915b11b66
+  the_pass.py 14d8d5dd09f8519c3270dee1c19d3eb3
+  twine_sockets.json 26a818ceee771f49051c1b5e13eea308
+  z_referee.py c54a230e4105fa01562726a6eb11f7ec

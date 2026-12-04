@@ -1,0 +1,33 @@
+Ziggy's Kitchen 0.11.9 released 2026-11-19 02:41 (was 0.11.8)
+zip: ziggys_kitchen-0.11.9.zip (2,389,795 bytes, 17 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.11.8-before-0.11.9.zip
+held files moved to: Claude outputs/_to_delete/released_0.11.9
+
+held entries:
+  broom.py 23a2dff2 — Curves: round/outline rooms follow the curve (half walls on chords, triangle strip + squares + gap fill), outline from any mesh/curve loop, Wall Overlap, Fewest Parts (scaled floors, keep top/bottom level), painted doors/windows/openings, Delete Room + Start Over, base/corvette choice removed (The Broom round 2 2026-11-18)
+  balance_scale.py 50489e6a — Negative scale: flag mirrored parts, Fix Mirrored places the mirror twin at positive scale; Ignore Sign removed (Round 20 2026-11-18)
+  sieve.py 789c3479 — Collision data built into the add-on (was D:\NMS_DEV only); Data Folder optional; known issues saved in the user folder (Round 20 2026-11-18)
+  chopping_board.py e0ad9c15 — part_type(None) safe (The Broom eyedropper traceback with nothing active) (Round 20 2026-11-18)
+  broom.py da5845fe — Beta label; Delete Room for the selected room, hides the preview; parts-gone notice (Round 20 2026-11-18)
+  collision_catalog.json 68648399 — Sieve data shipped in the add-on (Round 20 2026-11-18)
+  hangar_profiles_v2.json 03872757 — Sieve data shipped in the add-on (Round 20 2026-11-18)
+  known_issues.json b1d60d9f — Sieve data shipped in the add-on (Round 20 2026-11-18)
+
+md5s:
+  __init__.py c0b783ea49a75d8d11cd850478728ae5
+  balance_scale.py 50489e6a86aeddd8b17e4cf827db4aa3
+  blender_manifest.toml 487908a3c4179bd65fa1cafe5e5a6e85
+  broom.py da5845fed8dcc65f2acbd58ff28d755e
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py e026965c0844efe98cf00535dedff920
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py f0b1b411fee27164f80f1fae14c53923
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py 84c9f4bb7699e78e065cebd9bacdd207
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 2b9e6a16c4c3d0f8395d61723eb46451
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py 789c3479e754e184ecf92aa78c3819c2
+  the_pass.py 1d37c90f6db3d6de20c2f936060ead21
+  z_referee.py 3183a8385e4162181bb02c0035ee98c6

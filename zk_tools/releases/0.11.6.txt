@@ -1,0 +1,24 @@
+Ziggy's Kitchen 0.11.6 released 2026-11-18 04:05 (was 0.11.5)
+zip: ziggys_kitchen-0.11.6.zip (162,804 bytes, 13 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.11.5-before-0.11.6.zip
+held files moved to: Claude outputs/_to_delete/released_0.11.6
+
+held entries:
+  core.py e026965c — Title bar = header-less main panel (stays on top, no arrow, not draggable, not in Solo): title, Solo, forward eye, version; fixed-panel pinning removed; tool panels can carry header buttons (Title bar + Pass in Solo 2026-11-17)
+  __init__.py 330ac9a5 — The Pass is a normal tool again (first in TOOLS, part of Solo Mode); FIXED removed (Title bar + Pass in Solo 2026-11-17)
+  the_pass.py 1d37c90f — Floating Order Up! waits for the mouse release (view3d.zk_pass_button) before running Order Up!, so the rename dialog no longer gets confirmed by the release; releasing off the button or Esc cancels (Title bar + Pass in Solo 2026-11-17)
+
+md5s:
+  __init__.py 330ac9a527e77dceaeff9880492aea4c
+  balance_scale.py 306340c0bbe318843c1ba1b9232ee758
+  blender_manifest.toml 939dca25e785947dc7c93a2315e1fb08
+  chopping_board.py 8c89257c3f5adbd730fbbb860b3a4fa1
+  core.py e026965c0844efe98cf00535dedff920
+  dpad.py fe5ec30f1bff7ca93db26903e6973b52
+  forward.py f0b1b411fee27164f80f1fae14c53923
+  kitchen_window.py d7e84b07c8fa1553acc77fa542c579a3
+  mesh_curves.py 2b9e6a16c4c3d0f8395d61723eb46451
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py 6b90ce5ca4a02ffcfd73ff45e3f894cd
+  the_pass.py 1d37c90f6db3d6de20c2f936060ead21
+  z_referee.py 3183a8385e4162181bb02c0035ee98c6

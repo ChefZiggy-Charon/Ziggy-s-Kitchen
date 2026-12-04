@@ -1,0 +1,17 @@
+schema_version = "1.0.0"
+
+id = "ziggys_kitchen"
+version = "0.12.20"
+name = "Ziggy's Kitchen"
+tagline = "Public beta: diagnostic, repair and building tools for No Man's Sky bases"
+maintainer = "ChefZiggy"
+type = "add-on"
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["Object", "Import-Export"]
+
+[permissions]
+files = "Read and write No Man's Sky save files and backups; unpack model packs (.zip, .rar) and read their models and textures"
+clipboard = "Import and export ships as JSON"

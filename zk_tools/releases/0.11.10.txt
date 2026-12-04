@@ -1,0 +1,29 @@
+Ziggy's Kitchen 0.11.10 released 2026-11-20 22:34 (was 0.11.9)
+zip: ziggys_kitchen-0.11.10.zip (2,396,457 bytes, 17 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.11.9-before-0.11.10.zip
+held files moved to: Claude outputs/_to_delete/released_0.11.10
+
+held entries:
+  broom.py 8becb9b8 — The Broom: 4 collapsing sub-panels, Sweep Room/Again in header + floating gizmo button (Broom UI sub-panels + Sweep button (2026-11-20))
+  broom.py 9f9956fc — 0.11.9 feedback: pattern part sizes (n x n / scaled to fit), squares-first floors (grid lined up with a wall, last row flush + overlapping, rectangles for gaps, triangles only for the curve ring or when squares can't reach), last straight wall flush at the corner, viewport part picker with checks, Paint Walls/picker let sidebar clicks through (1-4 keys), Other Parts X/Y/Z rotation (The Broom round 3 2026-11-20)
+  broom.py 91b01a8b — The Broom: 4 collapsing sub-panels (Room Tools), Sweep in header + floating gizmo button (Broom UI sub-panels + Sweep button (2026-11-20))
+  broom.py f5034567 — merged on top of round 3: Sweep label, Room Tools sub-panel, header + floating Sweep button (Broom UI sub-panels + Sweep button (2026-11-20))
+
+md5s:
+  __init__.py c0b783ea49a75d8d11cd850478728ae5
+  balance_scale.py 50489e6a86aeddd8b17e4cf827db4aa3
+  blender_manifest.toml 34a4966b5022a7cb87769435791e2005
+  broom.py f5034567503363ce99393e9dcf841fbc
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py e026965c0844efe98cf00535dedff920
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py f0b1b411fee27164f80f1fae14c53923
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py 84c9f4bb7699e78e065cebd9bacdd207
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 2b9e6a16c4c3d0f8395d61723eb46451
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py 789c3479e754e184ecf92aa78c3819c2
+  the_pass.py 1d37c90f6db3d6de20c2f936060ead21
+  z_referee.py 3183a8385e4162181bb02c0035ee98c6

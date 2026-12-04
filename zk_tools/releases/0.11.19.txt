@@ -1,0 +1,28 @@
+Ziggy's Kitchen 0.11.19 released 2026-11-25 02:00 (was 0.11.18)
+zip: ziggys_kitchen-0.11.19.zip (2,440,985 bytes, 18 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.11.18-before-0.11.19.zip
+held files moved to: Claude outputs/_to_delete/released_0.11.19
+
+held entries:
+  broom.py 41c869e4 — Picked rooms: floors/ceilings copy the picked tiles (triangles too) instead of refilling the outline; Copy Picked Tiles option (Broom Picked rooms copy the picked tiles (2026-11-24))
+  cleaver.py f66ba647 — F12 crash fix (render start switches the cut off through the scene numbers, no deleting); undo/redo/load leave materials alone (fast undo); box select drops cut-away parts; Auto Depth / Zoom to Mouse off while Material Preview is cut; EEVEE transparent shadows while cut (0.11.19 2026-11-24)
+
+md5s:
+  __init__.py 424e702cfb45893dc39ea000167d1838
+  balance_scale.py 48ff4e0dee67d665dbaa126464de74d2
+  blender_manifest.toml 779188c64a3bba30a9353e35389a2d57
+  broom.py 41c869e4ccb93b04faf34527f8b58271
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py f66ba647f30f78bbf9813c659783dfc9
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py e026965c0844efe98cf00535dedff920
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py f0b1b411fee27164f80f1fae14c53923
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py cdcb5ee8060c25d0040cf4827c00c254
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 2b9e6a16c4c3d0f8395d61723eb46451
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py fc73550cb9a11ed94ea797b4ed0b75ce
+  the_pass.py a9ecd983098542bbe262e9c77a91250e
+  z_referee.py 3183a8385e4162181bb02c0035ee98c6

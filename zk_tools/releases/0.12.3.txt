@@ -1,0 +1,40 @@
+Ziggy's Kitchen 0.12.3 released 2026-11-30 16:59 (was 0.12.2)
+zip: ziggys_kitchen-0.12.3.zip (2,502,147 bytes, 21 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.12.2-before-0.12.3.zip
+held files moved to: Claude outputs/_to_delete/released_0.12.3
+
+held entries:
+  cleaver.py b9cf3018 — _on_load_post @persistent again (0.12.1 moved the decorator onto snap_off_once: Blender dropped the Cleaver's load handler on the first File > Open) (Handler persistence fix 2026-11-30)
+  forward.py 5fc9283e — _invalidate @persistent (dropped on the first File > Open, the ship stopped following the parts) (Handler persistence fix 2026-11-30)
+  __init__.py 70f600e3 — UI round: tooltips, prefs Cleaver section + defaults, Sieve Collision Map, Cleaver i/story, Balance Scale sort (UI round 2026-11-30)
+  core.py cab5fd6e — UI round: tooltips, prefs Cleaver section + defaults, Sieve Collision Map, Cleaver i/story, Balance Scale sort (UI round 2026-11-30)
+  cleaver.py e6d89930 — UI round: tooltips, prefs Cleaver section + defaults, Sieve Collision Map, Cleaver i/story, Balance Scale sort (UI round 2026-11-30)
+  sieve.py 42f501d8 — UI round: tooltips, prefs Cleaver section + defaults, Sieve Collision Map, Cleaver i/story, Balance Scale sort (UI round 2026-11-30)
+  balance_scale.py 630b68fc — UI round: tooltips, prefs Cleaver section + defaults, Sieve Collision Map, Cleaver i/story, Balance Scale sort (UI round 2026-11-30)
+  broom.py e45e356a — UI round: tooltips, prefs Cleaver section + defaults, Sieve Collision Map, Cleaver i/story, Balance Scale sort (UI round 2026-11-30)
+  kitchen_window.py f930a287 — UI round: tooltips, prefs Cleaver section + defaults, Sieve Collision Map, Cleaver i/story, Balance Scale sort (UI round 2026-11-30)
+  mesh_curves.py 19bbc51b — UI round: tooltips, prefs Cleaver section + defaults, Sieve Collision Map, Cleaver i/story, Balance Scale sort (UI round 2026-11-30)
+  z_referee.py c54a230e — UI round: tooltips, prefs Cleaver section + defaults, Sieve Collision Map, Cleaver i/story, Balance Scale sort (UI round 2026-11-30)
+
+md5s:
+  __init__.py 70f600e3553a14cc1e25ee79188ffc3b
+  balance_scale.py 630b68fc4ff2fa2ddf89bcbc78d275b1
+  blender_manifest.toml 1b35ee8a06ef850ca05674bd2802ab89
+  broom.py e45e356aec9da7d810783dd62af9454d
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py e6d899309bc5712fd071ff7d55861060
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  core.py cab5fd6e90bc461a047b209966a6bba5
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py 5fc9283e9f8e974cd05a15f3d194b416
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py f930a28787ba9f021b4854362dbbff1d
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 19bbc51b46d697c0a1d4da1babc2b9a0
+  mm_texmatch.py 38396002f70b9e29a0f6202715cec531
+  mm_threemf.py 8ff291120563eeeef5300fdfde1a9ab0
+  model_monkey.py 40e95af05cb66e0c446c58dc7ce6b971
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py 42f501d82da39054699cb279709eb7f7
+  the_pass.py a9ecd983098542bbe262e9c77a91250e
+  z_referee.py c54a230e4105fa01562726a6eb11f7ec
