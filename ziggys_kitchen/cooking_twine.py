@@ -66,7 +66,7 @@ import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty
 from mathutils import Matrix, Vector
 
-from . import cable_rig, dpad, twine_snap
+from . import cable_rig, core, dpad, twine_snap
 
 KEY = "cooking_twine"
 TITLE = "Cooking Twine"

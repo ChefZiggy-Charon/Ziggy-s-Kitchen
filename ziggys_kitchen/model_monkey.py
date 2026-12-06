@@ -378,7 +378,7 @@ def _zip_entry_count(archive):
                 break
         index = tail.rfind(marker, 0, index)
     if index < 0:
-        raise ValueError("Could not safely locate the ZIP directory; refusing to extract.")
+        raise zipfile.BadZipFile("File is not a zip file.")
 
     _sig, disk, cd_disk, disk_count, total_count, cd_size, cd_offset, _comment = struct.unpack_from(
         "<4s4H2LH", tail, index)
