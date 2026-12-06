@@ -1144,8 +1144,10 @@ def _on_load_post(*_):
     _views.clear()          # the old file's views are gone
     _pad.pos = None
     try:
-        snap_off_once()
-        defaults_once()
+        from . import core
+        if core.auto_file_updates():
+            snap_off_once()
+            defaults_once()
     except Exception as e:  # noqa: BLE001
         print("Ziggy's Kitchen: The Cleaver:", e)
     try:

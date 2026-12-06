@@ -1,6 +1,18 @@
 # Changelog
 
-Ziggy's Kitchen, newest first. Taken from the project outline at 0.12.20.
+Ziggy's Kitchen, newest first. Taken from the project outline at 0.12.22.
+
+## Unreleased — held audit follow-up
+
+Held changes following the static audit; not included in the released 0.12.22 zip and not yet assigned a release version. Archive expansion is more tightly bounded, including nested archives; optional lz4 setup no longer silently upgrades or installs an unpinned package. Asset-library setup is explicit, file-open scene refreshes and migrations have a user preference, the developer-only socket path is removed, and Solo Mode polling is tied to the feature being enabled. The Pass avoids retaining derived absolute save paths. Documentation clarifies local writes, saved-target privacy, and compatibility limits. Review and release verification remain open.
+
+## 0.12.22
+
+Cooking Twine teleport chains and cable collections. (1) New Draw Chain button (shown while Teleport Chain is on): click a start (a teleporter or any spot), any bends, then the end. A node goes at each bend and each leg is spaced evenly. The viewport previews the node count and longest cable. Enter or right-click builds in one undo step, Backspace removes the last point, Esc cancels. Aligned nodes get heads-up roll buttons in 15° steps. At least one teleporter must already be in the scene to copy. (2) Teleport Chain now uses the fewest nodes that fit the Length, evenly spaced. (3) New Align to Line option stands nodes along the run, Staggered (default) or Zig-Zag. (4) While Teleport Chain is on, Connect Selected and Free Draw refuse a longer teleport cable, and a Free Draw teleport run ends on a socket. (5) Cables and their ends are kept in the collections ZK Power, ZK Teleport, ZK ByteBeat and ZK Piping; The Pass's new-ship import moves the previous cables out of them first. Nothing new runs in the background.
+
+## 0.12.21
+
+Cooking Twine. (1) A new Show Sockets switch (off by default) marks every free socket of the chosen cable type while Click Order or Free Draw runs. (2) A new Snap Offer switch (off by default, and off again after opening a file): while it is on, selecting one free cable end within about 18 cm of a matching socket shows a Snap Endpoint button; clicking it attaches the end using the Ends setting, as one undo step. Nothing moves by itself. With the switch off nothing extra runs; while it is on it adds one viewport draw step and one left-click check.
 
 ## 0.12.20
 

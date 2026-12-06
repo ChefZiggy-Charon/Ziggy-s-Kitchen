@@ -24,9 +24,15 @@ Node Power (user, 2026-12-02, round 5): the power cable between a node's two tel
 by default; the bolt button): on a corvette the cable makes the teleporters lose ship power. Click Order does not apply
 to teleport cables (they are made by Connect Selected or Teleport Chain), so its button is left out for that type.
 
+Show Sockets (user, 2026-12-02, P4): a panel toggle that makes Click Order and Free Draw mark EVERY socket of the chosen
+cable type while they run (the "interactive targets" of BBE), cached when the modal starts. Snap Offer (twine_snap.py)
+is BBE's endpoint-snap offer behind an On / Off button; it lives in its own module because it registers a draw handler
+and a key-map item, but only while it is on.
+
 Old files (user, 2026-12-02): cable_rig.refresh_all gives every cable the current look and shape, and node empties
-become tall single arrows. It runs once per file load (a load_post handler: one pass over the objects, nothing between
-loads), at the start of Connect / Route / Click Order / Free Draw / Teleport Chain, and on the Update Cable Looks button.
+become tall single arrows. On file load, this refresh runs only when the add-on preference "Update Old Files on Open"
+is enabled. It also runs explicitly at the start of Connect / Route / Click Order / Free Draw / Teleport Chain and
+when the user presses Update Cable Looks.
 
 Teleporter nodes (user, 2026-12-02): the two teleporters of a node are parented to one empty at their center (a
 tall single-arrow empty that stands above the teleporters, so one click from above selects it; scale locked), so the node moves and turns as one object. Joining the meshes would lose each part's
@@ -60,7 +66,7 @@ import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty
 from mathutils import Matrix, Vector
 
-from . import cable_rig, dpad
+from . import cable_rig, dpad, twine_snap
 
 KEY = "cooking_twine"
 TITLE = "Cooking Twine"
@@ -87,6 +93,14 @@ ROUTE_LABEL = {"POWER": "Route Power", "BYTEBEAT": "Route Byte Beat", "PIPE": "R
 TIE_DIGITS = 2       # distances equal to 1 cm count as a tie in Route Power
 SNAP_PX = 28.0       # a click within this many pixels (x UI scale) of a socket lands on it (Click Order, Free Draw)
 HOVER_GAP = 0.1      # s between two hover previews while a click modal runs
+MAX_DOTS = 4000      # most socket markers Show Sockets draws
+
+
+TELE_PATTERNS = [
+    ('ZIGZAG', "Zig-Zag", "All nodes turned the same: each cable between nodes crosses from one side to the other"),
+    ('STAGGERED', "Staggered", "Every other node turned half way round the line: cables run along the line, on "
+                               "alternating sides"),
+]
 
 
 class ZK_PG_cooking_twine(bpy.types.PropertyGroup):
@@ -104,10 +118,20 @@ class ZK_PG_cooking_twine(bpy.types.PropertyGroup):
                              description="Limit teleport cables to the length beside it and chain longer runs with "
                                          "nodes (two teleporters back to back). Off: a teleport cable can be any "
                                          "length, as base teleporters allow")
+    tele_align: BoolProperty(name="Align to Line", default=False,
+                             description="Teleport Chain: tip each node so it stands along the line between the two "
+                                         "teleporters, sockets to the left and right. Off: nodes stand upright. The "
+                                         "two end teleporters are not moved either way")
+    tele_pattern: EnumProperty(name="Pattern", items=TELE_PATTERNS, default='STAGGERED',
+                               description="How aligned nodes are turned, one after the other")
     tele_power: BoolProperty(name="Node Power", default=False,
                              description="Teleport Chain: also wire a power cable between the two teleporters of each "
                                          "node. Leave off on corvettes: that cable makes the teleporters lose ship "
                                          "power")
+    show_sockets: BoolProperty(name="Show Sockets", default=False,
+                               description="Click Order and Free Draw mark every socket of the chosen cable type in "
+                                           "the viewport while they run (small dots; the one a click would use gets a "
+                                           "ring)")
 
 
 def settings_of(context):
@@ -154,6 +178,12 @@ def taken_sockets(scene, kind):
             if line is not None and object_id(line) == pid:
                 out.add((str(o["snapped_to"]), str(o["twine_socket"])))
     return out
+
+
+def over_length(s, kind, d):
+    """Is a teleport cable of length `d` over the Length? The overall limit while Teleport Chain is on, for every way
+    of making one; off, a teleport cable can be any length."""
+    return kind == 'TELEPORT' and s.tele_chain and d > s.segment_length + 1e-6
 
 
 def segment_limit(s, kind):
@@ -315,7 +345,7 @@ class ZK_OT_twine_connect(bpy.types.Operator):
                 self.report({'WARNING'}, no_socket_message(doc, dev, kind, taken))
                 return {'CANCELLED'}
         d, pa, la, pb, lb = closest_pair(a, b, sa, sb)
-        if kind == 'TELEPORT' and s.tele_chain and d > s.segment_length + 1e-6:
+        if over_length(s, kind, d):
             self.report({'WARNING'}, "That teleport cable would be %.1f m, longer than the Length of %.1f m: use "
                                      "Teleport Chain" % (d, s.segment_length))
             return {'CANCELLED'}
@@ -492,6 +522,7 @@ class Hud:
         self.anchor = None          # world point of the current device / start
         self.mouse = None           # region coordinates
         self.marks = []             # [(world point, hot)]: the sockets under the mouse, the one a click would use is hot
+        self.dots = None            # (N, 3) world points of every socket of the type (Show Sockets), else None
         self.handle = None
 
     def accent(self):
@@ -534,6 +565,8 @@ class Hud:
             dpad._text(x0 + 20 * ui, y, t, (1.0, 1.0, 1.0, 1.0) if n == 0 else (0.82, 0.84, 0.88, 1.0),
                        size * (1.15 if n == 0 else 1.0))
             y -= size * 1.45
+        if rv3d is not None and self.dots is not None:
+            self._paint_dots(region, rv3d, col, ui)
         if rv3d is not None:
             for w, hot in self.marks:
                 q = view3d_utils.location_3d_to_region_2d(region, rv3d, w)
@@ -549,6 +582,54 @@ class Hud:
                 dpad._fill(_ring(p.x, p.y, 15 * ui, 3 * ui), col)
                 if self.mouse is not None:
                     dpad._fill(_bar(p.x, p.y, self.mouse[0], self.mouse[1], 2 * ui), (col[0], col[1], col[2], 0.85))
+
+
+    def _paint_dots(self, region, rv3d, col, ui):
+        """Every socket as a small square: projected with one numpy matrix product, drawn as one batch."""
+        import numpy as np
+        pts = project_points(self.dots, np.array(rv3d.perspective_matrix), region.width, region.height)
+        if pts is None or not len(pts):
+            return
+        r = 3.5 * ui
+        corner = np.array([(-r, -r), (r, -r), (r, r), (-r, -r), (r, r), (-r, r)], dtype=np.float64)
+        dpad._fill((pts[:, None, :] + corner[None, :, :]).reshape(-1, 2).tolist(), (col[0], col[1], col[2], 0.75))
+
+
+def project_points(world, persp, width, height, margin=20.0):
+    """The on-screen region points (M, 2) of world points (N, 3) for a 4x4 perspective matrix: points behind the view or
+    outside the region (plus a margin) are dropped. One matrix product, no per-point Python."""
+    import numpy as np
+    if world is None or not len(world):
+        return None
+    h = np.concatenate([np.asarray(world, dtype=np.float64), np.ones((len(world), 1))], axis=1) @ np.asarray(persp).T
+    w = h[:, 3]
+    ok = w > 1e-6
+    x = np.where(ok, (h[:, 0] / np.where(ok, w, 1.0) * 0.5 + 0.5) * width, -1e9)
+    y = np.where(ok, (h[:, 1] / np.where(ok, w, 1.0) * 0.5 + 0.5) * height, -1e9)
+    keep = ok & (x > -margin) & (x < width + margin) & (y > -margin) & (y < height + margin)
+    return np.stack([x[keep], y[keep]], axis=1)
+
+
+def all_socket_points(context, kind):
+    """World points (N, 3) of every free socket of this cable type on the visible devices, at most MAX_DOTS: one pass
+    over the scene, made when a click modal starts (and after a teleport cable takes a socket), never in the
+    background."""
+    import numpy as np
+    doc = cable_rig.load_sockets()
+    if doc is None:
+        return None
+    taken = taken_sockets(context.scene, kind)
+    out = []
+    for ob in context.scene.objects:
+        if not is_device(ob) or not ob.visible_get():
+            continue
+        socks = device_sockets(doc, ob, kind, taken)
+        if socks:
+            m = ob.matrix_world
+            out.extend(tuple(m @ p) for p, _l in socks)
+            if len(out) >= MAX_DOTS:
+                break
+    return np.array(out[:MAX_DOTS], dtype=np.float64).reshape(-1, 3)
 
 
 def _ring(cx, cy, r, width, n=32):
@@ -583,12 +664,19 @@ class _RunModal:
         self.area = context.area
         self._hud = Hud(self.area, settings_of(context).line_type)
         self._hud.title, self._hud.lines = title, lines
+        self._dots(context)
         self._hud.start()
         try:
             context.window.cursor_modal_set('CROSSHAIR')
         except (AttributeError, TypeError, RuntimeError):
             pass
         self._redraw()
+
+    def _dots(self, context):
+        """Show Sockets: every socket of the chosen type marked while the modal runs."""
+        s = settings_of(context)
+        if self._hud is not None:
+            self._hud.dots = all_socket_points(context, s.line_type) if s.show_sockets else None
 
     def _end(self, context):
         if self._hud is not None:
@@ -763,7 +851,7 @@ class ZK_OT_twine_route_pick(_RunModal, bpy.types.Operator):
                 wb = world_of(dev, pb)
                 pa = min(prev, key=lambda sl: (world_of(self.current, sl[0]) - wb).length)[0]
             d = (world_of(self.current, pa) - world_of(dev, pb)).length
-            if kind == 'TELEPORT' and s.tele_chain and d > s.segment_length + 1e-6:
+            if over_length(s, kind, d):
                 self.report({'WARNING'}, "%.1f m is longer than the Length of %.1f m: use Teleport Chain" %
                             (d, s.segment_length))
                 return
@@ -894,6 +982,10 @@ class ZK_OT_twine_draw(_RunModal, bpy.types.Operator):
         if (world - w0).length < 0.02:
             self.report({'INFO'}, "Too short: click somewhere else")
             return
+        if over_length(s, kind, (world - w0).length):
+            self.report({'WARNING'}, "%.1f m is longer than the Length of %.1f m: click closer" %
+                        ((world - w0).length, s.segment_length))
+            return
         # a snapped end is bound to its device's socket; a free one is a free control. The start of a run joins the
         # first cable only (later cables start from the control the last one left).
         first = c0 is None and dev0 is not None
@@ -901,7 +993,11 @@ class ZK_OT_twine_draw(_RunModal, bpy.types.Operator):
                                    dev, p if dev is not None else world, max_len=segment_limit(s, kind), start_ctrl=c0)
         self.made += len(lines)
         self.start = (world, ctrls[-1], dev, p)
+        if kind == 'TELEPORT' and dev is not None:
+            self.start = None                       # that socket is full now: the run ends here
         _update(context)
+        if kind == 'TELEPORT':
+            self._dots(context)                     # a teleport socket takes one cable: its marker goes
         self._status(context)
 
     def _finish(self, context):
@@ -914,43 +1010,183 @@ class ZK_OT_twine_draw(_RunModal, bpy.types.Operator):
 
 NODE_GAP = 0.20        # m between the origins of the two teleporters of a node
 MIN_CABLE = 0.30       # the shortest cable Teleport Chain leaves between a node and the next thing
+MAX_NODES = 500
+LENGTH_TOL = 1e-5      # m: slack for single-precision world positions
 
 
 def tele_chain_plan(p0, target, max_len, m3, sock, gap=NODE_GAP):
-    """Where the nodes of a teleport chain go. p0 / target: world points of the first and last teleport sockets. m3:
-    the 3x3 (turn and scale) of the teleporter being copied; sock: its teleport socket in its own space. A node is two
-    copies of the teleporter facing each other `gap` apart, turned about the vertical so that their sockets are on the
-    outer sides, along the way to the target: the cable arrives at the first socket and the next leaves the second.
-    Greedy, as asked: a cable runs the full max_len, then a node, and so on; the last cable is the short one (never
-    longer than max_len). Returns [(matrix of the first, matrix of the second, entry socket, exit socket)] or raises
-    ValueError when a node does not fit."""
-    nodes, cur, target = [], Vector(p0), Vector(target)
+    """Where the nodes of an upright teleport chain go. p0 / target: world points of the first and last teleport
+    sockets. m3: the 3x3 (turn and scale) of the teleporter being copied; sock: its teleport socket in its own space. A
+    node is two copies of the teleporter facing each other `gap` apart, turned about the vertical so that their sockets
+    are on the outer sides, along the way to the target: the cable arrives at the first socket and the next leaves the
+    second. Even spacing (user, 2026-12-04): the fewest nodes for which no cable is longer than max_len, and every cable
+    the same length. Returns [(matrix of the first, matrix of the second, entry socket, exit socket)] or raises
+    ValueError when the nodes do not fit."""
+    p0, target = Vector(p0), Vector(target)
+    d = target - p0
+    if d.length <= max_len + LENGTH_TOL:
+        return []
+    u = Vector((d.x, d.y, 0.0))
+    u = u.normalized() if u.length > 1e-6 else Vector((1.0, 0.0, 0.0))
+    h = m3 @ sock
+    if math.hypot(h.x, h.y) < 1e-6:
+        raise ValueError("The teleporter's socket is straight above its origin: cannot place a node")
     rz = lambda a: Matrix.Rotation(a, 3, 'Z')            # noqa: E731
-    for _ in range(500):
-        d = target - cur
-        r = d.length
-        if r <= max_len + 1e-9:
-            return nodes
-        u = Vector((d.x, d.y, 0.0))
-        u = u.normalized() if u.length > 1e-6 else Vector((1.0, 0.0, 0.0))
-        h = m3 @ sock
-        if math.hypot(h.x, h.y) < 1e-6:
-            raise ValueError("The teleporter's socket is straight above its origin: cannot place a node")
-        a3 = rz(math.atan2(-u.y, -u.x) - math.atan2(h.y, h.x)) @ m3
-        b3 = rz(math.pi) @ a3
-        sa, sb = a3 @ sock, b3 @ sock
-        span = u * gap + sb - sa
-        t = min(max_len, r - span.length - MIN_CABLE)
-        if t < 0.1:
+    a3 = rz(math.atan2(-u.y, -u.x) - math.atan2(h.y, h.x)) @ m3
+    b3 = rz(math.pi) @ a3
+    sa, sb = a3 @ sock, b3 @ sock
+    span = u * gap + sb - sa                              # from a node's entry socket to its exit socket
+    for n in range(1, MAX_NODES + 1):
+        step = (d - span * n) / (n + 1)                   # the cable, the same for all n + 1 of them
+        if step.dot(d) <= 0.0 or step.length < MIN_CABLE:
             raise ValueError("The teleporters are too close together for a node (a node is %.1f m long)" % span.length)
-        q = cur + d.normalized() * t
+        if step.length <= max_len + LENGTH_TOL:
+            break
+    else:
+        raise ValueError("Too many nodes: raise the Length")
+    nodes = []
+    for i in range(1, n + 1):
+        q = p0 + step * i + span * (i - 1)
         oa = q - sa
         nodes.append((Matrix.Translation(oa) @ a3.to_4x4(), Matrix.Translation(oa + u * gap) @ b3.to_4x4(), q,
                       q + span))
-        cur = q + span
-        if (target - cur).length >= r - 1e-6:
-            raise ValueError("A node does not bring the chain closer: raise the Length")
-    raise ValueError("Too many nodes: raise the Length")
+    return nodes
+
+
+def tele_align_plan(p0, target, max_len, scale, sock, pattern='STAGGERED', gap=NODE_GAP, body=0.0):
+    """Where the nodes of an aligned teleport chain go (user, 2026-12-04). The teleporter's up axis (local Y) lies on
+    the line from p0 to target and the two sockets of a node face across it, level: the first (entry) on the left of
+    the way, the second on the right. STAGGERED turns every other node half way round the line. The middle of a node's
+    two sockets is on the line, and these middles divide it evenly: the fewest nodes for which no cable is longer than
+    max_len. `scale`: the copied teleporter's world scale; `body`: its height, which nodes keep between them. Returns
+    [(matrix of the first, matrix of the second, entry socket, exit socket, 3x3 turn of the node: Z along the line)]
+    or raises ValueError."""
+    return plan_aligned_run([p0, target], max_len, scale, sock, pattern, 0.0, gap, body)
+
+
+def plan_aligned_run(points, max_len, scale, sock, pattern='STAGGERED', roll=0.0, gap=NODE_GAP, body=0.0):
+    """tele_align_plan along a path: points[0] / points[-1] are the end teleporters' sockets, the points between are
+    bends. A bend gets a node whose middle is on the point and whose axis is half way between the two legs; each leg is
+    then spaced evenly on its own. `roll` (radians) turns every node about its axis from the level default. The
+    pattern alternates along the whole run. Returns the nodes in order, as tele_align_plan does."""
+    pts = [Vector(p) for p in points]
+    legs = [b - a for a, b in zip(pts, pts[1:])]
+    if len(legs) == 1 and legs[0].length <= max_len + LENGTH_TOL:
+        return []
+    up = Vector((0.0, 1.0, 0.0))                          # a Base Builder part's own up
+    out = Vector((sock[0], 0.0, sock[2]))
+    if out.length < 1e-6:
+        raise ValueError("The teleporter's socket is straight above its origin: cannot place a node")
+    reach = out.length * scale[0] + gap / 2.0             # how far a node's socket is from the line
+    out.normalize()
+    own = Matrix((out, up, out.cross(up)))                # rows: takes (out, up, third) to the world axes
+    size = Matrix.Diagonal(Vector(scale))
+    height = sock[1] * scale[1]
+    shortest = max(body, 2.0 * abs(height) + MIN_CABLE)              # closer than this and the node bodies run into each other
+
+    def node(mid, t, index):                              # the index-th node of the run (from 1), its middle at `mid`
+        left = Vector((0.0, 0.0, 1.0)).cross(t)
+        left = left.normalized() if left.length > 1e-6 else Vector((0.0, 1.0, 0.0))   # a vertical line
+        if roll:
+            left = Matrix.Rotation(roll, 3, t) @ left
+        side = -left if (pattern == 'STAGGERED' and index % 2 == 0) else left
+
+        def frame(o):                                     # a teleporter with its up on the line, its socket towards o
+            return Matrix((o, t, o.cross(t))).transposed() @ own @ size
+
+        a3, b3 = frame(side), frame(-side)
+        origin = mid - t * height
+        oa, ob = origin + side * (gap / 2), origin - side * (gap / 2)
+        turn = Matrix((side, t.cross(side), t)).transposed()
+        return (Matrix.Translation(oa) @ a3.to_4x4(), Matrix.Translation(ob) @ b3.to_4x4(), oa + a3 @ sock,
+                ob + b3 @ sock, turn)
+
+    if any(d.length < 1e-3 for d in legs):
+        raise ValueError("Two points are on top of each other")
+    result, leave = [], pts[0]
+    for k, d in enumerate(legs):
+        t = d.normalized()
+        bend = k + 1 < len(legs)
+        if bend:
+            mid_axis = t + legs[k + 1].normalized()
+            if mid_axis.length < 1e-3:
+                raise ValueError("The run doubles back on itself at a bend")
+            mid_axis.normalize()
+        n = max(0 if len(legs) > 1 else 1, math.ceil(d.length / (max_len + 2.0 * reach)) - 2)   # no fewer can fit
+        while True:
+            if n > MAX_NODES:
+                raise ValueError("Too many nodes: raise the Length")
+            if d.length / (n + 1) < shortest - LENGTH_TOL:
+                raise ValueError("Aligned nodes would be less than %.1f m apart: raise the Length or move the "
+                                 "points apart" % shortest)
+            first = len(result) + 1
+            nodes = [node(pts[k] + d * (i / (n + 1)), t, first + i - 1) for i in range(1, n + 1)]
+            if bend:
+                nodes.append(node(pts[k + 1], mid_axis, first + n))
+            chain = [leave] + [x for nd in nodes for x in (nd[2], nd[3])] + ([] if bend else [pts[-1]])
+            if max((chain[i + 1] - chain[i]).length for i in range(0, len(chain) - 1, 2)) <= max_len + LENGTH_TOL:
+                break
+            n += 1
+        result += nodes
+        if nodes:
+            leave = nodes[-1][3]
+    return result
+
+
+def upright_node(mid, u, m3, sock, gap=NODE_GAP):
+    """One upright node whose two sockets have their middle at `mid`, looking back and on along the level direction
+    `u` (as tele_chain_plan builds them): (matrix a, matrix b, entry socket, exit socket)."""
+    h = m3 @ sock
+    if math.hypot(h.x, h.y) < 1e-6:
+        raise ValueError("The teleporter's socket is straight above its origin: cannot place a node")
+    a3 = Matrix.Rotation(math.atan2(-u.y, -u.x) - math.atan2(h.y, h.x), 3, 'Z') @ m3
+    b3 = Matrix.Rotation(math.pi, 3, 'Z') @ a3
+    sa, sb = a3 @ sock, b3 @ sock
+    span = u * gap + sb - sa
+    entry = Vector(mid) - span / 2.0
+    oa = entry - sa
+    return Matrix.Translation(oa) @ a3.to_4x4(), Matrix.Translation(oa + u * gap) @ b3.to_4x4(), entry, entry + span
+
+
+def _level(v):
+    u = Vector((v.x, v.y, 0.0))
+    return u.normalized() if u.length > 1e-6 else Vector()
+
+
+def plan_upright_run(points, max_len, m3, sock, gap=NODE_GAP):
+    """tele_chain_plan along a path (see plan_aligned_run): a node at each bend, turned half way between the legs,
+    each leg then spaced evenly on its own."""
+    pts = [Vector(p) for p in points]
+    if len(pts) == 2:
+        return tele_chain_plan(pts[0], pts[1], max_len, m3, sock, gap)
+    legs = [b - a for a, b in zip(pts, pts[1:])]
+    if any(d.length < 1e-3 for d in legs):
+        raise ValueError("Two points are on top of each other")
+    bends = []
+    for k in range(len(legs) - 1):
+        a, b = _level(legs[k]), _level(legs[k + 1])
+        u = a + b
+        if u.length < 1e-3:
+            if a.length > 1e-3 and b.length > 1e-3:
+                raise ValueError("The run doubles back on itself at a bend")
+            u = a if a.length > 1e-3 else Vector((1.0, 0.0, 0.0))
+        bends.append(upright_node(pts[k + 1], u.normalized(), m3, sock, gap))
+    result = []
+    for k, d in enumerate(legs):
+        leave = pts[0] if k == 0 else bends[k - 1][3]
+        arrive = pts[-1] if k == len(legs) - 1 else bends[k][2]
+        if (arrive - leave).dot(d.normalized()) < MIN_CABLE:
+            raise ValueError("Two points are too close together for the nodes between them")
+        result += tele_chain_plan(leave, arrive, max_len, m3, sock, gap)
+        if k < len(bends):
+            result.append(bends[k])
+    return result
+
+
+def cable_lengths(p0, nodes, target):
+    """The length of every teleport cable of a planned run."""
+    pts = [Vector(p0)] + [x for n in nodes for x in (n[2], n[3])] + [Vector(target)]
+    return [(pts[i + 1] - pts[i]).length for i in range(0, len(pts), 2)]
 
 
 def copy_teleporter(src, name, matrix):
@@ -974,9 +1210,9 @@ class ZK_OT_twine_tele_chain(bpy.types.Operator):
     bl_idname = "object.zk_twine_tele_chain"
     bl_label = "Teleport Chain"
     bl_description = "Chain two selected teleporters (the active one is the start) with teleport cables no longer than " \
-                     "the Length: where a cable would get longer, a node of two teleporters facing each other " \
-                     "(origins 20 cm apart, bound to one empty) is put in; with the lightning bolt on, the node's two " \
-                     "power terminals are wired to each other"
+                     "the Length: the fewest nodes that fit, evenly spaced. A node is two teleporters facing each " \
+                     "other (origins 20 cm apart, bound to one empty); Align to Line tips the nodes along the run. " \
+                     "With the lightning bolt on, a node's two power terminals are wired to each other"
     bl_options = {'REGISTER', 'UNDO'}
 
     @classmethod
@@ -1004,28 +1240,403 @@ class ZK_OT_twine_tele_chain(bpy.types.Operator):
                 self.report({'WARNING'}, no_socket_message(doc, dev, 'TELEPORT', taken))
                 return {'CANCELLED'}
         pa, pb = ss[0][0], es[0][0]
+        wa, wb = world_of(start, pa), world_of(end, pb)
         try:
-            nodes = tele_chain_plan(world_of(start, pa), world_of(end, pb), s.segment_length,
-                                    start.matrix_world.to_3x3(), pa)
+            if s.tele_align:
+                scale = start.matrix_world.to_scale()
+                tall = [c[1] for c in start.bound_box]                    # its own up is local Y
+                nodes = tele_align_plan(wa, wb, s.segment_length, scale, pa, s.tele_pattern,
+                                        body=(max(tall) - min(tall)) * scale[1])
+            else:
+                nodes = tele_chain_plan(wa, wb, s.segment_length, start.matrix_world.to_3x3(), pa)
         except ValueError as e:
             self.report({'WARNING'}, str(e))
             return {'CANCELLED'}
-        power = device_sockets(doc, start, 'POWER') if s.tele_power else []   # Node Power: a cable between a node's terminals
-        cur, cur_p, cables, links = start, pa, 0, 0
-        for i, (ma, mb, _q, _x) in enumerate(nodes, 1):
-            na = copy_teleporter(start, "%s_NODE%d_A" % (start.name, i), ma)
-            nb = copy_teleporter(start, "%s_NODE%d_B" % (start.name, i), mb)
-            bind_group(context, [na, nb], "%s_NODE%d" % (start.name, i))      # one object: move and turn together
-            cables += len(make_cables(context, 'TELEPORT', s.binding, cur, cur_p, na, pa)[0])
-            if power:
-                links += len(make_cables(context, 'POWER', s.binding, na, power[0][0], nb, power[0][0])[0])
-            cur, cur_p = nb, pa
-        cables += len(make_cables(context, 'TELEPORT', s.binding, cur, cur_p, end, pb)[0])
+        made, power, links = build_chain(context, s, doc, start, start, pa, end, pb, nodes)
         _update(context)
-        self.report({'INFO'}, "Teleport chain: %d cable%s, %d node%s (longest cable %.1f m)%s" % (
-            cables, "" if cables == 1 else "s", len(nodes), "" if len(nodes) == 1 else "s", s.segment_length,
-            "" if not nodes or not s.tele_power else ", %d power link%s" % (links, "" if links == 1 else "s") if power
-            else ", no power socket to wire the nodes"))
+        self.report({'INFO'}, chain_report(s, made, nodes, power, links))
+        return {'FINISHED'}
+
+
+def build_chain(context, s, doc, template, start, pa, end, pb, nodes):
+    """Make the planned nodes (copies of `template`) and the cables from `start`'s socket pa to `end`'s socket pb.
+    Returns (teleport cables, power sockets, power links made)."""
+    power = device_sockets(doc, template, 'POWER') if s.tele_power else []   # Node Power: a cable between a node's terminals
+    tele = device_sockets(doc, template, 'TELEPORT')[0][0]
+    cur, cur_p, links = start, pa, 0
+    made = []
+    for i, (ma, mb, _q, _x, *turn) in enumerate(nodes, 1):
+        na = copy_teleporter(template, "%s_NODE%d_A" % (start.name, i), ma)
+        nb = copy_teleporter(template, "%s_NODE%d_B" % (start.name, i), mb)
+        bind_group(context, [na, nb], "%s_NODE%d" % (start.name, i),       # one object: move and turn together
+                   turn=turn[0] if turn else None)
+        made += make_cables(context, 'TELEPORT', s.binding, cur, cur_p, na, tele)[0]
+        if power:
+            links += len(make_cables(context, 'POWER', s.binding, na, power[0][0], nb, power[0][0])[0])
+        cur, cur_p = nb, tele
+    made += make_cables(context, 'TELEPORT', s.binding, cur, cur_p, end, pb)[0]
+    return made, power, links
+
+
+def chain_report(s, made, nodes, power, links):
+    cables, longest = len(made), max(cable_rig.line_length(ln) for ln in made)
+    return "Teleport chain: %d cable%s, %d node%s (longest cable %.1f m)%s" % (
+        cables, "" if cables == 1 else "s", len(nodes), "" if len(nodes) == 1 else "s", longest,
+        "" if not nodes or not s.tele_power else ", %d power link%s" % (links, "" if links == 1 else "s") if power
+        else ", no power socket to wire the nodes")
+
+
+# ---------------------------------------------------------------- Draw Chain (step 4)
+
+ROLL_STEP = 15                       # degrees per press of a roll button
+_stats = {"scans": 0, "plans": 0}    # work counters (overhead tests)
+
+
+def chain_buttons(width, height, ui, lines):
+    """The heads-up roll buttons under a banner of `lines` text lines: [(key, x0, y0, x1, y1)] in region pixels."""
+    size = 15.0 * ui
+    y1 = height - 52.0 * ui - (lines + 0.5) * size * 1.45 - 6.0 * ui
+    y0 = y1 - 30.0 * ui
+    out, x = [], width / 2.0 - 170.0 * ui
+    for key, w in (("minus", 110.0), ("level", 112.0), ("plus", 110.0)):
+        out.append((key, x, y0, x + w * ui, y1))
+        x += (w + 4.0) * ui
+    return out
+
+
+class ChainHud(Hud):
+    """The Draw Chain banner plus the planned run (cables and nodes) and, for aligned nodes, the roll buttons."""
+
+    def __init__(self, area):
+        super().__init__(area, 'TELEPORT')
+        self.segments = []           # [(world a, world b)] planned cables
+        self.points = []             # world socket-level points of the clicks (and the one under the mouse)
+        self.nodes = []              # world middles of the planned nodes
+        self.roll = None             # degrees, or None: no roll buttons (upright nodes)
+
+    def paint(self, region, rv3d, ui):
+        from bpy_extras import view3d_utils
+        super().paint(region, rv3d, ui)
+        col = self.accent()
+
+        def flat(w):
+            return view3d_utils.location_3d_to_region_2d(region, rv3d, w)
+
+        if rv3d is not None:
+            for a, b in self.segments:
+                p, q = flat(a), flat(b)
+                if p is not None and q is not None:
+                    dpad._fill(_bar(p.x, p.y, q.x, q.y, 2.5 * ui), (col[0], col[1], col[2], 0.9))
+            for w in self.nodes:
+                q = flat(w)
+                if q is not None:
+                    dpad._fill(_ring(q.x, q.y, 6 * ui, 2 * ui, 16), (1.0, 1.0, 1.0, 0.9))
+            for w in self.points:
+                q = flat(w)
+                if q is not None:
+                    dpad._fill(_ring(q.x, q.y, 9 * ui, 3 * ui, 20), col)
+        if self.roll is not None:
+            labels = {"minus": "Roll -%d\u00b0" % ROLL_STEP, "level": "Roll %d\u00b0" % self.roll,
+                      "plus": "Roll +%d\u00b0" % ROLL_STEP}
+            for key, x0, y0, x1, y1 in chain_buttons(region.width, region.height, ui, 1 + len(self.lines)):
+                dpad._fill(dpad._rrect(x0, y0, x1, y1, 6 * ui), (0.16, 0.17, 0.2, 0.95))
+                dpad._text(x0 + 14 * ui, y0 + 9 * ui, labels[key], (1.0, 1.0, 1.0, 1.0), 14.0 * ui)
+
+
+class ZK_OT_twine_chain_draw(_RunModal, bpy.types.Operator):
+    bl_idname = "view3d.zk_twine_chain_draw"
+    bl_label = "Draw Chain"
+    bl_description = "Draw a teleport chain: click the start (a teleporter, or any spot for a new one), any bends, " \
+                     "then the end. A node goes at each bend and each leg is spaced evenly within the Length. Enter " \
+                     "or right-click builds it (one undo step), Backspace removes the last point, Esc cancels"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == 'OBJECT' and context.area is not None and context.area.type == 'VIEW_3D'
+
+    def invoke(self, context, event):
+        if not self._setup(context):
+            return {'CANCELLED'}
+        self.area = context.area
+        self._hud = ChainHud(self.area)
+        self._dots(context)
+        self._hud.start()
+        try:
+            context.window.cursor_modal_set('CROSSHAIR')
+        except (AttributeError, TypeError, RuntimeError):
+            pass
+        self._refresh(context)
+        context.window_manager.modal_handler_add(self)
+        return {'RUNNING_MODAL'}
+
+    def _setup(self, context):
+        """One pass over the scene when the tool starts: the teleporters, and which one to copy."""
+        doc = cable_rig.load_sockets()
+        if doc is None:
+            self.report({'ERROR'}, "twine_sockets.json is missing: reinstall the add-on")
+            return False
+        refresh_all()
+        _stats["scans"] += 1
+        taken = taken_sockets(context.scene, 'TELEPORT')
+        self.teles = {}                      # name: free teleport socket (local), or None when it has its cable
+        for ob in context.scene.objects:
+            if is_device(ob) and ob.visible_get() and device_sockets(doc, ob, 'TELEPORT'):
+                free = device_sockets(doc, ob, 'TELEPORT', taken)
+                self.teles[ob.name] = free[0][0] if free else None
+        if not self.teles:
+            self.report({'WARNING'}, "Place one teleporter first: Draw Chain copies it")
+            return False
+        active = context.view_layer.objects.active
+        spare = [n for n in self.teles if bpy.data.objects[n].parent is None]
+        self.fallback = active.name if active is not None and active.name in self.teles else (spare or
+                                                                                             list(self.teles))[0]
+        self.clicks = []                     # [(stand point, teleporter name or None)]
+        self.tentative = None                # the same, under the mouse
+        self.roll = 0
+        self.no_snap = False
+        self.plan = None
+        self.error = ""
+        return True
+
+    # ---- planning (pure: nothing is made until Enter)
+
+    def _template(self, clicks):
+        for _p, name in (clicks[:1] + clicks[-1:]):
+            if name is not None:
+                return bpy.data.objects[name]
+        return bpy.data.objects[self.fallback]
+
+    def _plan(self, context, clicks):
+        """What Enter would build for `clicks`: a dict, or raises ValueError."""
+        _stats["plans"] += 1
+        s = settings_of(context)
+        doc = cable_rig.load_sockets()
+        template = self._template(clicks)
+        sock = device_sockets(doc, template, 'TELEPORT')[0][0]
+        scale = template.matrix_world.to_scale()
+        standing = Matrix.Rotation(math.pi / 2, 3, 'X') @ Matrix.Diagonal(scale)
+        lift = Vector((0.0, 0.0, (standing @ sock).z))
+        (first, first_name), (last, last_name) = clicks[0], clicks[-1]
+        bends = [p + lift for p, _n in clicks[1:-1]]
+        new_start = new_end = None
+        if first_name is not None:
+            ob = bpy.data.objects[first_name]
+            p0 = world_of(ob, self.teles[first_name])
+            m3 = ob.matrix_world.to_3x3()
+        else:                                # a new teleporter stands here, its socket towards the run
+            ahead = _level((bends[0] if bends else last + lift) - (first + lift))
+            ahead = ahead if ahead.length else Vector((1.0, 0.0, 0.0))
+            h = standing @ sock
+            m3 = Matrix.Rotation(math.atan2(ahead.y, ahead.x) - math.atan2(h.y, h.x), 3, 'Z') @ standing
+            new_start = Matrix.Translation(first) @ m3.to_4x4()
+            p0 = new_start @ sock
+        if last_name is not None:
+            p1 = world_of(bpy.data.objects[last_name], self.teles[last_name])
+        else:                                # a new one: upright, turned half way round from the start's
+            new_end = Matrix.Translation(last) @ (Matrix.Rotation(math.pi, 3, 'Z') @ m3).to_4x4()
+            p1 = new_end @ sock
+        path = [p0] + bends + [p1]
+        if s.tele_align:
+            tall = [c[1] for c in template.bound_box]
+            nodes = plan_aligned_run(path, s.segment_length, scale, sock, s.tele_pattern, math.radians(self.roll),
+                                     body=(max(tall) - min(tall)) * scale[1])
+        else:
+            nodes = plan_upright_run(path, s.segment_length, m3, sock)
+        ls = cable_lengths(p0, nodes, p1)
+        if max(ls) > s.segment_length + 1e-3:
+            raise ValueError("A cable would be %.1f m: move the points apart or raise the Length" % max(ls))
+        return {"template": template, "sock": sock, "start": first_name, "end": last_name, "new_start": new_start,
+                "new_end": new_end, "p0": p0, "p1": p1, "nodes": nodes, "longest": max(ls), "path": path}
+
+    def _refresh(self, context):
+        """Replan for the clicks plus the point under the mouse and update the banner and preview."""
+        clicks = list(self.clicks)
+        if self.tentative is not None and not (clicks and clicks[-1][1] is not None and len(clicks) > 1):
+            clicks.append(self.tentative)
+        self.plan, self.error = None, ""
+        if len(clicks) > 1:
+            try:
+                self.plan = self._plan(context, clicks)
+            except (ValueError, KeyError) as e:
+                self.error = str(e)
+        h = self._hud
+        if h is None:
+            return
+        s = settings_of(context)
+        p = self.plan
+        h.title = "DRAW CHAIN  -  %s nodes" % ("aligned" if s.tele_align else "upright")
+        if p is not None:
+            state = "Nodes: %d   |   longest cable %.1f m (limit %.1f m)" % (len(p["nodes"]), p["longest"],
+                                                                            s.segment_length)
+        elif self.error:
+            state = self.error
+        else:
+            state = "Click the start: a teleporter, or any spot" if not self.clicks else "Click a bend or the end"
+        h.lines = [state, "Enter / right-click: build   |   Backspace: remove point   |   Esc: cancel"]
+        h.roll = self.roll if s.tele_align else None
+        h.segments, h.nodes, h.points = [], [], []
+        if p is not None:
+            pts = [p["p0"]] + [x for n in p["nodes"] for x in (n[2], n[3])] + [p["p1"]]
+            h.segments = [(pts[i], pts[i + 1]) for i in range(0, len(pts), 2)]
+            h.nodes = [(n[2] + n[3]) / 2.0 for n in p["nodes"]]
+            h.points = p["path"]
+        elif clicks:
+            h.points = [c[0] for c in clicks]
+        context.workspace.status_text_set("Draw Chain: click start, bends, end   (Enter build, Backspace remove "
+                                          "point, [ ] roll, Alt no snapping, Esc cancel)")
+        self._redraw()
+
+    # ---- input
+
+    def _teleporter_at(self, context, xy):
+        """The teleporter a click at `xy` means: one whose socket or origin is near it on screen, else one the ray
+        hits. Looks only at the teleporters found when the tool started."""
+        from bpy_extras import view3d_utils
+        region = next((r for r in self.area.regions if r.type == 'WINDOW'), None)
+        rv3d = self.area.spaces.active.region_3d
+        ui = max(context.preferences.system.ui_scale, 0.5)
+        mouse, best = Vector(xy), None
+        for name, sock in self.teles.items():
+            ob = bpy.data.objects.get(name)
+            if ob is None:
+                continue
+            spots = [(ob.matrix_world.translation, PICK_RADIUS * ui)]
+            if sock is not None:
+                spots.append((world_of(ob, sock), SNAP_PX * ui))
+            for w, limit in spots:
+                q = view3d_utils.location_3d_to_region_2d(region, rv3d, w)
+                if q is not None and (q - mouse).length <= limit and (best is None or (q - mouse).length < best[0]):
+                    best = ((q - mouse).length, name)
+        if best is not None:
+            return best[1]
+        origin = view3d_utils.region_2d_to_origin_3d(region, rv3d, xy)
+        vec = view3d_utils.region_2d_to_vector_3d(region, rv3d, xy)
+        hit, _loc, _n, _i, ob, _m = context.scene.ray_cast(context.view_layer.depsgraph, origin, vec)
+        dev = device_of(ob) if hit else None
+        return dev.name if dev is not None and dev.name in self.teles else None
+
+    def _target(self, context, xy):
+        """(stand point, teleporter name or None) for the mouse at `xy`."""
+        name = None if self.no_snap else self._teleporter_at(context, xy)
+        if name is not None:
+            return bpy.data.objects[name].matrix_world.translation.copy(), name
+        return free_point(context, self.area, xy, near=self.clicks[-1][0] if self.clicks else None), None
+
+    def _add(self, context, point, name=None):
+        if len(self.clicks) > 1 and self.clicks[-1][1] is not None:
+            self.report({'INFO'}, "The run already ends on %s: Backspace to take it back" % self.clicks[-1][1])
+            return
+        if name is not None:
+            if self.teles.get(name) is None:
+                self.report({'WARNING'}, "%s's teleport socket already has a cable: Disconnect it first" % name)
+                return
+            if any(n == name for _p, n in self.clicks):
+                return
+        if self.clicks and (Vector(point) - self.clicks[-1][0]).length < 0.5:
+            self.report({'INFO'}, "Too close to the last point")
+            return
+        self.clicks.append((Vector(point), name))
+        self.tentative = None
+        self._refresh(context)
+
+    def _press_button(self, context, xy):
+        """A click on a roll button; True when it was one."""
+        s = settings_of(context)
+        if not s.tele_align or self.area is None:
+            return False
+        region = next((r for r in self.area.regions if r.type == 'WINDOW'), None)
+        ui = max(context.preferences.system.ui_scale, 0.5)
+        lines = 1 + (len(self._hud.lines) if self._hud is not None else 2)
+        for key, x0, y0, x1, y1 in chain_buttons(region.width, region.height, ui, lines):
+            if x0 <= xy[0] <= x1 and y0 <= xy[1] <= y1:
+                self._roll(context, {"minus": -ROLL_STEP, "plus": ROLL_STEP, "level": -self.roll}[key])
+                return True
+        return False
+
+    def _roll(self, context, degrees):
+        self.roll = (self.roll + degrees + 180) % 360 - 180
+        self._refresh(context)
+
+    def modal(self, context, event):
+        try:
+            self.no_snap = bool(getattr(event, "alt", False))
+            kind, press = event.type, event.value == 'PRESS'
+            if kind == 'ESC' and press:
+                self._end(context)
+                return {'CANCELLED'}
+            if kind == 'RIGHTMOUSE':
+                return {'RUNNING_MODAL'} if event.value != 'RELEASE' else self._finish(context)
+            if kind in ('RET', 'NUMPAD_ENTER') and press:
+                return self._finish(context)
+            if kind in ('BACK_SPACE', 'LEFT_BRACKET', 'RIGHT_BRACKET'):
+                if press and kind == 'BACK_SPACE' and self.clicks:
+                    self.clicks.pop()
+                    self.tentative = None
+                    self._refresh(context)
+                elif press and kind != 'BACK_SPACE' and settings_of(context).tele_align:
+                    self._roll(context, ROLL_STEP if kind == 'RIGHT_BRACKET' else -ROLL_STEP)
+                return {'RUNNING_MODAL'}
+            if kind in ('DEL', 'X') or (kind == 'Z' and getattr(event, "ctrl", False)):
+                return {'RUNNING_MODAL'}                      # no deleting or undo under a running draw
+            if kind == 'MOUSEMOVE':
+                self._move(context, self._inside(event))
+                return {'PASS_THROUGH'}
+            if kind == 'LEFTMOUSE':
+                xy = self._inside(event)
+                if xy is None:
+                    return {'PASS_THROUGH'}                    # the sidebar or a header
+                if press and not self._press_button(context, xy):
+                    self._add(context, *self._target(context, xy))
+                return {'RUNNING_MODAL'}
+        except ReferenceError:                                 # the area went away
+            self._end(context)
+            return {'CANCELLED'}
+        return {'PASS_THROUGH'}
+
+    def _move(self, context, xy):
+        """The preview under the mouse: at most once every HOVER_GAP seconds, after a few pixels of movement."""
+        now = time.monotonic()
+        if xy is None or now - self._hover_t < HOVER_GAP:
+            return
+        if self._hover_xy is not None and (Vector(xy) - Vector(self._hover_xy)).length < 4.0:
+            return
+        self._hover_t, self._hover_xy = now, xy
+        target = self._target(context, xy)
+        if target[1] is not None and (self.teles.get(target[1]) is None or
+                                      any(n == target[1] for _p, n in self.clicks)):
+            target = None
+        self.tentative = target
+        self._refresh(context)
+
+    def _finish(self, context):
+        """Build the clicked run (not the point under the mouse). A run that cannot be built keeps the tool open."""
+        if len(self.clicks) < 2:
+            if not self.clicks:
+                self._end(context)
+                return {'CANCELLED'}
+            self.report({'WARNING'}, "Click an end point first (Esc cancels)")
+            return {'RUNNING_MODAL'}
+        try:
+            p = self._plan(context, self.clicks)
+        except (ValueError, KeyError) as e:
+            self.report({'WARNING'}, str(e))
+            return {'RUNNING_MODAL'}
+        s = settings_of(context)
+        doc = cable_rig.load_sockets()
+        template, sock = p["template"], p["sock"]
+        ends = []
+        for key, new, point in (("start", p["new_start"], "START"), ("end", p["new_end"], "END")):
+            if p[key] is not None:
+                ends.append((bpy.data.objects[p[key]], self.teles[p[key]]))
+            else:
+                ends.append((copy_teleporter(template, "%s_%s" % (template.name, point), new), sock))
+        _update(context)
+        (start, pa), (end, pb) = ends
+        made, power, links = build_chain(context, s, doc, template, start, pa, end, pb, p["nodes"])
+        _update(context)
+        self._end(context)
+        self.report({'INFO'}, chain_report(s, made, p["nodes"], power, links))
         return {'FINISHED'}
 
 
@@ -1033,23 +1644,28 @@ NODE_EMPTY_MIN = 1.5      # m: the shortest node arrow
 NODE_EMPTY_ABOVE = 0.75   # m: how far the node arrow stands above the tallest teleporter in it
 
 
-def node_arrow_size(devs, center_z):
+def node_arrow_size(devs, center, axis):
     """The length of a node's single arrow (user, 2026-12-02: the node empty must be selectable from above in one
-    click, so it stands taller than the teleporters): from the node's center to NODE_EMPTY_ABOVE above the highest
-    point of any of its devices (world bound box), at least NODE_EMPTY_MIN."""
-    top = center_z
+    click, so it reaches past the teleporters): from the node's center along `axis` (the arrow's own direction: up for
+    an upright node, the line for an aligned one) to NODE_EMPTY_ABOVE past the farthest point of any of its devices
+    (world bound box), at least NODE_EMPTY_MIN."""
+    top = 0.0
     for d in devs:
         mw = d.matrix_world
         for c in d.bound_box:
-            top = max(top, (mw @ Vector(c)).z)
-    return max(NODE_EMPTY_MIN, top - center_z + NODE_EMPTY_ABOVE)
+            top = max(top, (mw @ Vector(c) - center).dot(axis))
+    return max(NODE_EMPTY_MIN, top + NODE_EMPTY_ABOVE)
 
 
-def style_node(e, devs, center_z=None):
-    """A node empty as a tall single arrow (scale stays locked: the arrow's length is its display size). `center_z`:
-    the empty's height in the world (its matrix is not up to date on a new empty)."""
+def style_node(e, devs, center=None, axis=None):
+    """A node empty as a tall single arrow (scale stays locked: the arrow's length is its display size). `center` and
+    `axis`: the empty's place and local Z in the world (its matrix is not up to date on a new empty)."""
+    if center is None:
+        center = e.matrix_world.translation.copy()
+    if axis is None:
+        axis = (e.matrix_world.to_3x3() @ Vector((0.0, 0.0, 1.0))).normalized()
     e.empty_display_type = 'SINGLE_ARROW'
-    e.empty_display_size = node_arrow_size(devs, e.matrix_world.translation.z if center_z is None else center_z)
+    e.empty_display_size = node_arrow_size(devs, center, axis)
 
 
 def refresh_nodes(objects=None):
@@ -1076,34 +1692,44 @@ def refresh_all(force=False):
     is loaded and at the start of every Cooking Twine run; a pass over the objects, nothing kept. `force` (the Update
     Cable Looks button) applies the looks again whatever the version. Returns (cables changed, node empties
     changed)."""
-    return cable_rig.refresh_all(force=force), refresh_nodes()
+    changed = cable_rig.refresh_all(force=force)
+    cable_rig.sort_all()
+    return changed, refresh_nodes()
 
 
 @bpy.app.handlers.persistent
 def _on_load_post(*_args):
-    """Old files get the new cable styles (user, 2026-12-02): one refresh per file load (one pass over the objects, a
-    mesh swap for a cable whose shape is out of date). A failure must never stop a file from loading."""
+    """When Update Old Files on Open is enabled, refresh old cable styles and sort cable collections. The Snap Offer
+    is switched off on every file load. A failure must never stop a file from loading."""
+    try:
+        twine_snap.set_on(False)
+    except Exception as e:                      # noqa: BLE001
+        print("Cooking Twine: could not switch the Snap Offer off:", e)
+    if not core.auto_file_updates():
+        return
     try:
         refresh_all()
     except Exception as e:                      # noqa: BLE001
         print("Cooking Twine: refresh on load failed:", e)
 
 
-def bind_group(context, devs, name):
+def bind_group(context, devs, name, turn=None):
     """Parent `devs` to a new arrows empty at their center, keeping every world transform, so they move and turn as
-    one. Sockets and the cable ends bound to them are untouched (a bound end reads the device's world transform).
+    one. `turn` (3x3) turns the empty, for a node that lies along a line: its arrow (local Z) follows. Sockets and the cable ends bound to them are untouched (a bound end reads the device's world transform).
     An empty left childless by the move is removed. Returns the empty."""
     scene = context.scene
     center = sum((Vector(d.matrix_world.translation) for d in devs), Vector()) / len(devs)
-    inv = Matrix.Translation(-center)
+    turn = Matrix.Identity(3) if turn is None else turn
+    inv = (Matrix.Translation(center) @ turn.to_4x4()).inverted()
     old = {d.parent for d in devs if d.parent is not None and d.parent.get("twine_node")}
     e = bpy.data.objects.new(cable_rig._free_name(name), None)
     e.location = center
+    e.rotation_euler = turn.to_euler()
     e.lock_scale = (True, True, True)                 # a scaled node would scale the parts
     e["twine_node"] = True
     for col in (list(devs[0].users_collection) or [scene.collection]):
         col.objects.link(e)
-    style_node(e, devs, center.z)                     # a tall single arrow, so one click from above selects the node
+    style_node(e, devs, center, turn.col[2].copy())  # a tall single arrow, so one click from above selects the node
     for d in devs:
         mw = d.matrix_world.copy()
         d.parent = e
@@ -1403,6 +2029,11 @@ def draw(layout, context):
             row.prop(s, "tele_power", text="", toggle=True, icon_value=bolt)
         else:
             row.prop(s, "tele_power", text="", toggle=True, icon='LIGHT')   # Node Power: the lightning bolt
+        if s.tele_chain:
+            col = layout.column(align=True)
+            col.prop(s, "tele_align", text="Align to Line", toggle=True)
+            if s.tele_align:
+                col.row(align=True).prop(s, "tele_pattern", expand=True)
     else:
         row.prop(s, "segment", text="Segments", toggle=True)
         sub = row.row(align=True)
@@ -1415,9 +2046,14 @@ def draw(layout, context):
     if tele:
         if s.tele_chain:
             col.operator(ZK_OT_twine_tele_chain.bl_idname, icon='FORCE_MAGNETIC')
+            col.operator(ZK_OT_twine_chain_draw.bl_idname, icon='CURVE_PATH')
     else:
         col.operator(ZK_OT_twine_route.bl_idname, text=ROUTE_LABEL[s.line_type], icon='CURVE_PATH')
     col.operator(ZK_OT_twine_draw.bl_idname, icon='GREASEPENCIL')
+    row = layout.row(align=True)
+    row.prop(s, "show_sockets", text="Show Sockets", toggle=True, icon='HIDE_OFF')
+    row.operator(twine_snap.ZK_OT_twine_snap_offer.bl_idname, text="Snap Offer", icon='SNAP_ON',
+                 depress=twine_snap.is_on())
     row = layout.row(align=True)
     sub = row.row(align=True)
     sub.enabled = not tele                                            # teleport cables are not subdivided
@@ -1444,8 +2080,9 @@ def draw(layout, context):
 
 property_classes = (ZK_PG_cooking_twine,)
 classes = (ZK_OT_twine_connect, ZK_OT_twine_route, ZK_OT_twine_route_pick, ZK_OT_twine_draw, ZK_OT_twine_tele_chain,
+           ZK_OT_twine_chain_draw,
            ZK_OT_twine_subdivide, ZK_OT_twine_disconnect, ZK_OT_twine_delete, ZK_OT_twine_cleanup,
-           ZK_OT_twine_bind, ZK_OT_twine_refresh)
+           ZK_OT_twine_bind, ZK_OT_twine_refresh) + twine_snap.classes
 
 
 def register_properties():
@@ -1466,6 +2103,7 @@ def register():
 
 
 def unregister():
+    twine_snap.set_on(False)
     if _on_load_post in bpy.app.handlers.load_post:
         bpy.app.handlers.load_post.remove(_on_load_post)
     coll = _icons["coll"]

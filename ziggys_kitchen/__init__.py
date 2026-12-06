@@ -78,7 +78,7 @@ class ZK_PG_settings(bpy.types.PropertyGroup):
 # Pass that way), so they are also kept in a small file in the extension's own
 # user folder, which survives updates, and put back after register.
 PREFS_FILE = "preferences.json"
-KEPT_PREFS = ("show_the_pass", "cleaver_fold_delay", "cleaver_cut_renders",
+KEPT_PREFS = ("show_the_pass", "auto_file_updates", "cleaver_fold_delay", "cleaver_cut_renders",
               "cleaver_def_axes", "cleaver_def_snap", "cleaver_def_story_height", "cleaver_def_show_planes",
               "cleaver_def_opacity", "cleaver_def_shy", "chefs_pilot_empty")   # plus Model Monkey's (model_monkey.KEPT) under "model_monkey"
 _restoring = False
@@ -168,6 +168,10 @@ class ZK_AP_preferences(bpy.types.AddonPreferences):
         name="Enable The Pass (Quick Save)", default=False, update=_save_prefs,
         description="Show The Pass: push the ship straight into a No Man's Sky save. "
                     "Writes save files (with backups); for experienced builders")
+    auto_file_updates: BoolProperty(
+        name="Update Old Files on Open", default=True, update=_save_prefs,
+        description="On file open, update old cable looks and apply one-time Cleaver and Sieve setting migrations. "
+                    "Turn off to defer these scene changes; Cleaver still recovers an interrupted cut")
     model_monkey: PointerProperty(type=model_monkey.ZK_PG_mm_prefs)
     # The Cleaver (user, 2026-11-30: its own section; defaults for its options; Cut
     # Final Renders lives here only)
@@ -207,6 +211,12 @@ class ZK_AP_preferences(bpy.types.AddonPreferences):
         col = self.layout.column()
         col.prop(self, "show_the_pass")
         col.label(text="The Pass writes to your save files. Backups are made before every push.", icon='INFO')
+        box = self.layout.box()
+        box.label(text="Existing .blend files", icon='FILE_REFRESH')
+        box.prop(self, "auto_file_updates")
+        box.label(text="Refreshes old cable looks and applies one-time Cleaver and Sieve updates.")
+        box.label(text="Turn it off before opening a file to defer those scene changes.")
+        box.label(text="Snap Offer is always turned off on file load; interrupted cuts are recovered.")
         box = self.layout.box()
         box.label(text="Model Monkey", icon=model_monkey.ICON)
         self.model_monkey.draw(box)
@@ -267,6 +277,7 @@ def register():
     for tool in TOOLS:
         tool.register()
     forward.register()
+    core.sync_solo_timer()
     if not bpy.app.background:
         bpy.app.timers.register(_restore_prefs, first_interval=0.2)
 

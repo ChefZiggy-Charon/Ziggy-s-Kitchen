@@ -41,6 +41,90 @@ def is_line(pid):
 
 # ---------------------------------------------------------------- controls and cables
 
+# ---------------------------------------------------------------- collections (user, 2026-12-04)
+
+# One collection per cable type, directly under the scene's collection, holding the cables and their ends. Found by
+# the `zk_cable_kind` tag, so the user can rename them. Collections never change what an exporter writes.
+COLLECTION_NAMES = {"U_POWERLINE": "ZK Power", "U_PORTALLINE": "ZK Teleport", "U_BYTEBEATLINE": "ZK ByteBeat",
+                    "U_PIPELINE": "ZK Piping"}
+COLLECTION_TAG = "zk_cable_kind"
+
+
+def cable_collection(scene, object_id):
+    """The scene's collection for one cable type, made when first needed."""
+    for col in scene.collection.children:
+        if col.get(COLLECTION_TAG) == object_id:
+            return col
+    col = bpy.data.collections.new(COLLECTION_NAMES[object_id])
+    col[COLLECTION_TAG] = object_id
+    scene.collection.children.link(col)
+    return col
+
+
+def file_cable(line, scene=None):
+    """Move a cable and its two ends into its type's collection. No-op for what is already only there."""
+    oid = str(line.get("ObjectID", "")).lstrip("^")
+    if oid not in COLLECTION_NAMES:
+        return
+    scene = scene or bpy.context.scene
+    if scene.objects.get(line.name) != line:
+        return
+    col = cable_collection(scene, oid)
+    for ob in (line,) + line_controls(line):
+        if ob is None:
+            continue
+        old = ob.users_collection
+        if len(old) == 1 and old[0] == col:
+            continue
+        if col not in old:
+            col.objects.link(ob)
+        mine = {scene.collection, *scene.collection.children_recursive}
+        for c in old:
+            if c != col and c in mine:                  # another scene's collections are left alone
+                c.objects.unlink(ob)
+
+
+def _hidden_collections(scene):
+    """Collections switched off in the scene (any view layer): excluded or hidden, with everything inside them."""
+    out = set()
+
+    def walk(lc, off):
+        off = off or lc.exclude or lc.hide_viewport or lc.collection.hide_viewport
+        if off:
+            out.add(lc.collection)
+        for child in lc.children:
+            walk(child, off)
+
+    for vl in scene.view_layers:
+        walk(vl.layer_collection, False)
+    return out
+
+
+def sort_all():
+    """File every cable in every scene (old files, Base Builder imports). A cable in a hidden collection stays where
+    it is (an earlier ship The Pass hid, parts the user put away). One pass over each scene's objects and one over its
+    collections: asking an object for its collections walks them all, so that is only done for a cable to be moved."""
+    for scene in bpy.data.scenes:
+        lines = [o for o in scene.objects if str(o.get("ObjectID", "")).lstrip("^") in COLLECTION_NAMES]
+        if not lines:
+            continue
+        hidden = _hidden_collections(scene)
+        away = {o for c in hidden for o in c.objects}
+        filed = {}
+        for col in scene.collection.children:
+            if col.get(COLLECTION_TAG):
+                filed[col[COLLECTION_TAG]] = set(col.objects)
+        elsewhere = {o for c in (scene.collection, *scene.collection.children_recursive)
+                     if not c.get(COLLECTION_TAG) for o in c.objects}
+        for line in lines:
+            if line in away:
+                continue
+            home = filed.get(str(line["ObjectID"]).lstrip("^"), set())
+            if all(ob in home and ob not in elsewhere for ob in (line,) + line_controls(line) if ob is not None):
+                continue
+            file_cable(line, scene)
+
+
 def line_controls(line):
     """(start, end) control objects of a rigged cable, or (None, None)."""
     a = bpy.data.objects.get(str(line.get("start_control", "")))
@@ -488,6 +572,7 @@ def rig(line, start, end):
     line["end_control"] = end.name
     start["power_line"] = line.name
     end["power_line"] = line.name
+    file_cable(line)
     return line
 
 
@@ -627,10 +712,8 @@ _SOCKET_CACHE = {}
 
 def socket_path():
     here = os.path.dirname(os.path.abspath(__file__))
-    for p in (os.path.join(r"D:\NMS_DEV\zk_collision", SOCKET_FILE), os.path.join(here, SOCKET_FILE)):
-        if os.path.exists(p):
-            return p
-    return None
+    path = os.path.join(here, SOCKET_FILE)
+    return path if os.path.exists(path) else None
 
 
 def load_sockets(path=None):

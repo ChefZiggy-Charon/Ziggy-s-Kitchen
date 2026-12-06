@@ -1,6 +1,5 @@
-"""Sous Chefs asset library that ships with the add-on (held after 0.12.8): the user never has to
-populate the Asset Browser. The release builds sous_chefs_assets.blend; on enable a one-shot timer
-copies it into the library folder, unpacks the textures beside it and adds the library entry once."""
+"""Sous Chefs asset library that ships with the add-on: an explicit panel action copies the shipped
+library, unpacks its textures and registers it in Blender. Enabling the add-on does none of these."""
 import hashlib
 import os
 import shutil
@@ -149,16 +148,30 @@ class ShippedAssetLibrary(unittest.TestCase):
         self.assertEqual(r["skipped"], "no shipped asset file")
         self.assertEqual(_ours(self.libs, self.lib), [])
 
-    def test_register_adds_one_timer_and_unregister_removes_entry(self):
-        self.assertTrue(bpy.app.timers.is_registered(S._install_library_once))
-        zk.unregister()
-        zk.register()                                # still one: is_registered guards it
-        self.assertTrue(bpy.app.timers.is_registered(S._install_library_once))
-        self.assertIsNone(S._install_library_once())          # one-shot: returns None
-        self.assertEqual(len(_ours(self.libs, self.lib)), 1)
-        zk.unregister()
+    def test_setup_is_explicit_and_removal_keeps_copied_files(self):
         self.assertFalse(bpy.app.timers.is_registered(S._install_library_once))
         self.assertEqual(_ours(self.libs, self.lib), [])
+        zk.unregister()
+        zk.register()
+        self.assertFalse(bpy.app.timers.is_registered(S._install_library_once))
+        self.assertEqual(_ours(self.libs, self.lib), [])
+
+        result = bpy.ops.object.zk_chefs_setup_library()
+        self.assertIn('FINISHED', result)
+        dst = os.path.join(self.lib, S.ASSET_FILE)
+        self.assertTrue(os.path.isfile(dst))
+        self.assertEqual(len(_ours(self.libs, self.lib)), 1)
+
+        result = bpy.ops.object.zk_chefs_remove_library()
+        self.assertIn('FINISHED', result)
+        self.assertEqual(_ours(self.libs, self.lib), [])
+        self.assertTrue(os.path.isfile(dst), "removing the preference entry must leave copied files in place")
+
+        # Disabling the add-on removes its entry but leaves its copied library files.
+        S.install_library()
+        zk.unregister()
+        self.assertEqual(_ours(self.libs, self.lib), [])
+        self.assertTrue(os.path.isfile(dst))
         zk.register()
 
     def test_user_library_elsewhere_is_left_alone(self):

@@ -1,8 +1,8 @@
 """Model Monkey inside Ziggy's Kitchen (0.11.23; ported from the separate add-on's mm_tests\\test_model_monkey_addon.py).
 Blender tests for model_monkey (needs bpy: pip install bpy==5.3.*; skipped without it).
 
-Covers register/unregister, safe zip extraction (path traversal, junk files, reuse, nested zips)
-and an end-to-end import of a zip holding an OBJ + albedo texture.
+Covers register/unregister, safe ZIP extraction and RAR preflight, reuse/nested archives,
+and end-to-end imports of model packs and textures.
 ZK_ADDON=<folder> tests another copy of Ziggy's Kitchen.
 """
 import importlib
@@ -15,6 +15,7 @@ import unittest
 import zipfile
 import zlib
 from pathlib import Path
+from unittest import mock
 
 try:
     import bpy  # noqa: F401
@@ -25,7 +26,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mm_3mf import make_3mf  # noqa: E402
 from mm_rar import make_rar  # noqa: E402  (builds a .rar with no rar program)
 
-HAVE_RAR_TOOL = any(shutil.which(n) for n in ("7z", "7zz", "7za", "unrar", "bsdtar"))
+
+def _has_7z_cli():
+    if any(shutil.which(n) for n in ("7z", "7zz")):
+        return True
+    for base in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"),
+                 os.environ.get("ProgramW6432")):
+        if base and os.path.isfile(os.path.join(base, "7-Zip", "7z.exe")):
+            return True
+    return False
+
+
+HAVE_RAR_TOOL = _has_7z_cli()
 
 ADDON = Path(os.environ.get("ZK_ADDON", Path(__file__).resolve().parent.parent / "ziggys_kitchen"))
 
@@ -119,6 +131,14 @@ class ModelMonkeyAddon(unittest.TestCase):
                 self.mod.safe_extract(z, str(self.dir / "out"), [])
         finally:
             self.mod.MAX_UNCOMPRESSED = old
+
+    def test_zip_entry_cap_checked_before_zipfile_parses_directory(self):
+        z = self.make_zip("many.zip", {"one.bin": b"x"})
+        with mock.patch.object(self.mod, "MAX_ARCHIVE_ENTRIES", 0), \
+                mock.patch.object(self.mod.zipfile, "ZipFile") as zip_file:
+            with self.assertRaises(ValueError):
+                self.mod.safe_extract(z, str(self.dir / "out"), [])
+            zip_file.assert_not_called()
 
     # -- prepare_job --------------------------------------------------
     def test_prepare_job_scans_models_largest_first_and_reuses(self):
@@ -469,8 +489,71 @@ class ModelMonkeyAddon(unittest.TestCase):
         p.write_bytes(data if data is not None else self._rar_pack())
         return str(p)
 
-    @unittest.skipUnless(HAVE_RAR_TOOL, "no program that reads .rar on this machine")
-    def test_rar_every_tool_extracts(self):
+    def _listing(self, members):
+        records = []
+        for name, fields in members:
+            records.append("\n".join(["Path = " + name] + [f"{k} = {v}" for k, v in fields.items()]))
+        return "Path = pack.rar\nType = Rar5\nPhysical Size = 10\n\n----------\n" + "\n\n".join(records) + "\n"
+
+    def _preflight_with_listing(self, listing):
+        def fake_popen(command, stdout, **_kwargs):
+            stdout.write(listing.encode("utf-8"))
+
+            class Done:
+                returncode = 0
+
+                def poll(self):
+                    return self.returncode
+
+            return Done()
+
+        return mock.patch.object(self.mod.subprocess, "Popen", side_effect=fake_popen)
+
+    def test_rar_preflight_accepts_safe_member(self):
+        listing = self._listing([("models/cube.obj", {"Size": "10", "Attributes": "A", "Folder": "-"})])
+        with self._preflight_with_listing(listing):
+            self.mod._rar_preflight("7z", "pack.rar", self.mod._ExtractBudget())
+
+    def test_rar_preflight_rejects_traversal_and_absolute_paths(self):
+        for name in ("../escape.obj", "/absolute.obj", "C:/drive.obj"):
+            listing = self._listing([(name, {"Size": "1", "Attributes": "A", "Folder": "-"})])
+            with self.subTest(name=name), self._preflight_with_listing(listing):
+                with self.assertRaises(ValueError):
+                    self.mod._rar_preflight("7z", "pack.rar", self.mod._ExtractBudget())
+
+    def test_rar_preflight_rejects_links_and_unknown_member_types(self):
+        listings = (
+            self._listing([("link", {"Size": "1", "Attributes": "A_ lrwxrwxrwx", "Folder": "-",
+                                      "Symbolic Link": "target"})]),
+            self._listing([("unknown", {"Size": "1", "Folder": "-"})]),
+        )
+        for listing in listings:
+            with self.subTest(listing=listing), self._preflight_with_listing(listing):
+                with self.assertRaises(ValueError):
+                    self.mod._rar_preflight("7z", "pack.rar", self.mod._ExtractBudget())
+
+    def test_rar_preflight_enforces_entry_and_size_limits(self):
+        listing = self._listing([("large.bin", {"Size": "10", "Attributes": "A", "Folder": "-"})])
+        with mock.patch.object(self.mod, "MAX_FILE_BYTES", 9), self._preflight_with_listing(listing):
+            with self.assertRaises(ValueError):
+                self.mod._rar_preflight("7z", "pack.rar", self.mod._ExtractBudget())
+        with mock.patch.object(self.mod, "MAX_ARCHIVE_ENTRIES", 0), self._preflight_with_listing(listing):
+            with self.assertRaises(ValueError):
+                self.mod._rar_preflight("7z", "pack.rar", self.mod._ExtractBudget())
+        pair = self._listing([
+            ("first.bin", {"Size": "6", "Attributes": "A", "Folder": "-"}),
+            ("second.bin", {"Size": "6", "Attributes": "A", "Folder": "-"}),
+        ])
+        with mock.patch.object(self.mod, "MAX_FILE_BYTES", 10), \
+                mock.patch.object(self.mod, "MAX_UNCOMPRESSED", 10), self._preflight_with_listing(pair):
+            with self.assertRaises(ValueError):
+                self.mod._rar_preflight("7z", "pack.rar", self.mod._ExtractBudget())
+
+    def test_rar_tools_only_returns_preflight_supported_cli(self):
+        self.assertTrue(all(kind == "7z" for kind, _exe in self.mod.rar_tools()))
+
+    @unittest.skipUnless(HAVE_RAR_TOOL, "no 7z/7zz CLI available for .rar extraction")
+    def test_rar_7z_tools_extract(self):
         rar = self._write_rar("t.rar")
         for kind, exe in self.mod.rar_tools():
             with self.subTest(tool=kind):
@@ -483,7 +566,7 @@ class ModelMonkeyAddon(unittest.TestCase):
                     self.mod.rar_tools = real
                 self.assertTrue((dest / "tex" / "Hull_BaseColor.png").exists())
 
-    @unittest.skipUnless(HAVE_RAR_TOOL, "no program that reads .rar on this machine")
+    @unittest.skipUnless(HAVE_RAR_TOOL, "no 7z/7zz CLI available for .rar extraction")
     def test_rar_unsafe_and_junk_entries_skipped(self):
         rar = self._write_rar("evil.rar", make_rar({"ok/a.txt": b"a", "../escape.txt": b"x",
                                                     "Thumbs.db": b"x", "__MACOSX/b": b"x"}))
@@ -497,7 +580,7 @@ class ModelMonkeyAddon(unittest.TestCase):
         self.assertFalse((dest / "__MACOSX").exists())
         self.assertEqual(list(self.dir.glob("mm_rar_*")), [])     # temp folder cleaned up
 
-    @unittest.skipUnless(HAVE_RAR_TOOL, "no program that reads .rar on this machine")
+    @unittest.skipUnless(HAVE_RAR_TOOL, "no 7z/7zz CLI available for .rar extraction")
     def test_import_rar_with_texture(self):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         self.assertEqual(bpy.ops.import_scene.zk_model_monkey(filepath=self._write_rar("hull_pack.rar")), {'FINISHED'})
@@ -505,14 +588,14 @@ class ModelMonkeyAddon(unittest.TestCase):
         imgs = [n.image for n in mats[0].node_tree.nodes if n.type == 'TEX_IMAGE' and n.image]
         self.assertTrue(any("Hull_BaseColor" in i.name for i in imgs), [i.name for i in imgs])
 
-    @unittest.skipUnless(HAVE_RAR_TOOL, "no program that reads .rar on this machine")
+    @unittest.skipUnless(HAVE_RAR_TOOL, "no 7z/7zz CLI available for .rar extraction")
     def test_rar_inside_zip(self):
         z = self.make_zip("wrapper.zip", {"source/pack.rar": self._rar_pack(), "readme.txt": b"hi"})
         bpy.ops.wm.read_factory_settings(use_empty=True)
         self.assertEqual(bpy.ops.import_scene.zk_model_monkey(filepath=z), {'FINISHED'})
         self.assertTrue(bpy.data.objects)
 
-    @unittest.skipUnless(HAVE_RAR_TOOL and shutil.which("false"), "needs a real .rar tool and /bin/false")
+    @unittest.skipUnless(HAVE_RAR_TOOL and shutil.which("false"), "needs a real 7z/7zz CLI and /bin/false")
     def test_rar_falls_back_to_next_tool(self):
         real_tools = self.mod.rar_tools()
         real = self.mod.rar_tools
@@ -538,7 +621,7 @@ class ModelMonkeyAddon(unittest.TestCase):
         finally:
             self.mod.rar_tools = real
 
-    @unittest.skipUnless(HAVE_RAR_TOOL, "no program that reads .rar on this machine")
+    @unittest.skipUnless(HAVE_RAR_TOOL, "no 7z/7zz CLI available for .rar extraction")
     def test_damaged_rar_reports_instead_of_crashing(self):
         with self.assertRaises(ValueError):
             self.mod.safe_extract(self._write_rar("bad.rar", b"Rar!\x1a\x07\x00 not really"), str(self.dir / "o"), [])

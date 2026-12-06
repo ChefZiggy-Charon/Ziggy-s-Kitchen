@@ -1,13 +1,15 @@
 # Ziggy's Kitchen
 
-A Blender add-on (Blender 4.2+, built and tested on 5.3) with diagnostic, repair and building
+A Blender add-on with diagnostic, repair and building
 tools for No Man's Sky bases and corvettes. It sits beside the other No Man's Sky Blender
 add-ons: parts are read by their `ObjectID` (or `nms_id`) and `matrix_world` only.
 
-Current version: **0.12.20 public beta**. Release zips are on the Releases page, not in the repo.
+The manifest declares Blender 4.2.0 as the minimum; development and release notes use Blender 5.3 as the main validation environment. Compatibility across every Blender version from the declared minimum has not been independently certified.
 
-Tools: The Pass, Model Monkey, Sieve, Balance Scale, Z-Referee, The Cleaver, Chopping Board,
-Piping Bag, The Broom, Kitchen Window. See `docs/` and `CHANGELOG.md`.
+Current version: **0.12.22 public beta**. Release zips are on the Releases page, not in the repo.
+
+Tools: The Pass, Model Monkey, Cooking Twine, Sous Chefs, Sieve, Balance Scale, Z-Referee,
+The Cleaver, Chopping Board, Piping Bag, The Broom and Kitchen Window. See `docs/` and `CHANGELOG.md`.
 
 ## Install
 
@@ -27,4 +29,4 @@ Tests that need third-party or large material (model packs, floor meshes) skip w
 
 ## License
 
-Not chosen yet. (The extension manifest declares GPL-3.0-or-later; a `LICENSE` file is to be added.)
+Ziggy's Kitchen is licensed under GNU GPL-3.0-or-later, as declared by the Blender extension manifest and matching the companion Blender extension manifests. See the [full license text](https://www.gnu.org/licenses/gpl-3.0.html).

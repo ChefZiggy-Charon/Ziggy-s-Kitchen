@@ -199,14 +199,14 @@ class SousChefs(unittest.TestCase):
 
     def test_no_background_cost(self):
         """Registering the add-on with this tool adds no app handler of its own, and the module
-        registers no draw handler or key-map item. Its one timer is the one-shot asset library set-up
-        (returns None, so it runs once; since 0.12.9, test_sous_chefs_assets_1201.py)."""
+        registers no timer, draw handler or key-map item. The Asset Browser library is set up only
+        when the user presses its explicit button (test_sous_chefs_assets_1201.py)."""
         with open(S.__file__, encoding="utf-8") as f:
             src = f.read()
         for word in ("handlers.", "draw_handler_add", "keymap", "modal_handler_add"):
             self.assertNotIn(word, src, word)
-        self.assertEqual(src.count("timers.register("), 1)
-        self.assertIn("timers.register(_install_library_once", src)
+        self.assertNotIn("timers.register(", src)
+        self.assertIn("ZK_OT_chefs_setup_library", src)
 
     def test_undo_roundtrip_keeps_mesh_valid(self):
         o = self._add('TRAVELLER', S.SEATED)

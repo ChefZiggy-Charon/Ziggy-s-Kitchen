@@ -24,12 +24,12 @@ next session can rerun it instead of rebuilding it in its own container.
 - test_the_pass_rename_1125.py: The Pass Order Up! invoke asks "Rename the ship?" when scene.nms_base_tool.string_base
   differs from the save's name, pushes straight away when equal. Needs bpy.
 - Model Monkey (part of Ziggy's Kitchen from 0.11.23; ported from mm_tests 2026-11-25; skip on an add-on without model_monkey.py):
-  test_model_monkey_1125.py (safe extraction, zip bombs, nested zips / .rar, synthetic OBJ / 3MF imports, texture wiring,
+  test_model_monkey_1125.py (safe extraction, ZIP/RAR preflight limits, nested zips / .rar, synthetic OBJ / 3MF imports, texture wiring,
   last folder, metallic fix), test_model_monkey_zk_1125.py (default tool order, panel "Model Monkey", operator ids, prefs in
   preferences.json, stands aside for the separate add-on), test_mm_texmatch_1125.py and test_mm_threemf_1125.py (pure Python),
   test_mm_packs_1125.py (texmatch on every pack in Test_Data\3D_ModelZips, pure Python) and test_mm_pack_imports_1125.py
   (real Blender imports of those packs; MM_TESTDATA=<folder>, MM_TEST_ALL=1 for packs over 50 MB). Helpers mm_3mf.py,
-  mm_rar.py, mm_testdata.py. Needs bpy except where noted.
+  mm_rar.py, mm_testdata.py. RAR extraction requires 7z/7zz; other extractors are declined. Needs bpy except where noted.
 - test_cleaver_overhead_1129.py (+ helper cleaver_bench.py): The Cleaver overhead work (2026-11-29) - depsgraph flags in bpy 5.3,
   incremental prepare (no walk on transform / selection updates, new parts + materials still wrapped, undo / load / save full),
   numpy counts vs 0.12.0's cut_counts + throttle, pick_through vs 0.12.0's (random slabs / rays / culling), click casts,
