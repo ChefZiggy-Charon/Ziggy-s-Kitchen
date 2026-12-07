@@ -30,8 +30,9 @@ is BBE's endpoint-snap offer behind an On / Off button; it lives in its own modu
 and a key-map item, but only while it is on.
 
 Old files (user, 2026-12-02): cable_rig.refresh_all gives every cable the current look and shape, and node empties
-become tall single arrows. It runs once per file load (a load_post handler: one pass over the objects, nothing between
-loads), at the start of Connect / Route / Click Order / Free Draw / Teleport Chain, and on the Update Cable Looks button.
+become tall single arrows. On file load, this refresh runs only when the add-on preference "Update Old Files on Open"
+is enabled. It also runs explicitly at the start of Connect / Route / Click Order / Free Draw / Teleport Chain and
+when the user presses Update Cable Looks.
 
 Teleporter nodes (user, 2026-12-02): the two teleporters of a node are parented to one empty at their center (a
 tall single-arrow empty that stands above the teleporters, so one click from above selects it; scale locked), so the node moves and turns as one object. Joining the meshes would lose each part's
@@ -65,7 +66,7 @@ import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty
 from mathutils import Matrix, Vector
 
-from . import cable_rig, dpad, twine_snap
+from . import cable_rig, core, dpad, twine_snap
 
 KEY = "cooking_twine"
 TITLE = "Cooking Twine"
@@ -1698,13 +1699,14 @@ def refresh_all(force=False):
 
 @bpy.app.handlers.persistent
 def _on_load_post(*_args):
-    """Old files get the new cable styles (user, 2026-12-02): one refresh per file load (one pass over the objects, a
-    mesh swap for a cable whose shape is out of date). The Snap Offer is switched off (it is off in every new file).
-    A failure must never stop a file from loading."""
+    """When Update Old Files on Open is enabled, refresh old cable styles and sort cable collections. The Snap Offer
+    is switched off on every file load. A failure must never stop a file from loading."""
     try:
         twine_snap.set_on(False)
     except Exception as e:                      # noqa: BLE001
         print("Cooking Twine: could not switch the Snap Offer off:", e)
+    if not core.auto_file_updates():
+        return
     try:
         refresh_all()
     except Exception as e:                      # noqa: BLE001

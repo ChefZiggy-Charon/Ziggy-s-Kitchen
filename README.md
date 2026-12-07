@@ -6,7 +6,7 @@ add-ons: parts are read by their `ObjectID` (or `nms_id`) and `matrix_world` onl
 
 The manifest declares Blender 4.2.0 as the minimum; development and release notes use Blender 5.3 as the main validation environment. Compatibility across every Blender version from the declared minimum has not been independently certified.
 
-Current version: **0.12.22 public beta**. Release zips are on the Releases page, not in the repo.
+Current version: **0.12.23 public beta**. Release zips are on the Releases page, not in the repo.
 
 Tools: The Pass, Model Monkey, Cooking Twine, Sous Chefs, Sieve, Balance Scale, Z-Referee,
 The Cleaver, Chopping Board, Piping Bag, The Broom and Kitchen Window. See `docs/` and `CHANGELOG.md`.

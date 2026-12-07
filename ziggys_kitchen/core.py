@@ -67,6 +67,7 @@ _was_open = {}   # (region, key) -> value of _open before this redraw
 
 
 def note_header(key, context):
+    sync_solo_timer(context)
     region = context.region.as_pointer() if context.region else 0
     was = _open.get((region, key))
     _was_open[(region, key)] = was
@@ -285,6 +286,25 @@ def solo_on(context):
     return bool(settings is not None and settings.solo_mode)
 
 
+def sync_solo_timer(context=None):
+    """Poll panel state only while Solo Mode is enabled for the active scene."""
+    want = not bpy.app.background and solo_on(context or bpy.context)
+    registered = bpy.app.timers.is_registered(_solo_tick)
+    if want and not registered:
+        _flags.clear()
+        bpy.app.timers.register(_solo_tick, first_interval=1.0, persistent=True)
+    elif not want and registered:
+        bpy.app.timers.unregister(_solo_tick)
+        _flags.clear()
+
+
+def auto_file_updates():
+    """Whether compatibility updates should modify old files on load."""
+    addon = bpy.context.preferences.addons.get(__package__)
+    prefs = getattr(addon, "preferences", None)
+    return bool(getattr(prefs, "auto_file_updates", True))
+
+
 def solo_available():
     return _layout is not False and _verified is not False
 
@@ -375,7 +395,7 @@ def _solo_tick():
         context = bpy.context
         if not solo_on(context):
             _flags.clear()
-            return 0.5
+            return None
         if not _struct_layout():
             return None             # layout unknown: Solo Mode is unavailable anyway
         for _area, r in _ui_regions():
@@ -403,6 +423,7 @@ def _on_load(_dummy=None):
     _flags.clear()
     if _verified is not True:
         _verified, _fails = None, 0
+    sync_solo_timer()
 
 
 def _sortorder(addr):
@@ -414,6 +435,7 @@ def _sortorder(addr):
 def on_solo_mode(self, context):
     """Turning Solo on keeps the uppermost open tool (in the user's dragged
     order) and collapses the rest."""
+    sync_solo_timer(context)
     if self.solo_mode and _struct_layout():
         order = list(TOOLS)
         for _area, r in _ui_regions():
@@ -878,8 +900,7 @@ def register():
     bpy.types.UI_MT_button_context_menu.append(draw_row_context_menu)
     if _on_load not in bpy.app.handlers.load_post:
         bpy.app.handlers.load_post.append(_on_load)
-    if not bpy.app.background and not bpy.app.timers.is_registered(_solo_tick):
-        bpy.app.timers.register(_solo_tick, first_interval=1.0, persistent=True)
+    # __init__ calls sync_solo_timer after the scene settings property is installed.
 
 
 def unregister():

@@ -1,0 +1,56 @@
+Ziggy's Kitchen 0.12.23 released 2026-12-06 22:28 (was 0.12.22)
+zip: D:\NMS_DEV\ziggys_kitchen-0.12.23.zip (23,897,412 bytes, 33 files)
+add-on backup: D:\NMS_DEV\Claude outputs\_release_backups\ziggys_kitchen-0.12.22-before-0.12.23.zip
+held files moved to: D:\NMS_DEV\Claude outputs\_to_delete\released_0.12.23
+
+held entries:
+  __init__.py d5db7c12 â€” Add the persisted Update Old Files on Open preference for audit-controlled migrations and refreshes. (Public beta audit follow-up)
+  blender_manifest.toml 73470697 â€” Declare explicit Asset Browser file permission. (Public beta audit follow-up)
+  cable_rig.py 8f81baf8 â€” Gate file-open cable collection sorting behind the user preference. (Public beta audit follow-up)
+  cleaver.py 869dd3f3 â€” Gate file-open Cleaver migration behind the user preference. (Public beta audit follow-up)
+  cooking_twine.py 7be6e8f1 â€” Remove developer socket override and gate file-open refresh behind the preference. (Public beta audit follow-up)
+  core.py ccf9d7cc â€” Add persisted old-file update preference and keep Solo polling tied to Solo Mode. (Public beta audit follow-up)
+  model_monkey.py ccaff79e â€” Bound nested archive expansion and avoid unrequested lz4 installation. (Public beta audit follow-up)
+  sieve.py 0a3db49f â€” Gate file-open settings migration behind the user preference. (Public beta audit follow-up)
+  sous_chefs.py 89333b6a â€” Make Asset Browser library setup explicit instead of automatic. (Public beta audit follow-up)
+  the_pass.py 482cbf4d â€” Avoid retaining derived absolute save paths. (Public beta audit follow-up)
+
+md5s:
+  __init__.py d5db7c122c3512e27da2b31db235f5b5
+  balance_scale.py 630b68fc4ff2fa2ddf89bcbc78d275b1
+  blender_manifest.toml fbd43c7300c4c96553a588faeaed75f7
+  broom.py e45e356aec9da7d810783dd62af9454d
+  cable_rig.py 8f81baf8786818da2221139e7ea69ff1
+  chefs_tray.py 6f680b70b2ddb2d587b5300a035a9aac
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py 869dd3f3b46c653e5dd04c0fa8f9b4bb
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  cooking_twine.py 7be6e8f14848d1cc8112701a9103229e
+  core.py ccf9d7ccb5a0f7b42fa74eca8ed06719
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py 5fc9283e9f8e974cd05a15f3d194b416
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py f930a28787ba9f021b4854362dbbff1d
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 19bbc51b46d697c0a1d4da1babc2b9a0
+  mm_texmatch.py 38396002f70b9e29a0f6202715cec531
+  mm_threemf.py 8ff291120563eeeef5300fdfde1a9ab0
+  model_monkey.py ccaff79e43875ef43797825e772d6677
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py 0a3db49f7e32ce0d8381cdc9851b9920
+  sous_chefs.py 89333b6a4add6a42c4824de1abeff091
+  sous_chefs_assets.blend 6cd8e0a4df7f5268d659cd7843abea75
+  sous_chefs_figures.npz eb61e5fc67e8ea53212805cf408f2e3f
+  sous_chefs_heads.npz ecf7c5c4a497c4d1678d2e03dc09629e
+  sous_chefs_picker.npz 4113988232d843352f2b927c4e11a368
+  sous_chefs_pilot_extras.npz 1e03e032bf4ad2782adf2f6547e6dd43
+  sous_chefs_textures.pack 072c9db96c6d9797767dbaf915b11b66
+  the_pass.py 482cbf4d2de8c750f738eb490df0486b
+  twine_snap.py 916d19004125e397985afa43874447e5
+  twine_sockets.json 26a818ceee771f49051c1b5e13eea308
+  z_referee.py c54a230e4105fa01562726a6eb11f7ec
+
+test report (2026-12-06): Python 3.13.17, bpy 5.3.0, lz4 4.4.5; full run on the extracted release ZIP: 707 tests in 85.4 s, 700 passed, 1 known error, 6 skipped. Known error: test_cleaver_1124.Cleaver.test_preferences_survive_updates (same fresh-bpy preferences error recorded in prior releases). Skipped because 7-Zip/7zz is absent: test_model_monkey_1125.ModelMonkeyAddon.test_rar_7z_tools_extract, test_rar_unsafe_and_junk_entries_skipped, test_import_rar_with_texture, test_rar_inside_zip, test_rar_falls_back_to_next_tool, test_damaged_rar_reports_instead_of_crashing. No real-Blender UI checks included.
+
+Install smoke on the ZIP: imported from the extracted package; register/unregister twice; core.VERSION = 0.12.23 public beta; Draw Chain operator registered; no add-on load_post or depsgraph handler remained after unregister.
+ZIP MD5: 49923b1520baed546be82a0cb7a7720f.

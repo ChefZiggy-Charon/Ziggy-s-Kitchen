@@ -171,7 +171,7 @@ def read_save(path):
 def pack_save(data):
     lz = lz4_module()
     if lz is None:
-        raise PassError("The lz4 package is needed to write saves: press Install lz4")
+        raise PassError("The lz4 package is needed to write saves: see Installation instructions")
     # surrogateescape: a save can hold bytes that aren't valid UTF-8 (the game
     # cuts long ship names mid-character, e.g. a closing quote); load_text keeps
     # them as surrogates and they must go back out as the same bytes
@@ -245,7 +245,7 @@ def load_text(path):
 def pack_text(text):
     lz = lz4_module()
     if lz is None:
-        raise PassError("The lz4 package is needed to write saves: press Install lz4")
+        raise PassError("The lz4 package is needed to write saves: see Installation instructions")
     raw = text.encode("utf-8", errors="surrogateescape")
     out = []
     for i in range(0, len(raw), CHUNK):
@@ -1124,12 +1124,12 @@ class ZK_PG_the_pass(bpy.types.PropertyGroup):
     save_root: StringProperty(
         name="Save Folder", subtype='DIR_PATH', default="",
         description="Folder holding the st_ account folders. Empty = the game's default "
-                    "(%APPDATA%\\HelloGames\\NMS on Windows)")
+                    "(%APPDATA%\\HelloGames\\NMS on Windows). A custom folder path is stored in this .blend")
     account: StringProperty(name="Account", default="")
     account_label: StringProperty(default="")
     slot: IntProperty(name="Slot", default=0)
     save_name: StringProperty(default="")       # the slot's name in game (2026-11-30, shown in the panel)
-    files: StringProperty(default="")
+    files: StringProperty(default="")       # legacy fallback only; new targets reconstruct paths from root/account/slot
     base_type: StringProperty(default="")
     base_name: StringProperty(default="")
     user_data: IntProperty(default=-1)
@@ -1330,9 +1330,9 @@ class ZK_OT_pass_target(bpy.types.Operator):
         u, name, ga, n = row
         acc = save_root(s) / self.account
         s.account = self.account
-        s.account_label = next((lab for a, lab, _ in _acc_items(self, context) if a == self.account), self.account)
+        s.account_label = ""                    # resolve the local Steam display name when drawing; don't save it in the .blend
         s.slot = int(self.slot)
-        s.files = "|".join(str(p) for p in slot_files(acc, s.slot))
+        s.files = ""                         # don't copy absolute save paths into the .blend
         s.save_name = save_title(acc, s.slot)
         s.base_type, s.user_data, s.galactic_address, s.base_name = CORVETTE, u, ga, name
         s.last_push, s.last_parts, s.last_mtimes = 0.0, 0, ""
@@ -1368,9 +1368,9 @@ class ZK_OT_pass_take_pin(bpy.types.Operator):
             return {'CANCELLED'}
         acc = paths[0].parent
         s.account = acc.name
-        s.account_label = account_label(acc.parent, acc.name)
+        s.account_label = ""                    # resolve the local Steam display name when drawing; don't save it in the .blend
         s.slot = (max(nums) + 1) // 2
-        s.files = "|".join(str(p) for p in slot_files(acc, s.slot))
+        s.files = ""                         # legacy paths remain available only until the target is cleared
         s.save_name = save_title(acc, s.slot)
         s.base_type = pin.pinned_base_type
         s.base_name = pin.pinned_base_name
@@ -1459,7 +1459,7 @@ class ZK_OT_pass_push(bpy.types.Operator):
 class ZK_OT_pass_clear_target(bpy.types.Operator):
     bl_idname = "object.zk_pass_clear_target"
     bl_label = "Clear Target"
-    bl_description = ("Forget the target (account, save slot, ship and save file paths) in this .blend. "
+    bl_description = ("Forget the target, custom save folder, and legacy saved paths in this .blend. "
                       "Nothing in the save changes")
     bl_options = {'REGISTER', 'UNDO', 'INTERNAL'}
 
@@ -1470,6 +1470,7 @@ class ZK_OT_pass_clear_target(bpy.types.Operator):
         s = _settings(context)
         name = s.base_name
         s.account = s.account_label = s.files = s.base_type = s.base_name = s.galactic_address = ""
+        s.save_root = ""
         s.save_name = ""
         s.slot, s.user_data = 0, -1
         s.last_push, s.last_parts, s.last_mtimes, s.last_source = 0.0, 0, "", ""
@@ -1480,24 +1481,21 @@ class ZK_OT_pass_clear_target(bpy.types.Operator):
 
 class ZK_OT_pass_install_lz4(bpy.types.Operator):
     bl_idname = "object.zk_pass_install_lz4"
-    bl_label = "Install lz4"
-    bl_description = "Install the lz4 package into Blender's Python (user folder); needed to write saves"
+    bl_label = "How to install lz4"
+    bl_description = "Show manual lz4 installation guidance; this add-on does not install packages"
     bl_options = {'REGISTER', 'INTERNAL'}
 
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self, width=440)
+
+    def draw(self, context):
+        col = self.layout.column(align=True)
+        col.label(text="The add-on does not download or install Python packages.")
+        col.label(text="To enable save writing, manually install a reviewed lz4 wheel")
+        col.label(text="compatible with Blender's bundled Python, then restart Blender.")
+
     def execute(self, context):
-        import subprocess
-        py = sys.executable
-        try:
-            subprocess.run([py, "-m", "ensurepip", "--upgrade"], capture_output=True)
-            r = subprocess.run([py, "-m", "pip", "install", "--user", "lz4"], capture_output=True, text=True)
-        except Exception as e:
-            self.report({'ERROR'}, f"Install failed: {e}")
-            return {'CANCELLED'}
-        if lz4_module() is None:
-            self.report({'ERROR'}, "lz4 still not found; see the console for pip's output")
-            print(r.stdout, r.stderr)
-            return {'CANCELLED'}
-        self.report({'INFO'}, "lz4 installed")
+        self.report({'INFO'}, "Install a reviewed Blender-compatible lz4 wheel manually, then restart Blender")
         return {'FINISHED'}
 
 
@@ -1854,7 +1852,7 @@ def draw(layout, context):
         col = layout.column()
         col.alert = True
         col.label(text="Writing saves needs the lz4 package", icon='ERROR')
-        layout.operator(ZK_OT_pass_install_lz4.bl_idname, icon='IMPORT')
+        layout.operator(ZK_OT_pass_install_lz4.bl_idname, text="Installation instructions", icon='INFO')
 
     # Order Up! is in the panel header (draw_header_buttons), so it always shows
     hidden = 0 if s.include_hidden else hidden_count(context)

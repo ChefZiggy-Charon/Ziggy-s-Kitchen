@@ -16,6 +16,8 @@ import json
 import os
 import re
 import shutil
+import stat
+import struct
 import subprocess
 import tempfile
 import time
@@ -37,7 +39,13 @@ STANDALONE = "model_monkey"         # the old separate add-on's id
 
 MODEL_EXTS = {".fbx", ".obj", ".gltf", ".glb", ".dae", ".stl", ".ply",
               ".usd", ".usda", ".usdc", ".usdz", ".blend", ".3mf"}
-MAX_UNCOMPRESSED = 24 * 1024 ** 3       # refuse zip bombs
+# Keep model packs small enough for ordinary machines. These limits apply to
+# the outer pack and every nested pack combined, not separately per archive.
+MAX_UNCOMPRESSED = 4 * 1024 ** 3
+MAX_FILE_BYTES = 1024 ** 3
+MAX_ARCHIVE_ENTRIES = 20000
+MAX_NESTED_ARCHIVES = 64
+MAX_CENTRAL_DIRECTORY_BYTES = 64 * 1024 ** 2
 MARKER = ".model_monkey.json"
 REPORT_TEXT = "Model Monkey Import Report"
 
@@ -279,26 +287,168 @@ def _choose_folder(base, stem, zip_path):
         n += 1
 
 
-RAR_HELP = ("Model Monkey needs a program that can open .rar files: install 7-Zip (free), "
-            "WinRAR/unrar, or use Windows 10+ (its tar.exe reads .rar). Or extract the .rar yourself "
-            "and zip the model with its textures")
+RAR_HELP = ("Model Monkey needs 7-Zip/7zz so it can validate every .rar member before extraction. "
+            "Other extractors are not used. Or extract the .rar yourself and zip the model with its textures")
 JUNK_NAMES = (".DS_Store", "Thumbs.db", "desktop.ini")
 
 
-def _is_bsdtar(exe):
+class _ExtractBudget:
+    """One byte/entry allowance shared by every extraction in an import job."""
+    def __init__(self):
+        self.entries = 0
+        self.bytes = 0
+
+    def check(self, entries=0, size=0):
+        if self.entries + entries > MAX_ARCHIVE_ENTRIES:
+            raise ValueError("Archive contains more than 20,000 entries; refusing to extract.")
+        if self.bytes + size > MAX_UNCOMPRESSED:
+            raise ValueError("Archive expands to more than 4 GB in total; refusing to extract.")
+
+    @staticmethod
+    def check_file(size):
+        if size > MAX_FILE_BYTES:
+            raise ValueError("An archive file is larger than 1 GB; refusing to extract.")
+
+    def add_entry(self):
+        self.check(entries=1)
+        self.entries += 1
+
+    def add_bytes(self, size):
+        self.check(size=size)
+        self.bytes += size
+
+    def check_current(self, entries, size):
+        self.check(entries=entries, size=size)
+
+
+def _tree_usage(root):
+    """Measure a temporary extraction without following links."""
+    entries = total = 0
+    pending = [root]
+    while pending:
+        with os.scandir(pending.pop()) as children:
+            for child in children:
+                entries += 1
+                if entries > MAX_ARCHIVE_ENTRIES:
+                    raise ValueError("Archive contains more than 20,000 entries; refusing to extract.")
+                if _is_link(child.path):
+                    continue
+                if child.is_dir(follow_symlinks=False):
+                    pending.append(child.path)
+                elif child.is_file(follow_symlinks=False):
+                    size = child.stat(follow_symlinks=False).st_size
+                    _ExtractBudget.check_file(size)
+                    total += size
+                    if total > MAX_UNCOMPRESSED:
+                        raise ValueError("Archive expands to more than 4 GB in total; refusing to extract.")
+    return entries, total
+
+
+def _is_link(path):
     try:
-        out = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=20,
-                             **_NO_WINDOW).stdout.lower()
-    except (OSError, subprocess.SubprocessError):
-        return False
-    return "bsdtar" in out or "libarchive" in out
+        st = os.lstat(path)
+    except OSError:
+        return True
+    reparse = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+    return stat.S_ISLNK(st.st_mode) or bool(getattr(st, "st_file_attributes", 0) & reparse)
+
+
+def _account_existing_tree(root, budget):
+    entries, size = _tree_usage(root)
+    budget.check(entries=entries, size=size)
+    budget.entries += entries
+    budget.bytes += size
+
+
+def _zip_entry_count(archive):
+    """Validate EOCD/ZIP64 and central-directory bounds before ZipFile allocates entries."""
+    archive.seek(0, os.SEEK_END)
+    file_size = archive.tell()
+    tail_size = min(file_size, 22 + 65535 + 20)
+    tail_start = file_size - tail_size
+    archive.seek(tail_start)
+    tail = archive.read(tail_size)
+    marker = b"PK\x05\x06"
+    index = tail.rfind(marker)
+    while index >= 0:
+        if index + 22 <= len(tail):
+            fields = struct.unpack_from("<4s4H2LH", tail, index)
+            comment_size = fields[7]
+            if index + 22 + comment_size == len(tail):
+                break
+        index = tail.rfind(marker, 0, index)
+    if index < 0:
+        raise zipfile.BadZipFile("File is not a zip file.")
+
+    _sig, disk, cd_disk, disk_count, total_count, cd_size, cd_offset, _comment = struct.unpack_from(
+        "<4s4H2LH", tail, index)
+    eocd_abs = tail_start + index
+    locator_abs = eocd_abs - 20
+    if index >= 20 and tail[index - 20:index - 16] == b"PK\x06\x07":
+        locator = struct.unpack_from("<4sLQL", tail, index - 20)
+        _loc_sig, zip64_disk, zip64_offset, disk_count_total = locator
+        if zip64_disk != 0 or disk_count_total != 1 or zip64_offset >= locator_abs:
+            raise ValueError("Multi-disk or invalid ZIP64 archive; refusing to extract.")
+        archive.seek(zip64_offset)
+        record = archive.read(56)
+        if len(record) != 56:
+            raise ValueError("Incomplete ZIP64 directory; refusing to extract.")
+        values = struct.unpack("<4sQ2H2L4Q", record)
+        (zsig, zsize, _made, _needed, zdisk, zcd_disk, zdisk_count, ztotal_count,
+         zcd_size, zcd_offset) = values
+        if zsig != b"PK\x06\x06" or zsize < 44 or zip64_offset + 12 + zsize != locator_abs:
+            raise ValueError("Invalid ZIP64 directory record; refusing to extract.")
+        if zdisk != 0 or zcd_disk != 0 or zdisk_count != ztotal_count:
+            raise ValueError("Multi-disk or inconsistent ZIP64 archive; refusing to extract.")
+        if (disk not in (0, 0xFFFF) or cd_disk not in (0, 0xFFFF) or
+                disk_count not in (0xFFFF, zdisk_count) or total_count not in (0xFFFF, ztotal_count) or
+                cd_size not in (0xFFFFFFFF, zcd_size) or cd_offset not in (0xFFFFFFFF, zcd_offset)):
+            raise ValueError("ZIP and ZIP64 directory records disagree; refusing to extract.")
+        total_count, disk_count = ztotal_count, zdisk_count
+        cd_size, cd_offset = zcd_size, zcd_offset
+        cd_end = zip64_offset
+    else:
+        if any(v == 0xFFFF for v in (disk_count, total_count)) or any(
+                v == 0xFFFFFFFF for v in (cd_size, cd_offset)):
+            raise ValueError("ZIP64 directory locator is missing or invalid; refusing to extract.")
+        if disk != 0 or cd_disk != 0:
+            raise ValueError("Multi-disk ZIP archive; refusing to extract.")
+        if disk_count != total_count:
+            raise ValueError("Inconsistent ZIP entry count; refusing to extract.")
+        cd_end = eocd_abs
+
+    if total_count > MAX_ARCHIVE_ENTRIES:
+        raise ValueError("Archive contains more than 20,000 entries; refusing to extract.")
+    if cd_size > MAX_CENTRAL_DIRECTORY_BYTES:
+        raise ValueError("ZIP directory is larger than 64 MB; refusing to inspect it.")
+    cd_start = cd_end - cd_size
+    if cd_start < 0 or cd_start + cd_size != cd_end or cd_offset > cd_start:
+        raise ValueError("ZIP directory bounds are invalid; refusing to extract.")
+
+    # Count actual central-directory headers as well as trusting the EOCD count. This
+    # catches a forged low count before ZipFile can walk a much larger directory.
+    archive.seek(cd_start)
+    for _ in range(total_count):
+        header = archive.read(46)
+        if len(header) != 46:
+            raise ValueError("ZIP directory is truncated; refusing to extract.")
+        fields = struct.unpack("<4s6H3L5H2L", header)
+        if fields[0] != b"PK\x01\x02":
+            raise ValueError("ZIP directory contains an invalid entry; refusing to extract.")
+        variable = fields[10] + fields[11] + fields[12]
+        if archive.tell() + variable > cd_end:
+            raise ValueError("ZIP directory entry is out of bounds; refusing to extract.")
+        archive.seek(variable, os.SEEK_CUR)
+    if archive.tell() != cd_end:
+        raise ValueError("ZIP directory count does not match its entries; refusing to extract.")
+    return total_count
 
 
 _NO_WINDOW = ({"creationflags": 0x08000000} if os.name == "nt" else {})   # no console flash on Windows
 
 
 def rar_tools():
-    """[(kind, exe)] for every program found that can unpack a .rar, best first."""
+    """7-Zip CLIs only: their technical listing is checked before any member is extracted."""
     found = []
     pf = [os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramW6432")]
     pf = [p for p in dict.fromkeys(pf) if p]
@@ -310,20 +460,6 @@ def rar_tools():
         exe = os.path.join(base, "7-Zip", "7z.exe")
         if os.path.isfile(exe):
             found.append(("7z", exe))
-    for name in ("unrar", "UnRAR.exe", "unrar-free"):
-        exe = shutil.which(name)
-        if exe:
-            found.append(("unrar", exe))
-    for base in pf:
-        exe = os.path.join(base, "WinRAR", "UnRAR.exe")
-        if os.path.isfile(exe):
-            found.append(("unrar", exe))
-    cands = [shutil.which("bsdtar"), shutil.which("tar")]
-    if os.environ.get("SystemRoot"):
-        cands.append(os.path.join(os.environ["SystemRoot"], "System32", "tar.exe"))
-    for exe in dict.fromkeys(c for c in cands if c):
-        if os.path.isfile(exe) and _is_bsdtar(exe):
-            found.append(("bsdtar", exe))
     seen, out = set(), []
     for kind, exe in found:
         key = os.path.normcase(os.path.realpath(exe))
@@ -334,50 +470,184 @@ def rar_tools():
 
 
 def _unrar_command(kind, exe, archive, out_dir):
-    if kind == "7z":
-        return [exe, "x", "-y", "-bd", "-o" + out_dir, archive]
-    if kind == "unrar":
-        return [exe, "x", "-y", "-idq", "-o+", archive, os.path.join(out_dir, "")]
-    return [exe, "-xf", archive, "-C", out_dir]
+    return [exe, "x", "-y", "-bd", "-o" + out_dir, archive]
 
 
-def extract_rar(rar_path, dest, notes):
+MAX_RAR_LISTING_BYTES = 16 * 1024 ** 2
+
+
+def _validate_rar_member(name):
+    if not name or len(name) > 4096 or "\x00" in name:
+        raise ValueError("RAR listing contains an invalid member path; refusing to extract.")
+    normalized = name.replace("\\", "/")
+    parts = [p for p in normalized.split("/") if p not in ("", ".")]
+    if (not parts or normalized.startswith("/") or ".." in parts or
+            re.match(r"^[A-Za-z]:", parts[0]) or
+            any(re.match(r"^[A-Za-z]:", p) for p in parts)):
+        raise ValueError("RAR listing contains an absolute or traversal path; refusing to extract.")
+    if os.name == "nt" and any(any(c in p for c in '<>:"|?*') or p.endswith((".", " ")) for p in parts):
+        raise ValueError("RAR listing contains a Windows-special path; refusing to extract.")
+    return "/".join(parts).casefold()
+
+
+def _rar_preflight(exe, archive, budget):
+    """Parse 7-Zip's technical listing and reject unknown, unsafe, or linked members."""
+    command = [exe, "l", "-slt", "-sccUTF-8", os.path.abspath(archive)]
+    with tempfile.TemporaryFile(mode="w+b") as output:
+        proc = subprocess.Popen(command, stdout=output, stderr=subprocess.DEVNULL, **_NO_WINDOW)
+        started = time.monotonic()
+        while proc.poll() is None:
+            if os.fstat(output.fileno()).st_size > MAX_RAR_LISTING_BYTES:
+                proc.kill()
+                proc.wait()
+                raise ValueError("RAR listing is too large to validate; refusing to extract.")
+            if time.monotonic() - started > 120:
+                proc.kill()
+                proc.wait()
+                raise ValueError("Timed out validating RAR contents; refusing to extract.")
+            time.sleep(0.05)
+        if proc.returncode:
+            raise subprocess.CalledProcessError(proc.returncode, command)
+        if os.fstat(output.fileno()).st_size > MAX_RAR_LISTING_BYTES:
+            raise ValueError("RAR listing is too large to validate; refusing to extract.")
+        output.seek(0)
+        text = output.read(MAX_RAR_LISTING_BYTES + 1).decode("utf-8", errors="replace")
+
+    records, current = [], {}
+    in_members = False
+    for line in text.splitlines():
+        if line.strip() == "----------":
+            if current:
+                records.append(current)
+                current = {}
+            in_members = True
+            continue
+        if not in_members:
+            continue
+        if not line.strip():
+            if current:
+                records.append(current)
+                current = {}
+            continue
+        key, separator, value = line.partition(" = ")
+        if not separator or key in current:
+            raise ValueError("RAR listing format is unrecognized; refusing to extract.")
+        current[key] = value
+    if current:
+        records.append(current)
+    if not records:
+        raise ValueError("RAR listing contains no verifiable members; refusing to extract.")
+
+    seen = set()
+    total = 0
+    for record in records:
+        name = record.get("Path")
+        folder = record.get("Folder")
+        if name is None or folder not in ("+", "-"):
+            raise ValueError("RAR listing omits a member path or type; refusing to extract.")
+        if any(key in record for key in ("Symbolic Link", "Hard Link", "Reparse Point", "Alternate Stream")):
+            raise ValueError("RAR contains a link or alternate stream; refusing to extract.")
+        attrs = record.get("Attributes")
+        if not attrs:
+            raise ValueError("RAR listing omits member attributes; refusing to extract.")
+        permissions = re.search(r"(?:^|\s)([\-dlcbps][rwx-]{9})(?:\s|$)", attrs)
+        if permissions:
+            kind = permissions.group(1)[0]
+            if kind == "l":
+                raise ValueError("RAR contains a symbolic link; refusing to extract.")
+            if (folder == "+" and kind != "d") or (folder == "-" and kind != "-"):
+                raise ValueError("RAR member type is inconsistent in its listing; refusing to extract.")
+        else:
+            flags = attrs.split()[0].rstrip("_").upper()
+            if not flags or "L" in flags or any(c not in "ARHSCETID" for c in flags):
+                raise ValueError("RAR member type is unknown or linked; refusing to extract.")
+            if (folder == "+") != ("D" in flags):
+                raise ValueError("RAR member type is inconsistent in its listing; refusing to extract.")
+        key = _validate_rar_member(name)
+        if key in seen:
+            raise ValueError("RAR contains duplicate member paths; refusing to extract.")
+        seen.add(key)
+        if folder == "-":
+            raw_size = record.get("Size")
+            if raw_size is None or not raw_size.isdigit():
+                raise ValueError("RAR listing omits a valid member size; refusing to extract.")
+            size = int(raw_size)
+            budget.check_file(size)
+            total += size
+    budget.check(entries=len(records), size=total)
+
+
+def extract_rar(rar_path, dest, notes, budget):
     """Unpack a .rar with an installed tool, then copy it into dest with the same safety checks as a zip."""
     tools = rar_tools()
     if not tools:
-        raise ValueError("Can't open %s. %s." % (os.path.basename(rar_path), RAR_HELP))
+        raise ValueError("Can't safely open %s. %s." % (os.path.basename(rar_path), RAR_HELP))
     os.makedirs(dest, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="mm_rar_", dir=os.path.dirname(os.path.abspath(dest)))
     errors = []
     try:
         for kind, exe in tools:
+            try:
+                _rar_preflight(exe, rar_path, budget)
+            except subprocess.CalledProcessError as exc:
+                errors.append("%s could not validate the listing (exit %d)" %
+                              (os.path.basename(exe), exc.returncode))
+                continue
             shutil.rmtree(tmp, ignore_errors=True)
             os.makedirs(tmp)
+            run = None
             try:
-                run = subprocess.run(_unrar_command(kind, exe, os.path.abspath(rar_path), tmp),
-                                     capture_output=True, text=True, timeout=1800, **_NO_WINDOW)
+                run = subprocess.Popen(_unrar_command(kind, exe, os.path.abspath(rar_path), tmp),
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **_NO_WINDOW)
+                started = time.monotonic()
+                while run.poll() is None:
+                    # External extractors cannot stream through Python's ZIP checks. Sample the isolated
+                    # temporary tree while they run and stop once its actual footprint is too large.
+                    entries, size = _tree_usage(tmp)
+                    budget.check_current(entries, size)
+                    if time.monotonic() - started > 1800:
+                        run.kill()
+                        run.wait()
+                        raise subprocess.TimeoutExpired(run.args, 1800)
+                    time.sleep(0.1)
+                returncode = run.returncode
+            except ValueError:
+                if run is not None and run.poll() is None:
+                    run.kill()
+                    run.wait()
+                raise
             except (OSError, subprocess.SubprocessError) as exc:
+                if run is not None and run.poll() is None:
+                    run.kill()
+                    run.wait()
                 errors.append("%s: %s" % (os.path.basename(exe), exc))
                 continue
-            if run.returncode == 0:
+            if returncode == 0:
                 break
-            errors.append("%s: %s" % (os.path.basename(exe), (run.stderr or run.stdout).strip()[-200:]))
+            errors.append("%s: extractor returned %d" % (os.path.basename(exe), returncode))
         else:
             raise ValueError("Couldn't unpack %s (damaged or password-protected?). %s" % (
                 os.path.basename(rar_path), " | ".join(errors)))
-        _copy_extracted(tmp, dest, notes)
+        _copy_extracted(tmp, dest, notes, budget)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return dest
 
 
-def _copy_extracted(src_root, dest, notes):
+def _copy_extracted(src_root, dest, notes, budget):
     dest_real = os.path.realpath(dest)
-    total = skipped = 0
-    for dirpath, _dirs, files in os.walk(src_root):
+    skipped = 0
+    entries, size = _tree_usage(src_root)
+    budget.check(entries=entries, size=size)
+    budget.entries += entries
+    budget.bytes += size
+    for dirpath, dirs, files in os.walk(src_root, followlinks=False):
+        link_dirs = [name for name in dirs if _is_link(os.path.join(dirpath, name))]
+        dirs[:] = [name for name in dirs if name not in link_dirs]
+        skipped += len(link_dirs)
         for fn in files:
             full = os.path.join(dirpath, fn)
-            if os.path.islink(full):
+            if _is_link(full):
                 skipped += 1
                 continue
             rel = os.path.relpath(full, src_root).replace("\\", "/")
@@ -387,68 +657,105 @@ def _copy_extracted(src_root, dest, notes):
             if os.name == "nt":
                 parts = [re.sub(r'[<>:"|?*]', "_", p) for p in parts]
             target = os.path.realpath(os.path.join(dest_real, *parts))
-            if os.path.commonpath([dest_real, target]) != dest_real:
+            try:
+                inside = os.path.commonpath([dest_real, target]) == dest_real
+            except ValueError:
+                inside = False
+            if not inside:
                 skipped += 1
                 continue
-            total += os.path.getsize(full)
-            if total > MAX_UNCOMPRESSED:
-                raise ValueError("Archive expands to more than 24 GB; refusing to extract.")
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.move(full, target)
     if skipped:
         notes.append("Skipped %d archive entr%s with unsafe paths or links." % (skipped, "y" if skipped == 1 else "ies"))
 
 
-def safe_extract(zip_path, dest, notes, _depth=0):
+def safe_extract(zip_path, dest, notes, budget=None):
     """Extract zip_path (or a .rar) into dest, rejecting path traversal and zip bombs."""
+    budget = budget or _ExtractBudget()
     if zip_path.lower().endswith(".rar"):
-        return extract_rar(zip_path, dest, notes)
+        return extract_rar(zip_path, dest, notes, budget)
     os.makedirs(dest, exist_ok=True)
     dest_real = os.path.realpath(dest)
     skipped = 0
-    with zipfile.ZipFile(zip_path) as zf:
-        infos = zf.infolist()
-        if sum(i.file_size for i in infos) > MAX_UNCOMPRESSED:
-            raise ValueError("Zip expands to more than 24 GB; refusing to extract.")
-        for info in infos:
-            name = info.filename.replace("\\", "/")
-            if info.is_dir() or name.endswith("/"):
-                continue
-            parts = [p for p in name.split("/") if p not in ("", ".")]
-            if not parts:
-                continue
-            if (".." in parts or name.startswith("/") or
-                    re.match(r"^[A-Za-z]:", parts[0])):
-                skipped += 1
-                continue
-            if "__MACOSX" in parts or parts[-1] in (".DS_Store", "Thumbs.db", "desktop.ini"):
-                continue
-            if os.name == "nt":
-                parts = [re.sub(r'[<>:"|?*]', "_", p) for p in parts]
-            target = os.path.realpath(os.path.join(dest_real, *parts))
-            if os.path.commonpath([dest_real, target]) != dest_real:
-                skipped += 1
-                continue
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with zf.open(info) as src, open(target, "wb") as out:
-                shutil.copyfileobj(src, out, 1 << 20)
+    with open(zip_path, "rb") as archive:
+        entry_count = _zip_entry_count(archive)
+        budget.check(entries=entry_count)
+        archive.seek(0)
+        with zipfile.ZipFile(archive) as zf:
+            infos = zf.infolist()
+            if len(infos) != entry_count:
+                raise ValueError("ZIP entry count changed while opening the archive; refusing to extract.")
+            budget.check(entries=len(infos), size=sum(i.file_size for i in infos))
+            for info in infos:
+                budget.add_entry()
+                if not info.is_dir():
+                    budget.check_file(info.file_size)
+                mode = info.external_attr >> 16
+                kind = stat.S_IFMT(mode)
+                if kind == stat.S_IFLNK or (kind and kind not in (stat.S_IFREG, stat.S_IFDIR)):
+                    skipped += 1
+                    continue
+                name = info.filename.replace("\\", "/")
+                if info.is_dir() or name.endswith("/"):
+                    continue
+                parts = [p for p in name.split("/") if p not in ("", ".")]
+                if not parts:
+                    continue
+                if ("\x00" in name or ".." in parts or name.startswith("/") or
+                        re.match(r"^[A-Za-z]:", parts[0])):
+                    skipped += 1
+                    continue
+                if "__MACOSX" in parts or parts[-1] in (".DS_Store", "Thumbs.db", "desktop.ini"):
+                    continue
+                if os.name == "nt":
+                    parts = [re.sub(r'[<>:"|?*]', "_", p) for p in parts]
+                target = os.path.realpath(os.path.join(dest_real, *parts))
+                try:
+                    inside = os.path.commonpath([dest_real, target]) == dest_real
+                except ValueError:
+                    inside = False
+                if not inside:
+                    skipped += 1
+                    continue
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                written = 0
+                with zf.open(info) as src, open(target, "xb") as out:
+                    while True:
+                        chunk = src.read(1 << 20)
+                        if not chunk:
+                            break
+                        written += len(chunk)
+                        if written > MAX_FILE_BYTES:
+                            raise ValueError("An archive file is larger than 1 GB; refusing to extract.")
+                        budget.add_bytes(len(chunk))
+                        out.write(chunk)
     if skipped:
         notes.append("Skipped %d zip entr%s with unsafe paths." % (skipped, "y" if skipped == 1 else "ies"))
     return dest
 
 
-def extract_zip(zip_path, prefs, notes):
+def extract_zip(zip_path, prefs, notes, budget):
     stem = _safe_name(os.path.splitext(os.path.basename(zip_path))[0])
     base = _base_dir(zip_path, prefs, notes)
     folder, reuse = _choose_folder(base, stem, zip_path)
     if not reuse:
         try:
-            safe_extract(zip_path, folder, notes)
+            safe_extract(zip_path, folder, notes, budget)
         except PermissionError:
+            shutil.rmtree(folder, ignore_errors=True)
+            budget.entries = budget.bytes = 0
             notes.append("Couldn't write next to the zip; used Blender's user folder.")
             folder, reuse = _choose_folder(_cache_root(), stem, zip_path)
             if not reuse:
-                safe_extract(zip_path, folder, notes)
+                try:
+                    safe_extract(zip_path, folder, notes, budget)
+                except Exception:
+                    shutil.rmtree(folder, ignore_errors=True)
+                    raise
+        except Exception:
+            shutil.rmtree(folder, ignore_errors=True)
+            raise
         try:
             st = os.stat(zip_path)
             with open(os.path.join(folder, MARKER), "w", encoding="utf-8") as fh:
@@ -513,16 +820,23 @@ def _nested_zips(folder):
 
 
 def prepare_job(zip_path, prefs, notes):
-    folder, reused = extract_zip(zip_path, prefs, notes)
+    budget = _ExtractBudget()
+    folder, reused = extract_zip(zip_path, prefs, notes, budget)
+    if reused:
+        _account_existing_tree(folder, budget)
     models = scan_models(folder)
     if not models:
         # Some packs are zips of zips: unpack one level deeper.
-        for nz in _nested_zips(folder):
+        nested = _nested_zips(folder)
+        if len(nested) > MAX_NESTED_ARCHIVES:
+            raise ValueError("Archive contains more than 64 nested packs; refusing to inspect them.")
+        for nz in nested:
             sub = os.path.splitext(nz)[0] + "_unzipped"
             if not os.path.exists(sub):
                 try:
-                    safe_extract(nz, sub, notes)
+                    safe_extract(nz, sub, notes, budget)
                 except Exception as exc:
+                    shutil.rmtree(sub, ignore_errors=True)
                     notes.append("Couldn't open nested zip %s: %s" % (os.path.basename(nz), exc))
         models = scan_models(folder)
     return Job(zip_path, folder, models, reused)

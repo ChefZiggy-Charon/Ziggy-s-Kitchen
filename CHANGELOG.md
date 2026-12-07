@@ -1,10 +1,10 @@
 # Changelog
 
-Ziggy's Kitchen, newest first. Taken from the project outline at 0.12.22.
+Ziggy's Kitchen, newest first. Taken from the project outline at 0.12.23.
 
-## Unreleased — held audit follow-up
+## 0.12.23
 
-Held changes following the static audit; not included in the released 0.12.22 zip and not yet assigned a release version. Archive expansion is more tightly bounded, including nested archives; optional lz4 setup no longer silently upgrades or installs an unpinned package. Asset-library setup is explicit, file-open scene refreshes and migrations have a user preference, the developer-only socket path is removed, and Solo Mode polling is tied to the feature being enabled. The Pass avoids retaining derived absolute save paths. Documentation clarifies local writes, saved-target privacy, and compatibility limits. Review and release verification remain open.
+Public beta audit follow-up. File-open refreshes and migrations are controlled by a saved Update Old Files on Open preference; Sous Chefs asset-library setup is explicit; Model Monkey bounds nested archive expansion and no longer silently installs lz4; the developer socket override is removed; Solo Mode polling runs only while enabled; The Pass avoids retaining derived absolute save paths; and the Blender manifest declares the Asset Browser file permission. Also fixes the Cooking Twine file-load callback and malformed ZIP error handling.
 
 ## 0.12.22
 

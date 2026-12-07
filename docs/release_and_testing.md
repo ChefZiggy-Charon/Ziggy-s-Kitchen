@@ -13,3 +13,39 @@ Moved out of the project's status.md on 2026-11-16 (consolidation). Read this on
 - 0.11.5 release (2026-11-17): first release through hold.py/release.py (--apply worked as designed; one file held twice by the same task is fine). bpy tests ran in the container against the extracted zip (ZK_ADDON); the device VM has Python 3.10, too old for the bpy wheel. Headless bpy segfaults on blf calls: stub blf (sys.modules) to test draw code.
 - Blender source for UI questions: raw.githubusercontent.com/blender/blender/main/source/blender/... is reachable from the container (projects.blender.org is not). Read it before relying on remembered UI behaviour (0.11.5 pinning and gizmo press timing were both wrong from memory).
 - Model Monkey (from 0.11.23): its Blender tests need bpy in the container like the rest; real-pack imports need the packs staged from Test_Data\3D_ModelZips (MM_TESTDATA=<staged folder>; the small ones ballista, trade-federation (3MF), denis-villeneuve, ARC-40b, belbullab, corvette-f3, battlestar are enough for a release check, ~45 MB). Current .rar support is limited to 7-Zip/7zz because its technical listing is preflighted before extraction; unrar and bsdtar are declined. The listing parser has not been runtime-validated against 7-Zip output, and this checkout's RAR behavior has not been verified. Install test: import_scene.zk_model_monkey registered and the Model Monkey prefs written to preferences.json.
+
+## Routine test sequence
+
+For every testing cycle, use this order and report what you found before proceeding:
+
+1. Preflight the environment: identify the project's required Python/Blender version, test runner, fixtures, and optional tools or modules (for example `bpy`, `lz4`, and 7-Zip/7zz). Check that each is available and report missing dependencies before running tests; do not silently install optional dependencies.
+2. Identify every directory the tests may write to, including temporary output, Blender preferences/configuration, and generated assets. Confirm those paths exist and are writable before starting. If access is unavailable, resolve the permitted path or obtain the required approval before launching the suite; report any unresolved restriction.
+3. Run focused tests for the changed modules and fix or explain their failures. Run the full suite only once the focused tests and environment checks have cleared.
+4. Capture skipped tests by fully qualified test name and skip reason. If the normal runner hides that detail, rerun or instrument it to obtain the per-test skip report. Distinguish optional-dependency skips from other skips.
+5. Identify known headless-only failures separately from product failures, with the test name, observed cause, and whether Blender UI/manual verification is still needed. Never describe headless results as verification of Blender UI behavior.
+
+Include the exact commands, Python/Blender versions, pass/fail/skip totals, per-test skip summary, and any permission or headless limitations in the final test report.
+
+## Codex desktop test setup (2026-12-06)
+
+The installed test runtime is Python 3.13.17 at `C:\Users\jweav\AppData\Local\Programs\Python\Python313\python.exe`, with `bpy` 5.3.0 and `lz4` 4.4.5. The default `python` is Python 3.9.13 without those modules; Python 3.14 is installed but has no `bpy`. Use the explicit 3.13 path and verify imports before the suite. No install is needed in this environment.
+
+For the GitHub checkout at `D:\NMS_DEV\Claude outputs\work_github_2026-11-27\repo_build`, run from that directory with `ZK_ADDON` set to the package folder under test. When testing the ZIP, create a `ziggys_kitchen` folder and extract the ZIP flat entries into it. Use `MM_TESTDATA=D:\NMS_DEV\Test_Data\3D_ModelZips` so tests exercise the locally available real model packs, and `ZK_SOCKETS=$env:ZK_ADDON\twine_sockets.json` so the Cooking Twine socket test runs.
+
+Before launching `run_all.py`, create a scratch directory under `D:\NMS_DEV` with `config`, `scripts`, `datafiles`, `extensions`, and `render` subfolders. Set `BLENDER_USER_CONFIG`, `BLENDER_USER_SCRIPTS`, `BLENDER_USER_DATAFILES`, and `BLENDER_USER_EXTENSIONS` to those folders, and set `TMPDIR` to the `render` folder. Blender otherwise tries to write its extension cache under protected AppData; the sandbox TEMP path contains `#`, which Blender treats as a frame marker in render filenames. The workspace scratch path is writable and avoids both problems. Python's own temporary `.blend` files work under `%TEMP%`.
+
+The GitHub checkout omits the gitignored `zk_tests\real_floor_meshes.json`. To run the Broom floor-model checks, copy `D:\NMS_DEV\zk_tests\real_floor_meshes.json` into the checkout's `zk_tests` folder before testing, then remove that copy after the run. `D:\NMS_DEV\Test_Data\3D_ModelZips` is read-only test input and was available.
+
+7-Zip/7zz is not installed. In the final 0.12.23 ZIP run, six Model Monkey RAR integration tests skipped: `test_model_monkey_1125.ModelMonkeyAddon.test_rar_7z_tools_extract`, `.test_rar_unsafe_and_junk_entries_skipped`, `.test_import_rar_with_texture`, `.test_rar_inside_zip`, `.test_rar_falls_back_to_next_tool`, and `.test_damaged_rar_reports_instead_of_crashing`. `test_twine_rig_1202.TwineRig.test_sockets_rule` ran after setting `ZK_SOCKETS`. The exact ZIP run was 707 tests in 85.4 s: 700 passed, 1 known error (`test_cleaver_1124.Cleaver.test_preferences_survive_updates`, already recorded for earlier releases), and 6 skips. The first attempts exposed setup traps: the checkout fixture must be copied in; `TMPDIR` must point to a writable path without `#` (the default produced C:\tmp or an invalid render filename); and the release ZIP is flat, so extract its entries inside an explicitly created folder named `ziggys_kitchen` and set `ZK_ADDON` to that folder. The targeted render test passed with the workspace `TMPDIR`.
+
+Example PowerShell preflight and run:
+
+```powershell
+$py = 'C:\Users\jweav\AppData\Local\Programs\Python\Python313\python.exe'
+& $py -c "import bpy,lz4; print(bpy.app.version_string, lz4.__version__)"
+$env:ZK_ADDON = (Resolve-Path .\ziggys_kitchen).Path
+$env:MM_TESTDATA = 'D:\NMS_DEV\Test_Data\3D_ModelZips'
+$env:ZK_SOCKETS = Join-Path $env:ZK_ADDON 'twine_sockets.json'
+# Set BLENDER_USER_CONFIG / SCRIPTS / DATAFILES / EXTENSIONS and TMPDIR to a preflighted workspace scratch folder.
+& $py .\zk_tests\run_all.py -v
+```

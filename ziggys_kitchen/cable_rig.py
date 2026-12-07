@@ -712,10 +712,8 @@ _SOCKET_CACHE = {}
 
 def socket_path():
     here = os.path.dirname(os.path.abspath(__file__))
-    for p in (os.path.join(r"D:\NMS_DEV\zk_collision", SOCKET_FILE), os.path.join(here, SOCKET_FILE)):
-        if os.path.exists(p):
-            return p
-    return None
+    path = os.path.join(here, SOCKET_FILE)
+    return path if os.path.exists(path) else None
 
 
 def load_sockets(path=None):
