@@ -2243,8 +2243,6 @@ def max_piece_once():
 
 @bpy.app.handlers.persistent
 def _on_load_post(*_):
-    if not core.auto_file_updates():
-        return
     try:
         max_piece_once()
     except Exception as e:      # noqa: BLE001

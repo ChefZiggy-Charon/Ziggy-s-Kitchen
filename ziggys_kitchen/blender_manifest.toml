@@ -13,5 +13,5 @@ license = ["SPDX:GPL-3.0-or-later"]
 tags = ["Object", "Import-Export"]
 
 [permissions]
-files = "Read and write No Man's Sky save files and backups; unpack model packs (.zip, .rar) and read their models and textures; create the optional Sous Chefs Asset Browser library files"
+files = "Read and write No Man's Sky save files and backups; unpack model packs (.zip, .rar) and read their models and textures"
 clipboard = "Import and export ships as JSON"

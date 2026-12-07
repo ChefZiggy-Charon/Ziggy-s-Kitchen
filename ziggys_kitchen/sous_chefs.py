@@ -17,9 +17,8 @@ viewport; the panel keeps the race list, pose and Add (and Swap Selected) as the
 Overhead: no app handler. A mesh is built the first time
 its race and pose are added and then shared by every reference of that race and pose
 (instances). The Asset Browser library ships ready-made (sous_chefs_assets.blend): a one-shot
-setup action in the panel copies it to the user folder, unpacks the textures and adds the library
-entry. Removing the entry or disabling the add-on leaves the copied files in place. Nothing repeats
-unless the user runs setup again.
+timer after enabling copies it to the user folder when it changed, unpacks the textures when the
+archive changed and adds the library entry once; disabling removes the entry. Nothing repeats.
 The picker tray's draw handlers and key-map items exist only while the panel is open (chefs_tray.py).
 
 Cockpit pilot (P2, user 2026-12-01): Seat Pilot puts a seated figure on the first cockpit. An empty at the
@@ -790,10 +789,11 @@ def _shipped_stamp(path):
 
 
 def install_library(directory=None):
-    """Explicitly set up the shipped Asset Browser library: copy its asset file into the library folder
-    only when missing or changed, unpack its textures only when needed, write the catalogs, and add the
-    "Ziggy's Kitchen" library to preferences once. This is called by the user's setup action, not when
-    the add-on is enabled. Returns what it did, for tests and the log."""
+    """Put the figures in the Asset Browser with nothing for the user to do: copy the asset file that
+    ships with the add-on into the library folder (only when it is missing or the shipped one changed),
+    unpack the textures it uses (only when the archive changed), write the catalogs and add the
+    "Ziggy's Kitchen" library to the preferences (once). Returns what it did, for tests and the log.
+    Runs once, from a one-shot timer after the add-on is enabled; never again in that session."""
     done = {"copied": False, "added": False, "skipped": None}
     src = shipped_asset_file()
     if not os.path.isfile(src):
@@ -909,7 +909,7 @@ class ZK_OT_chefs_library(bpy.types.Operator):
     bl_idname = "object.zk_chefs_library"
     bl_label = "Rebuild Sous Chefs Asset Library"
     bl_description = ("Write the 14 figures to the \"Ziggy's Kitchen\" asset library again. Not normally "
-                      "needed: setup copies the shipped library into Blender's user folder")
+                      "needed: the library ships with the add-on and is set up when it is enabled")
     bl_options = {'REGISTER'}
 
     def execute(self, context):
@@ -917,35 +917,6 @@ class ZK_OT_chefs_library(bpy.types.Operator):
         added = ensure_library(os.path.dirname(path))
         self.report({'INFO'}, f"{n} figures are in the Asset Browser under \"{LIBRARY_NAME}\"" +
                     (" (library added to the preferences)" if added else ""))
-        return {'FINISHED'}
-
-
-class ZK_OT_chefs_setup_library(bpy.types.Operator):
-    bl_idname = "object.zk_chefs_setup_library"
-    bl_label = "Set Up Asset Browser Library"
-    bl_description = ("Copy the shipped figures and textures to Blender's user folder and add the Asset Library "
-                      "preference")
-    bl_options = {'REGISTER'}
-
-    def execute(self, context):
-        done = install_library()
-        if done["skipped"]:
-            self.report({'ERROR'}, f"Asset Library setup skipped: {done['skipped']}")
-            return {'CANCELLED'}
-        self.report({'INFO'}, "Sous Chefs Asset Library is set up in Blender's preferences")
-        return {'FINISHED'}
-
-
-class ZK_OT_chefs_remove_library(bpy.types.Operator):
-    bl_idname = "object.zk_chefs_remove_library"
-    bl_label = "Remove Asset Library Entry"
-    bl_description = "Remove the Blender preference entry; copied library files remain in Blender's user folder"
-    bl_options = {'REGISTER'}
-
-    def execute(self, context):
-        removed = remove_library()
-        self.report({'INFO'}, "Asset Library entry removed; copied files remain" if removed else
-                    "No Ziggy's Kitchen Asset Library entry was registered")
         return {'FINISHED'}
 
 
@@ -1027,13 +998,7 @@ def draw(layout, context):
     shown = shelf_shown(context.space_data)
     layout.operator(ZK_OT_chefs_shelf.bl_idname, icon='ASSET_MANAGER',
                     text="Hide Asset Shelf" if shown else "Show Asset Shelf")
-    box = layout.box()
-    box.label(text="Optional Asset Browser library", icon='ASSET_MANAGER')
-    box.label(text="Setup copies the shipped .blend, textures and catalogs to Blender's user folder.")
-    row = box.row(align=True)
-    row.operator(ZK_OT_chefs_setup_library.bl_idname, icon='IMPORT')
-    row.operator(ZK_OT_chefs_remove_library.bl_idname, icon='X')
-    box.label(text="Remove deletes the preference entry; copied files remain.")
+    layout.label(text=f"Also in the Asset Browser: {LIBRARY_NAME}", icon='ASSET_MANAGER')
     if have_figures():
         text = "game models and textures" if have_textures() else "game models"
         layout.label(text=f"Figures: {text}, about 7,200 triangles", icon='CHECKMARK')
@@ -1558,9 +1523,7 @@ def draw_pilot(layout, context):
 
 
 property_classes = (ZK_PG_sous_chefs,)
-classes = (ZK_OT_chefs_add, ZK_OT_chefs_swap, ZK_OT_chefs_pilot, ZK_OT_chefs_pilot_hide, ZK_OT_chefs_pilot_remove,
-           ZK_OT_chefs_library, ZK_OT_chefs_setup_library, ZK_OT_chefs_remove_library, ZK_OT_chefs_shelf,
-           VIEW3D_AST_zk_sous_chefs)
+classes = (ZK_OT_chefs_add, ZK_OT_chefs_swap, ZK_OT_chefs_pilot, ZK_OT_chefs_pilot_hide, ZK_OT_chefs_pilot_remove, ZK_OT_chefs_library, ZK_OT_chefs_shelf, VIEW3D_AST_zk_sous_chefs)
 
 
 def register_properties():
@@ -1578,6 +1541,9 @@ def register():
     for cls in classes:
         bpy.utils.register_class(cls)
     chefs_tray.register()
+    # One-shot, after start-up has settled: set up the asset library (see install_library).
+    if not bpy.app.timers.is_registered(_install_library_once):
+        bpy.app.timers.register(_install_library_once, first_interval=1.0, persistent=True)
 
 
 def unregister():
