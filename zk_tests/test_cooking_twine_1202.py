@@ -86,9 +86,9 @@ class CookingTwine(unittest.TestCase):
         # the one app handler is the load_post that updates old files (round 4)
         self.assertEqual(set(re.findall(r"handlers[.](\w+)", body)), {"persistent", "load_post"})
         # the banner's draw handler is added when a click modal starts and removed when it ends: added once, removed
-        # in stop(), and only the Hud class touches it
-        self.assertEqual(body.count("draw_handler_add"), 1)
-        self.assertEqual(body.count("draw_handler_remove"), 1)
+        # in stop(), and only the Hud classes touch it
+        self.assertEqual(body.count("draw_handler_add"), 2)       # Hud + ChainHud's ghosts
+        self.assertEqual(body.count("draw_handler_remove"), 2)
         names = ("depsgraph_update_post", "depsgraph_update_pre", "load_post", "save_pre", "undo_post", "redo_post",
                  "frame_change_post")
         count = lambda: {n: len(getattr(bpy.app.handlers, n)) for n in names}      # noqa: E731

@@ -545,9 +545,71 @@ def unrig(line):
             line.driver_remove(path, -1)
 
 
+# ---------------------------------------------------------------- roll (P5)
+
+# A pipe's roll about its own axis: one constant Transform constraint after the TRACK_TO, so the origin, the length
+# and both ends stay put and only the Up (Y) and X axes turn. The exporter reads matrix_world, so Up carries the roll.
+# Base Builder's rig rebuild removes it; the imported rotation stays on the object, which restore_roll reads back.
+ROLL_NAME = "ZK Roll"
+ROLL_TOL = 0.5          # degrees: less than this is no roll
+
+
+def get_roll(line):
+    """The cable's roll in degrees (0 when it has none)."""
+    c = line.constraints.get(ROLL_NAME)
+    return math.degrees(c.to_min_z_rot) if c is not None else 0.0
+
+
+def set_roll(line, degrees):
+    """Give a rigged cable the roll `degrees` (wrapped to -180..180; 0 removes the constraint)."""
+    degrees = (degrees + 180.0) % 360.0 - 180.0
+    # The TRACK_TO overrides the object's own rotation, but an import leaves its Up there: once a roll is set here,
+    # that is dropped, so restore_roll cannot bring an old roll back.
+    line.rotation_euler = (0.0, 0.0, 0.0)
+    line.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+    c = line.constraints.get(ROLL_NAME)
+    if abs(degrees) < 1e-4:
+        if c is not None:
+            line.constraints.remove(c)
+        return 0.0
+    if c is None:
+        c = line.constraints.new('TRANSFORM')
+        c.name = ROLL_NAME
+        c.map_from = 'LOCATION'
+        c.map_to = 'ROTATION'
+        c.mix_mode_rot = 'AFTER'
+    c.target = line_controls(line)[0]           # the value is constant; Blender only needs a valid target
+    c.to_min_z_rot = c.to_max_z_rot = math.radians(degrees)
+    return degrees
+
+
+def restore_roll(line):
+    """Give back the roll an import left on the object itself (Base Builder sets the exported Up and At as the cable's
+    rotation, then its rig's TRACK_TO overrides it). Only for a rigged cable without a roll of ours whose own rotation
+    is set and points along the cable, so a cable made here (no rotation) is never touched. matrix_world must be up
+    to date. Returns the roll applied, or 0."""
+    if line.constraints.get(ROLL_NAME) is not None or line_controls(line)[0] is None:
+        return 0.0
+    if not any(c.type == 'TRACK_TO' for c in line.constraints):
+        return 0.0
+    own = line.matrix_basis.to_3x3()
+    if line.matrix_basis.to_quaternion().angle < 1e-5:
+        return 0.0
+    now = line.matrix_world.to_3x3()
+    axis, own_axis = now.col[2].normalized(), own.col[2].normalized()
+    if axis.length < 0.5 or own_axis.dot(axis) < 0.99999:
+        return 0.0
+    a, b = now.col[1].normalized(), own.col[1].normalized()
+    degrees = math.degrees(math.atan2(a.cross(b).dot(axis), a.dot(b)))
+    if abs(degrees) < ROLL_TOL:
+        return 0.0
+    return set_roll(line, degrees)
+
+
 def rig(line, start, end):
     """Rig `line` between two controls: COPY_LOCATION to `start`, TRACK_TO `end` (Z, up Y), and one driver for the
     Z scale (the distance between the controls). Location, rotation and scale are locked like Base Builder's."""
+    roll = get_roll(line)
     unrig(line)
     k = line.constraints.new('COPY_LOCATION')
     k.target = start
@@ -572,6 +634,8 @@ def rig(line, start, end):
     line["end_control"] = end.name
     start["power_line"] = line.name
     end["power_line"] = line.name
+    if roll:
+        set_roll(line, roll)
     file_cable(line)
     return line
 
@@ -677,6 +741,7 @@ def divide(scene, line):
     mid = new_control(scene, line.name + "_MID", _world_pos(a).lerp(_world_pos(b), 0.5), like=a)
     rig(line, a, mid)                           # Base Builder's order: the new cable ends up as the middle control's power_line
     new = make_line(scene, str(line["ObjectID"]), mid, b, like=line, name=line.name)
+    set_roll(new, get_roll(line))
     fit_shape(line)                             # the first half is shorter now
     return new, mid
 
@@ -692,6 +757,7 @@ def split(scene, line):
     m2 = new_control(scene, line.name + "_MID_B", pa.lerp(pb, 0.6), like=a)
     rig(line, a, m1)
     new = make_line(scene, str(line["ObjectID"]), m2, b, like=line, name=line.name)
+    set_roll(new, get_roll(line))
     fit_shape(line)
     return new, m1, m2
 

@@ -155,12 +155,16 @@ class Placement(Base):
 class Limit(Base):
     """The Length is an overall limit while Teleport Chain is on."""
 
-    def test_connect_selected_refuses_a_longer_cable_only_with_the_toggle_on(self):
+    def test_connect_selected_makes_a_long_cable_with_the_toggle_on(self):
         a, b = portal(self.sc, "T0", (0, 0, 0)), portal(self.sc, "T1", (30, 0, 0))
         pick(self.sc, a, b)
-        self.assertEqual(bpy.ops.object.zk_twine_connect(), {'CANCELLED'})
-        self.s.tele_chain = False
         self.assertEqual(bpy.ops.object.zk_twine_connect(), {'FINISHED'})
+        self.assertEqual(len(teles(self.sc)), 1)
+
+    def test_the_warning_starts_over_10_m_whatever_the_length_field(self):
+        self.assertFalse(CT.over_length('TELEPORT', 10.0))
+        self.assertTrue(CT.over_length('TELEPORT', 10.1))
+        self.assertFalse(CT.over_length('POWER', 30.0))
 
 
 def upright_m3():
@@ -327,13 +331,11 @@ class FreeDrawLimit(Base):
         for p in points:
             CT.ZK_OT_twine_draw._add_point(f, bpy.context, Vector(p))
 
-    def test_free_draw_refuses_a_longer_teleport_cable_and_the_run_waits(self):
+    def test_free_draw_warns_over_10_m_and_still_makes_the_cable(self):
         f = self._fake()
         self.draw(f, (0, 0, 0), (12, 0, 0))
-        self.assertEqual(len(teles(self.sc)), 0)
-        self.assertIn("longer than the Length", f.warned[0])
-        self.draw(f, (9, 0, 0))                          # a closer click goes on from the same start
         self.assertEqual(len(teles(self.sc)), 1)
+        self.assertIn("over the recommended 10 m", f.warned[0])
 
     def test_toggle_off_or_other_cables_have_no_limit(self):
         self.s.tele_chain = False

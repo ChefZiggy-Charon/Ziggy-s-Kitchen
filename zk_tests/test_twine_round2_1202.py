@@ -156,20 +156,18 @@ class TwineRound2(unittest.TestCase):
         self.assertEqual(bpy.ops.object.zk_twine_connect(), {'FINISHED'})      # base teleporters have no limit
         self.assertGreater(CR.line_length(lines_of(self.sc, "U_PORTALLINE")[0]), 30.0)
 
-    def test_teleport_chain_option_on_enforces_the_length(self):
+    def test_teleport_chain_option_on_never_refuses_a_cable(self):
         a, b = self._minis((0, 0, 0), (40, 0, 0))
         self.s.line_type, self.s.tele_chain, self.s.segment_length = 'TELEPORT', True, 9.5
         pick(self.sc, a, b)
-        self.assertEqual(bpy.ops.object.zk_twine_connect(), {'CANCELLED'})
-        self.assertFalse(lines_of(self.sc))
-        self.s.tele_chain = False
         self.assertEqual(bpy.ops.object.zk_twine_connect(), {'FINISHED'})
+        self.assertEqual(len(lines_of(self.sc)), 1)
 
     def test_click_order_follows_the_option(self):
         a, b = self._minis((0, 0, 0), (40, 0, 0))
         self.s.line_type = 'TELEPORT'
         op = CT.ZK_OT_twine_route_pick
-        for on, made in ((True, 0), (False, 1)):
+        for on, made in ((True, 1), (False, 1)):
             self.s.tele_chain, self.s.segment_length = on, 9.5
             for ln in lines_of(self.sc):
                 bpy.data.objects.remove(ln)
@@ -188,8 +186,7 @@ class TwineRound2(unittest.TestCase):
                 CT.pick_socket = orig
             self.assertEqual(fake.made, made, (on, reports))
             self.assertEqual(len(lines_of(self.sc)), made)
-            if on:
-                self.assertTrue(any("Teleport Chain" in r for r in reports))
+            self.assertTrue(any("over the recommended" in r for r in reports))
 
     # ------------------------------------------------------------ chain nodes are wired
     def test_each_chain_node_gets_a_power_cable_between_its_two_terminals(self):

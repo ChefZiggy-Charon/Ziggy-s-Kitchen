@@ -1,6 +1,10 @@
 # Changelog
 
-Ziggy's Kitchen, newest first. Taken from the project outline at 0.12.23.
+Ziggy's Kitchen, newest first. Taken from the project outline at 0.12.24.
+
+## 0.12.24
+
+Cooking Twine. (1) Draw Chain: a new end teleporter faces along the last leg, the teleporter preview is see-through, clicking an end teleporter builds the run, and hovering the roll buttons no longer drags the run's end. (2) New Roll Pipe button turns a pipe about its own line (Roll (deg), default 90°), and Repair fixes cables on imported ships; the Sieve's Split Long Cables keeps a pipe's roll. (3) Teleport cables over 10 m get a warning instead of a refusal. Draw Chain turns both end teleporters to face the line, and adds one if the scene has none. Node empties and node teleporters go in ZK Teleport. (4) Casings: select a node and the parts round it, then Use as Casing. It is refused when a part crosses the node's clear zone or the parts do not close round it. With Casing on, Teleport Chain and Draw Chain put a copy round every node they make (not round the end teleporters). With casings no node sits at a bend, and pieces that would run into a bend or an end teleporter are scaled along the line. Continuous fills the gaps between node casings with scaled whole copies. Nothing new runs in the background.
 
 ## 0.12.23
 

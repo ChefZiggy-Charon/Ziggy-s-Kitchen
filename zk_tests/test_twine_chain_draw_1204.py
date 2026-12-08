@@ -158,7 +158,7 @@ class Tool(T.Base):
         self.assertEqual(self.f.modal(bpy.context, event('ESC')), {'CANCELLED'})
         self.assertEqual(len(self.sc.objects), before)
 
-    def test_enter_builds_a_bent_run_with_a_new_end_turned_half_way_round(self):
+    def test_enter_builds_a_bent_run_with_a_new_end_facing_the_last_leg(self):
         for align in (False, True):
             for binding in ('BOUND', 'LIGHT'):
                 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -173,11 +173,74 @@ class Tool(T.Base):
                 self.assertEqual(self.count(), n + 1)
                 end = bpy.data.objects["T0_END"]
                 self.assertLess((end.matrix_world.translation - Vector((40, 30, 0))).length, 1e-4)
-                za = self.a.matrix_world.to_3x3() @ Vector((0, 0, 1))
-                ze = end.matrix_world.to_3x3() @ Vector((0, 0, 1))
-                self.assertLess((za + ze).length, 1e-4)
+                self.assertLess((self.look(end) - Vector((0, -1, 0))).length, 1e-4)   # the last leg ran +Y
                 self.assertLess((end.matrix_world.to_3x3() @ Vector((0, 1, 0)) - Vector((0, 0, 1))).length, 1e-4)
                 self.ends_ok()
+
+    def look(self, ob):
+        """The level direction from a teleporter's origin to its socket."""
+        out = ob.matrix_world @ SOCK - ob.matrix_world.translation
+        return Vector((out.x, out.y, 0)).normalized()
+
+    def test_a_straight_new_end_ignores_how_the_start_is_turned(self):
+        self.add((0, 0, 0), "T0")
+        self.add((0, 40, 0))
+        self.assertEqual(self.f.modal(bpy.context, event('RET')), {'FINISHED'})
+        end = bpy.data.objects["T0_END"]
+        want = Vector((0, 40, 0)) - self.a.matrix_world @ SOCK
+        self.assertLess((self.look(end) + Vector((want.x, want.y, 0)).normalized()).length, 1e-4)
+
+    def test_last_heading_skips_a_vertical_leg(self):
+        path = [Vector(), Vector((0, 5, 0)), Vector((0, 5, 9))]
+        self.assertLess((CT.last_heading(path) - Vector((0, 1, 0))).length, 1e-6)
+
+    def click(self, name, point=(0, 0, 0)):
+        self.f._inside = lambda e: (800, 100)
+        self.f._press_button = lambda c, xy: False
+        self.f._target = lambda c, xy: (Vector(point), name)
+        return self.f.modal(bpy.context, event('LEFTMOUSE'))
+
+    def test_clicking_an_end_teleporter_builds_the_run(self):
+        b = T.portal(self.sc, "T1", (30, 0, 0), (math.pi / 2, 0, math.pi))
+        bpy.context.view_layer.update()
+        self.f._setup(bpy.context)
+        self.assertEqual(self.click("T0"), {'RUNNING_MODAL'})
+        self.assertEqual(self.click(None, (15, 10, 0)), {'RUNNING_MODAL'})
+        self.assertEqual(self.click("T1", b.location), {'FINISHED'})
+        self.assertGreater(self.count(), 0)
+        self.assertNotIn("T0_END", bpy.data.objects)
+        self.ends_ok()
+
+    def test_ghosts_are_every_teleporter_the_run_would_make(self):
+        self.s.tele_align = True
+        self.add((0, 20, 0))
+        self.add((40, 20, 0))
+        plan = self.f.plan
+        mesh = bpy.data.meshes.new("tri")                      # the test teleporter's own mesh has no faces
+        mesh.from_pydata([(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)], [], [(0, 1, 2), (0, 1, 3, 2)])
+        ghosts = CT.ghost_matrices(plan)
+        self.assertEqual(len(ghosts), 2 + 2 * len(plan["nodes"]))
+        self.assertEqual(CT.ghost_matrices(None), [])
+        pos, cols = CT.ghost_geometry(mesh, (0.1, 0.8, 0.4, 1.0))
+        self.assertEqual((pos.shape, cols.shape), ((9, 3), (9, 4)))
+        self.assertEqual(self.f.modal(bpy.context, event('RET')), {'FINISHED'})
+        built = [o.matrix_world.translation for o in self.sc.objects if o.get("ObjectID") == "U_MINIPORTAL"]
+        for m in ghosts:
+            self.assertLess(min((m.translation - p).length for p in built), 1e-3)
+
+    def test_reaching_for_the_roll_buttons_keeps_the_clicked_run(self):
+        self.s.tele_align = True
+        self.add((0, 0, 0), "T0")
+        self.add((40, 0, 0))
+        region = types.SimpleNamespace(type='WINDOW', width=1600, height=900)
+        self.f.area = types.SimpleNamespace(regions=[region], tag_redraw=lambda: None)
+        self.f.tentative = (Vector((60, 20, 0)), None)
+        ui = max(bpy.context.preferences.system.ui_scale, 0.5)
+        _k, x0, y0, x1, y1 = CT.chain_buttons(1600, 900, ui, 3)[1]
+        self.f._move(bpy.context, ((x0 + x1) / 2, (y0 + y1) / 2))
+        self.assertIsNone(self.f.tentative)
+        self.assertLess((self.f.plan["path"][-1] - self.f.plan["p1"]).length, 1e-6)
+        self.assertLess(abs(self.f.plan["p1"].y), 5.0)
 
     def test_a_free_start_gets_an_upright_teleporter_facing_the_run(self):
         self.add((0, 20, 0))
@@ -232,11 +295,57 @@ class Tool(T.Base):
         self.s.tele_align = False
         self.assertFalse(self.f._press_button(bpy.context, (800, boxes["plus"][1] + 1)))
 
-    def test_no_teleporter_in_the_scene(self):
+    def test_no_teleporter_and_no_base_builder(self):
         bpy.data.objects.remove(self.a)
         f = fake_tool()
         self.assertFalse(f._setup(bpy.context))
-        self.assertIn("Place one teleporter", f.said[0])
+        self.assertIn("Base Builder", f.said[0])
+
+    def _with_builder(self):
+        bpy.data.objects.remove(self.a)
+        orig = CT.broom._from_builder
+        CT.broom._from_builder = lambda context, pid: T.portal(self.sc, "NEW", (0, 0, 0))
+        self.addCleanup(setattr, CT.broom, "_from_builder", orig)
+        self.f = fake_tool()
+        self.assertTrue(self.f._setup(bpy.context))
+
+    def test_a_scene_with_no_teleporter_gets_both_ends_and_no_spare(self):
+        self._with_builder()
+        self.add((0, 0, 0))
+        self.add((8, 0, 0))
+        self.assertEqual(self.f.modal(bpy.context, event('RET')), {'FINISHED'})
+        self.assertEqual(self.parts(), 2)
+        self.assertNotIn("NEW", bpy.data.objects)
+        self.ends_ok()
+
+    def test_esc_removes_the_added_teleporter(self):
+        self._with_builder()
+        self.f.modal(bpy.context, event('ESC'))
+        self.assertEqual(self.parts(), 0)
+
+    def test_both_existing_ends_turn_in_place_to_face_the_line(self):
+        b = T.portal(self.sc, "T1", (0, 30, 0), (math.pi / 2, 0, 0.7))
+        bpy.context.view_layer.update()
+        self.f._setup(bpy.context)
+        self.add((0, 0, 0), "T0")
+        self.add(b.location, "T1")
+        self.assertEqual(self.f.modal(bpy.context, event('RET')), {'FINISHED'})
+        bpy.context.view_layer.update()
+        for ob, where, way in ((self.a, (0, 0, 0), (0, 1, 0)), (b, (0, 30, 0), (0, -1, 0))):
+            self.assertLess((ob.matrix_world.translation - Vector(where)).length, 1e-5)
+            h = ob.matrix_world.to_3x3() @ SOCK
+            self.assertLess((Vector((h.x, h.y, 0)).normalized() - Vector(way)).length, 1e-5)
+            self.assertLess((ob.matrix_world.to_3x3() @ Vector((0, 1, 0)) - Vector((0, 0, 1))).length, 1e-5)
+        self.ends_ok()
+
+    def test_node_teleporters_and_empties_are_in_the_zk_teleport_collection(self):
+        self.add((0, 0, 0), "T0")
+        self.add((40, 0, 0))
+        self.assertEqual(self.f.modal(bpy.context, event('RET')), {'FINISHED'})
+        nodes = [o for o in self.sc.objects if "_NODE" in o.name]
+        self.assertGreaterEqual(len(nodes), 3)
+        for o in nodes:
+            self.assertEqual([c.name for c in o.users_collection], ["ZK Teleport"], o.name)
 
     def test_hover_is_throttled_and_never_scans_again(self):
         self.add((0, 0, 0), "T0")

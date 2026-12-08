@@ -33,7 +33,7 @@ from bpy.props import (BoolProperty, CollectionProperty, EnumProperty, FloatProp
                        StringProperty)
 from mathutils import Matrix
 
-from . import core
+from . import cable_rig, core
 
 KEY = "sieve"
 TITLE = "Sieve"
@@ -1268,6 +1268,7 @@ def split_line(scene, part, pieces):
     M = part.matrix_world.copy()
     S, A = M.translation.copy(), M.col[2].to_3d()
     start, end = _line_controls(part)
+    roll = cable_rig.get_roll(part)         # a rolled pipe (Cooking Twine): every piece keeps it
     objs = [part]
     for _ in range(1, pieces):
         new = part.copy()               # shares the mesh, keeps ObjectID / UserData / Timestamp
@@ -1292,6 +1293,8 @@ def split_line(scene, part, pieces):
         for i, ob in enumerate(objs):
             _rig(ob, controls[i], controls[i + 1])
             controls[i]["power_line"] = ob.name
+            if roll:
+                cable_rig.set_roll(ob, roll)
         end["power_line"] = objs[-1].name
     return objs[1:]
 

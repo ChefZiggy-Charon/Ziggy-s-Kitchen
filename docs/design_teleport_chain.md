@@ -75,3 +75,63 @@ Released cooking_twine.py (d247dfdd, 0.12.21) is the base: tele_chain_plan, copy
 - Overhead: no handlers, timers or key maps. While the modal runs: one draw handler; mouse move replans at most every 0.1 s / 4 px, looking only at the teleporters found at start (one scene pass) plus at most 2 rays. Planning a 20-node, 3-leg run: 0.15 ms. 200 moves in a burst: 0 scene scans, <= 3 plans.
 - Tests: zk_tests\test_twine_chain_draw_1204.py (17). Not seen in real Blender.
 - Remaining: step 5 (casings), then the later length limiter.
+
+## Draw Chain feedback (2026-12-07, released 0.12.24, cooking_twine.py 0e0b82ac, base 0.12.23)
+- User: the new end teleporter must not be turned off the line. It now faces the way the run was heading on its last level leg (socket back along the run); replaces "start's turn + 180 degrees".
+- User: the node itself must be previewed for roll to be useful. ghost_geometry / ghost_matrices: see-through copies of the teleporter at every node half and new end teleporter, drawn through other parts.
+- User: landing on a teleport socket ends the run, as in Free Draw. Clicking an existing end teleporter builds at once; roll must be set before that click ([ ] or buttons).
+- Hovering the banner / roll buttons no longer moves the run's end there.
+- The banner stays at the top (checklist 0.12.22 wrongly said it follows the mouse).
+- Overhead: one more draw handler (POST_VIEW), only while Draw Chain runs; one GPU batch per mesh, drawn once per teleporter; no new scene scans.
+
+
+## Step 5 casings: rule revisited (user, 2026-12-07, before building)
+- Found: the example casing (3 x CORRIDOR_WATER, 16.25 m) has its two outer pieces overlapping its own node by about 27% and 41% of the teleporter height (5.44 m), and at 9.5 m spacing a neighbour casing would overlap a node by about 31%, so the 15% rule could not be met with cables under 10 m.
+- User: the casing object may vary. Replace the 15% rule with: (1) each node stays inside ONE casing object, and that object contains the node's central portion completely, with no internal structures in the way (user's screenshot: the box from the top of the base platform to just under the top light bar, full width between the side posts, for each teleporter); (2) an option makes the casings a continuous run; off = one casing per node.
+- User: Roll (the Draw Chain roll controls) needs reworking once this is settled: a graphical preview of at least one node on a segment, showing how the rotation will look in game. Added to the plan.
+- User: node empties and node teleporters go in the ZK Teleport collection.
+- Proposed procedure (Claude, 2026-12-07): a clear zone per teleporter measured once from its mesh (turns with the node); Use as casing checks the casing surrounds the node's clear zone and no piece crosses into it; every run checks that no casing (own, neighbour, bend) crosses into any node's clear zone; Continuous option fills each leg and meets at bends; end teleporters get no casing.
+- User answers (2026-12-07): (1) Continuous gaps are filled with more copies of the whole casing. (2) Keep EVERYTHING out of the clear zone, neighbours included; after testing, nodes may also need to be kept from crossing into any other objects. (3) Measure the clear zone from the mesh and show a picture for approval first.
+- Status: clear zone being measured; nothing built yet.
+
+## Clear zone measurement (2026-12-07, awaiting the user's approval; nothing built)
+- Picture: Claude outputs\work_casing_2026-12-07\clear_zone_proposal.png. Measured on the high-res teleporter cut from TeleportNodeExample.blend (vertices 0-19897). The 867-vertex Base Builder proxy has different heights (base top 0.21, top disk 3.98-4.70).
+- Height: 0.37 (platform top) to 3.23 (underside of the lights) above the origin. Depth: +/-0.78 (light fittings).
+- Width across the pair, from the node center: A = inside the lower back housings (-0.61..0.53); B = between the cable posts (-1.20..1.13).
+- Excluded: beam (TeleporterScrollEffectMAT) and hologram (PowerIndicator_Mat).
+- Example casing fails both: A = domed glass at 1.1-1.5 m and a thin crossbar at 0.8 m; B adds two vertical rods.
+- To confirm: the 2026-12-04 chat "Teleport Chain build step 5" has the user saying no node at a bend (cable cuts the corner), chain cables under 10 m, and Draw Chain should add a teleporter if the scene has none. None of this is recorded above or in the code.
+
+## User decisions (2026-12-07, after the clear zone picture)
+- Clear zone = box B, matching the user's own screenshot: across the pair +/-1.18 m from the node center; height 0.25 to 3.48 m above the teleporter origin. The user's screenshot replaces the heights in "Clear zone measurement".
+- Depth (the other horizontal axis) is Claude's choice, not the user's. Use +/-0.50 m: the user saw the top-down view and believes the casing's vertical rods are OUTSIDE the zone; at the drawn +/-0.78 they were inside (they start 0.51 m out). Tell the user; 1 cm margin.
+- Example casing at that box: only the glass domes cross it (0.4-1.48 m and 3.23-4.31 m above the origin). The user: the example works; those pieces snap together and leave an opening in game when spaced right. So a corridor end cap lying inside a joined corridor piece does not count.
+- The 15% rule is dropped.
+- With casings: NO node at a bend; casings form the corner as cleanly as possible; the cable crosses the corner within the Length. Without casings: node at bend unchanged (not asked).
+- Cables never longer than the Length when chaining. 10 m = recommended maximum and warning point; a warning, never a refusal.
+- Draw Chain starts and ends with a teleporter, openings looking down the line.
+
+## Built 2026-12-07, released 0.12.24: length warning, end teleporters
+- TELE_WARN 10 m: Connect Selected, Click Order, Free Draw make the cable and warn; chain report, banner and panel warn.
+- Draw Chain: both end teleporters (new or existing and unparented) yawed so the socket faces the cable; adds U_MINIPORTAL through Base Builder (broom._from_builder) when the scene has none, removed on exit. Node empties and teleporters go in ZK Teleport.
+- Teleport Chain button (two selected) still moves nothing.
+- Overhead: no new handlers, timers or key maps; planning computes at most two more matrices.
+
+## Open before building casings (answered 2026-12-07, see "Built: casings")
+- Corners with the 16.25 m example casing: it reaches 5.77 m behind and 10.48 m ahead of the node origin along the line. A whole copy near a bend overshoots the corner unless the node is that far back, and then the cable across a 90 degree corner can exceed 10 m. Ask the user: shorter corner casing, or allow single casing pieces at corners.
+- Continuous: joint spacing between whole casing copies (corridor snap overlap) not known.
+
+## Built: casings (2026-12-07, released 0.12.24, cooking_twine.py ed0519fd + NEW twine_casing.py f0eeeae1, base held bd31a16e)
+- User answers (2026-12-07): no partial objects (NMS won't accept them); casing objects may be scaled as needed.
+- Use as Casing (object.zk_twine_use_casing): select a node (empty or both teleporters) plus the parts round it. Recorded in the scene (casing_pieces: object pointer + 4x4 in the node frame). Refused, naming the part, when a part crosses the clear zone, when the parts do not close round it (8 rays at 3 heights) or when the node is not U_MINIPORTAL (the only measured zone).
+- Node frame: origin = middle of the two teleporter origins; Z = first teleporter's up; X = its socket side. Equal to an aligned node's turn, so roll and Staggered carry the casing round.
+- Clear zone: X +/-1.18, Y +/-0.50, Z 0.25..3.48 above the origin. Joined end caps (last END_CAP 1.15 m of a piece's long axis, where that end lies inside another parallel piece) do not count; everything else must stay out: own casing, neighbours, fills.
+- Panel (Teleport Chain on): Casing and Continuous toggles (Continuous needs Align to Line), Use as Casing, a "Casing: N parts, L m" line.
+- Aligned runs with Casing: twine_casing.plan_cased_run replans the nodes. No node at a bend. A node's middle stays where its zone is ZONE_ROOM (1.2 m) clear of the limits: end teleporter body + 0.10 m, and the bend's corner (r tan(angle/2), r = casing radius). Legs spaced evenly where the casing allows; a cable across a bend first pins the nearest nodes to their limits, then nodes are added. Pieces crossing a limit are scaled along the line to stop there; under 35% of their length they are left out unless the node needs them.
+- Continuous: from the first node's casing to the last one's, each leg runs to the bend's outer corner; gaps get whole casing copies scaled along the line (joints overlap like the casing's own pieces: median overlap, 2.75 m in the example); a fill piece that would cross a zone is left out.
+- Upright nodes: one unscaled casing per node; bends keep their nodes (vertical casings have no corner problem; not asked).
+- Built pieces: copies sharing the part's mesh, in the part's collections, tagged zk_casing; a node's pieces are parented to its empty, fills stand alone. The chain report counts them.
+- Overhead: no handlers, timers or key maps. Planning runs on the button, on Enter, and on Draw Chain's throttled replans. Triangles are read once per mesh (cache); a piece is tested against a zone only when their spheres meet. Synthetic casing (60-tri tubes): 200 m continuous run, 20 nodes, 60 pieces: 23.6 ms, 1200 zone tests, 7020 triangle tests, 0 mesh reads. Bend run, 11 nodes: 13-25 ms. Real corridor meshes have more triangles: not measured.
+- Picture: Claude outputs\work_casing_2026-12-07\casing_plan_topview.png (top view, test casing).
+- Tests: zk_tests\test_twine_casing_1207.py (20); targeted twine set 279 tests, 0 failures, 2 skipped. Not seen in real Blender or in game.
+- Open: in-game check of scaled corridor pieces and corner overlaps; whether joints between fill copies open in game; the roll rework (preview of a cased node) comes next; nodes kept out of other objects (later, after testing).

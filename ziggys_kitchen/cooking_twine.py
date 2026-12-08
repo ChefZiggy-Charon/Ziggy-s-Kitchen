@@ -1,5 +1,10 @@
 """Cooking Twine: cables between device sockets (P3, 2026-12-02).
 
+Roll Pipe and Repair (P5, 2026-12-07): Roll Pipe turns the selected supply pipes about their own axis, ends unmoved
+(cable_rig.set_roll). Repair reattaches the loose ends of the selected cables to a socket of their type within Reach,
+leaves ends alone where two sockets are about as near (stacked devices), and gives imported pipes their roll back.
+Both work on a button press only.
+
 A normal tool panel (last in the default order): Connect Selected, Route in Click Order, Route <cable type> (or Teleport
 Chain for teleport cables, when that option is on), Free Draw, Subdivide, Disconnect, Delete Cables and Clean Up Ends. Each one is a single undo step (a click-order or free
 draw run is one step for the whole run). Nothing runs between button presses: this module registers no depsgraph
@@ -63,10 +68,12 @@ import math
 import time
 
 import bpy
-from bpy.props import BoolProperty, EnumProperty, FloatProperty
+import numpy as np
+from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatProperty, FloatVectorProperty, \
+    PointerProperty, StringProperty
 from mathutils import Matrix, Vector
 
-from . import cable_rig, core, dpad, twine_snap
+from . import broom, cable_rig, core, dpad, twine_casing, twine_snap
 
 KEY = "cooking_twine"
 TITLE = "Cooking Twine"
@@ -103,6 +110,12 @@ TELE_PATTERNS = [
 ]
 
 
+class ZK_PG_twine_casing_piece(bpy.types.PropertyGroup):
+    """One part of the recorded casing (Use as Casing) and where it sits in the node frame."""
+    ob: PointerProperty(type=bpy.types.Object)
+    rel: FloatVectorProperty(size=16)
+
+
 class ZK_PG_cooking_twine(bpy.types.PropertyGroup):
     line_type: EnumProperty(name="Cable", items=LINE_TYPES, default='POWER',
                             description="The kind of cable Connect Selected makes")
@@ -113,11 +126,11 @@ class ZK_PG_cooking_twine(bpy.types.PropertyGroup):
                                       "beside it (equal pieces, joined by controls you can drag)")
     segment_length: FloatProperty(name="Length (m)", default=5.0, min=0.5, max=50.0, step=50, precision=1,
                                   description="The longest piece (Segments), or the longest teleport cable "
-                                              "(Teleport Chain puts a node in where a cable would be longer)")
+                                              "(Teleport Chain puts a node in where a cable would be longer). Teleport "
+                                              "cables over 10 m are allowed, with a warning")
     tele_chain: BoolProperty(name="Teleport Chain", default=False,
-                             description="Limit teleport cables to the length beside it and chain longer runs with "
-                                         "nodes (two teleporters back to back). Off: a teleport cable can be any "
-                                         "length, as base teleporters allow")
+                             description="Show the chain tools: runs longer than the length beside it get nodes "
+                                         "(two teleporters back to back). Single cables are never refused for length")
     tele_align: BoolProperty(name="Align to Line", default=False,
                              description="Teleport Chain: tip each node so it stands along the line between the two "
                                          "teleporters, sockets to the left and right. Off: nodes stand upright. The "
@@ -128,6 +141,21 @@ class ZK_PG_cooking_twine(bpy.types.PropertyGroup):
                              description="Teleport Chain: also wire a power cable between the two teleporters of each "
                                          "node. Leave off on corvettes: that cable makes the teleporters lose ship "
                                          "power")
+    roll_angle: FloatProperty(name="Roll (deg)", default=90.0, min=-180.0, max=180.0, step=1500, precision=1,
+                              description="How far Roll Pipe turns, in degrees (negative turns the other way)")
+    casing: BoolProperty(name="Casing", default=False,
+                         description="Teleport Chain and Draw Chain put a copy of the casing (Use as Casing) round "
+                                     "every node they make; not round the two end teleporters. Nothing may cross "
+                                     "into a node's clear zone. Aligned runs: no node at a bend, and pieces that "
+                                     "would run into a bend or an end teleporter are scaled along the line")
+    casing_continuous: BoolProperty(name="Continuous", default=False,
+                                    description="Aligned runs with a casing: fill the gaps between the node casings "
+                                                "with whole copies of the casing, scaled along the line to fit, and "
+                                                "run each leg's casing to the bend's outer corner. Off: one casing "
+                                                "per node")
+    casing_pieces: CollectionProperty(type=ZK_PG_twine_casing_piece)
+    casing_tele: StringProperty(default="U_MINIPORTAL")
+    casing_length: FloatProperty(default=0.0)
     show_sockets: BoolProperty(name="Show Sockets", default=False,
                                description="Click Order and Free Draw mark every socket of the chosen cable type in "
                                            "the viewport while they run (small dots; the one a click would use gets a "
@@ -180,10 +208,16 @@ def taken_sockets(scene, kind):
     return out
 
 
-def over_length(s, kind, d):
-    """Is a teleport cable of length `d` over the Length? The overall limit while Teleport Chain is on, for every way
-    of making one; off, a teleport cable can be any length."""
-    return kind == 'TELEPORT' and s.tele_chain and d > s.segment_length + 1e-6
+TELE_WARN = 10.0                      # m: the longest teleport cable recommended in game; longer is allowed, with a warning
+
+
+def over_length(kind, d):
+    """Is a teleport cable of length `d` over the recommended length? A warning only: the cable is still made."""
+    return kind == 'TELEPORT' and d > TELE_WARN + LENGTH_TOL
+
+
+def long_note(d):
+    return "%.1f m is over the recommended %.0f m for a teleport cable" % (d, TELE_WARN)
 
 
 def segment_limit(s, kind):
@@ -345,15 +379,13 @@ class ZK_OT_twine_connect(bpy.types.Operator):
                 self.report({'WARNING'}, no_socket_message(doc, dev, kind, taken))
                 return {'CANCELLED'}
         d, pa, la, pb, lb = closest_pair(a, b, sa, sb)
-        if over_length(s, kind, d):
-            self.report({'WARNING'}, "That teleport cable would be %.1f m, longer than the Length of %.1f m: use "
-                                     "Teleport Chain" % (d, s.segment_length))
-            return {'CANCELLED'}
         lines, _c = make_cables(context, kind, s.binding, a, pa, b, pb, max_len=segment_limit(s, kind))
         _update(context)
         self.report({'INFO'}, "%s: %s %s to %s %s, %.2f m%s" % (
             lines[0].name, a.name, la or "socket", b.name, lb or "socket", total_length(lines),
             "" if len(lines) == 1 else " in %d pieces" % len(lines)))
+        if over_length(kind, d):
+            self.report({'WARNING'}, long_note(d))
         return {'FINISHED'}
 
 
@@ -851,10 +883,8 @@ class ZK_OT_twine_route_pick(_RunModal, bpy.types.Operator):
                 wb = world_of(dev, pb)
                 pa = min(prev, key=lambda sl: (world_of(self.current, sl[0]) - wb).length)[0]
             d = (world_of(self.current, pa) - world_of(dev, pb)).length
-            if over_length(s, kind, d):
-                self.report({'WARNING'}, "%.1f m is longer than the Length of %.1f m: use Teleport Chain" %
-                            (d, s.segment_length))
-                return
+            if over_length(kind, d):
+                self.report({'WARNING'}, long_note(d))
             lines, _c = make_cables(context, kind, s.binding, self.current, pa, dev, pb, max_len=segment_limit(s, kind))
             self.made += len(lines)
             _update(context)
@@ -982,10 +1012,8 @@ class ZK_OT_twine_draw(_RunModal, bpy.types.Operator):
         if (world - w0).length < 0.02:
             self.report({'INFO'}, "Too short: click somewhere else")
             return
-        if over_length(s, kind, (world - w0).length):
-            self.report({'WARNING'}, "%.1f m is longer than the Length of %.1f m: click closer" %
-                        ((world - w0).length, s.segment_length))
-            return
+        if over_length(kind, (world - w0).length):
+            self.report({'WARNING'}, long_note((world - w0).length))
         # a snapped end is bound to its device's socket; a free one is a free control. The start of a run joins the
         # first cable only (later cables start from the control the last one left).
         first = c0 is None and dev0 is not None
@@ -1064,15 +1092,9 @@ def tele_align_plan(p0, target, max_len, scale, sock, pattern='STAGGERED', gap=N
     return plan_aligned_run([p0, target], max_len, scale, sock, pattern, 0.0, gap, body)
 
 
-def plan_aligned_run(points, max_len, scale, sock, pattern='STAGGERED', roll=0.0, gap=NODE_GAP, body=0.0):
-    """tele_align_plan along a path: points[0] / points[-1] are the end teleporters' sockets, the points between are
-    bends. A bend gets a node whose middle is on the point and whose axis is half way between the two legs; each leg is
-    then spaced evenly on its own. `roll` (radians) turns every node about its axis from the level default. The
-    pattern alternates along the whole run. Returns the nodes in order, as tele_align_plan does."""
-    pts = [Vector(p) for p in points]
-    legs = [b - a for a, b in zip(pts, pts[1:])]
-    if len(legs) == 1 and legs[0].length <= max_len + LENGTH_TOL:
-        return []
+def aligned_maker(scale, sock, pattern='STAGGERED', roll=0.0, gap=NODE_GAP, body=0.0):
+    """What plan_aligned_run needs to make nodes: (node(mid, t, index), reach, height, shortest). node() makes the
+    index-th node of a run (from 1) with its sockets' middle at `mid` and its axis along `t`."""
     up = Vector((0.0, 1.0, 0.0))                          # a Base Builder part's own up
     out = Vector((sock[0], 0.0, sock[2]))
     if out.length < 1e-6:
@@ -1100,6 +1122,20 @@ def plan_aligned_run(points, max_len, scale, sock, pattern='STAGGERED', roll=0.0
         turn = Matrix((side, t.cross(side), t)).transposed()
         return (Matrix.Translation(oa) @ a3.to_4x4(), Matrix.Translation(ob) @ b3.to_4x4(), oa + a3 @ sock,
                 ob + b3 @ sock, turn)
+
+    return node, reach, height, shortest
+
+
+def plan_aligned_run(points, max_len, scale, sock, pattern='STAGGERED', roll=0.0, gap=NODE_GAP, body=0.0):
+    """tele_align_plan along a path: points[0] / points[-1] are the end teleporters' sockets, the points between are
+    bends. A bend gets a node whose middle is on the point and whose axis is half way between the two legs; each leg is
+    then spaced evenly on its own. `roll` (radians) turns every node about its axis from the level default. The
+    pattern alternates along the whole run. Returns the nodes in order, as tele_align_plan does."""
+    pts = [Vector(p) for p in points]
+    legs = [b - a for a, b in zip(pts, pts[1:])]
+    if len(legs) == 1 and legs[0].length <= max_len + LENGTH_TOL:
+        return []
+    node, reach, height, shortest = aligned_maker(scale, sock, pattern, roll, gap, body)
 
     if any(d.length < 1e-3 for d in legs):
         raise ValueError("Two points are on top of each other")
@@ -1151,6 +1187,21 @@ def upright_node(mid, u, m3, sock, gap=NODE_GAP):
 def _level(v):
     u = Vector((v.x, v.y, 0.0))
     return u.normalized() if u.length > 1e-6 else Vector()
+
+
+def last_heading(points):
+    """The level direction of travel where a path ends: the last leg that is not straight up or down."""
+    for a, b in reversed(list(zip(points, points[1:]))):
+        u = _level(Vector(b) - Vector(a))
+        if u.length:
+            return u
+    return Vector((1.0, 0.0, 0.0))
+
+
+def facing(m3, sock, direction):
+    """`m3` turned about the vertical so that the teleport socket `sock` looks along the level `direction`."""
+    h = m3 @ sock
+    return Matrix.Rotation(math.atan2(direction.y, direction.x) - math.atan2(h.y, h.x), 3, 'Z') @ m3
 
 
 def plan_upright_run(points, max_len, m3, sock, gap=NODE_GAP):
@@ -1206,6 +1257,44 @@ def copy_teleporter(src, name, matrix):
     return n
 
 
+def casing_template(s, teleporter=None):
+    """The recorded casing (twine_casing.Template), or None when Casing is off. Raises ValueError when no casing is
+    set, a part of it was deleted, or the chain's teleporter is not the kind the casing was measured on."""
+    if not s.casing:
+        return None
+    if not len(s.casing_pieces):
+        raise ValueError("Casing is on but no casing is set: select a node and its casing parts, then Use as Casing")
+    if teleporter is not None and object_id(teleporter) != s.casing_tele:
+        raise ValueError("The casing was set on a %s node; this chain copies %s" % (s.casing_tele,
+                                                                                    object_id(teleporter)))
+    items = []
+    for it in s.casing_pieces:
+        ob = it.ob
+        if ob is None or not ob.users_scene:
+            raise ValueError("A casing part was deleted: select a node and its casing parts, then Use as Casing again")
+        items.append((ob, Matrix([tuple(it.rel[i * 4:i * 4 + 4]) for i in range(4)])))
+    return twine_casing.Template(items, s.casing_tele)
+
+
+def body_points(ob, matrix=None):
+    """World corners of a teleporter's bound box (at `matrix`, or where it stands) and its origin."""
+    mw = ob.matrix_world if matrix is None else matrix
+    return [mw @ Vector(c) for c in ob.bound_box] + [mw.translation.copy()]
+
+
+def plan_casing(s, template_ob, sock, path, nodes, align_args, start_body, end_body):
+    """Nodes and casing pieces for a run when Casing is on: (nodes, pieces). Aligned runs are replanned with the
+    casing's rules (twine_casing.plan_cased_run); upright nodes keep their places and get one casing each."""
+    tmpl = casing_template(s, template_ob)
+    if tmpl is None:
+        return nodes, []
+    if s.tele_align:
+        node, _reach, height, shortest = aligned_maker(*align_args)
+        return twine_casing.plan_cased_run(path, s.segment_length, node, height, shortest, tmpl, sock, start_body,
+                                           end_body, s.casing_continuous)
+    return nodes, twine_casing.upright_casing(tmpl, nodes, sock)
+
+
 class ZK_OT_twine_tele_chain(bpy.types.Operator):
     bl_idname = "object.zk_twine_tele_chain"
     bl_label = "Teleport Chain"
@@ -1249,18 +1338,110 @@ class ZK_OT_twine_tele_chain(bpy.types.Operator):
                                         body=(max(tall) - min(tall)) * scale[1])
             else:
                 nodes = tele_chain_plan(wa, wb, s.segment_length, start.matrix_world.to_3x3(), pa)
+            casing = []
+            if s.casing:
+                twine_casing.clear_cache()
+                scale = start.matrix_world.to_scale()
+                tall = [c[1] for c in start.bound_box]
+                nodes, casing = plan_casing(s, start, pa, [wa, wb], nodes,
+                                            (scale, pa, s.tele_pattern, 0.0, NODE_GAP,
+                                             (max(tall) - min(tall)) * scale[1]),
+                                            body_points(start), body_points(end))
         except ValueError as e:
             self.report({'WARNING'}, str(e))
             return {'CANCELLED'}
-        made, power, links = build_chain(context, s, doc, start, start, pa, end, pb, nodes)
+        cased = []
+        made, power, links = build_chain(context, s, doc, start, start, pa, end, pb, nodes, casing, cased)
         _update(context)
-        self.report({'INFO'}, chain_report(s, made, nodes, power, links))
+        report_chain(self, s, made, nodes, power, links, cased)
         return {'FINISHED'}
 
 
-def build_chain(context, s, doc, template, start, pa, end, pb, nodes):
-    """Make the planned nodes (copies of `template`) and the cables from `start`'s socket pa to `end`'s socket pb.
-    Returns (teleport cables, power sockets, power links made)."""
+class ZK_OT_twine_use_casing(bpy.types.Operator):
+    bl_idname = "object.zk_twine_use_casing"
+    bl_label = "Use as Casing"
+    bl_description = "Select one node (its empty or its two teleporters) and the parts round it, then press: with " \
+                     "Casing on, Teleport Chain and Draw Chain put a copy of those parts round every node they make. " \
+                     "Refused when a part crosses the node's clear zone or the parts do not close round it"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == 'OBJECT' and context.scene is not None
+
+    def execute(self, context):
+        s = settings_of(context)
+        doc = _doc()
+        if doc is None:
+            self.report({'ERROR'}, "twine_sockets.json is missing: reinstall the add-on")
+            return {'CANCELLED'}
+        sel = list(context.selected_objects)
+        teles = [o for o in sel if is_device(o) and device_sockets(doc, o, 'TELEPORT')]
+        empties = [o for o in sel if o.type == 'EMPTY' and o.get("twine_node")]
+        for t in teles:
+            if t.parent is not None and t.parent.get("twine_node") and t.parent not in empties:
+                empties.append(t.parent)
+        if len(empties) > 1:
+            self.report({'WARNING'}, "Select one node and its casing (found %d nodes)" % len(empties))
+            return {'CANCELLED'}
+        if empties:
+            pair = [o for o in bpy.data.objects if o.parent == empties[0] and is_device(o)
+                    and device_sockets(doc, o, 'TELEPORT')]
+        else:
+            pair = teles
+        pair = sorted(pair, key=lambda o: o.name)
+        if len(pair) != 2:
+            self.report({'WARNING'}, "Select one node: its empty, or its two teleporters (found %d teleporters)"
+                        % len(pair))
+            return {'CANCELLED'}
+        used = set(pair) | set(empties)
+        parts = [o for o in sel if o not in used and o.type == 'MESH' and not cable_rig.is_line(object_id(o))
+                 and o.get("SnapID") != cable_rig.CONTROL_SNAP_ID]
+        if not parts:
+            self.report({'WARNING'}, "Also select the casing parts round the node")
+            return {'CANCELLED'}
+        sock = device_sockets(doc, pair[0], 'TELEPORT')[0][0]
+        frame = twine_casing.node_frame(pair[0].matrix_world, pair[1].matrix_world, sock)
+        inv = frame.inverted()
+        items = [(o, inv @ o.matrix_world) for o in parts]
+        twine_casing.clear_cache()
+        try:
+            tmpl = twine_casing.Template(items, object_id(pair[0]), pair[0].matrix_world.to_scale())
+            err = twine_casing.check_template(tmpl)
+        except ValueError as e:
+            err = str(e)
+        if err:
+            self.report({'WARNING'}, "Not set: " + err)
+            return {'CANCELLED'}
+        s.casing_pieces.clear()
+        for o, m in items:
+            it = s.casing_pieces.add()
+            it.ob = o
+            it.rel = [m[i][j] for i in range(4) for j in range(4)]
+        s.casing_tele, s.casing_length, s.casing = object_id(pair[0]), tmpl.length, True
+        self.report({'INFO'}, "Casing set: %d part%s, %.1f m along the node. Casing is on" % (
+            len(parts), "" if len(parts) == 1 else "s", tmpl.length))
+        return {'FINISHED'}
+
+
+def file_node(scene, objects):
+    """Move a node's empty and teleporters into the ZK Teleport collection."""
+    col = cable_rig.cable_collection(scene, LINE_OF['TELEPORT'])
+    mine = {scene.collection, *scene.collection.children_recursive}
+    for ob in objects:
+        old = list(ob.users_collection)
+        if col not in old:
+            col.objects.link(ob)
+        for c in old:
+            if c != col and c in mine:
+                c.objects.unlink(ob)
+
+
+def build_chain(context, s, doc, template, start, pa, end, pb, nodes, casing=(), cased=None):
+    """Make the planned nodes (copies of `template`) and the cables from `start`'s socket pa to `end`'s socket pb, and
+    the planned casing pieces (twine_casing.Piece; a node's parented to its empty), added to `cased`. Returns
+    (teleport cables, power sockets, power links made)."""
+    empties = []
     power = device_sockets(doc, template, 'POWER') if s.tele_power else []   # Node Power: a cable between a node's terminals
     tele = device_sockets(doc, template, 'TELEPORT')[0][0]
     cur, cur_p, links = start, pa, 0
@@ -1268,27 +1449,43 @@ def build_chain(context, s, doc, template, start, pa, end, pb, nodes):
     for i, (ma, mb, _q, _x, *turn) in enumerate(nodes, 1):
         na = copy_teleporter(template, "%s_NODE%d_A" % (start.name, i), ma)
         nb = copy_teleporter(template, "%s_NODE%d_B" % (start.name, i), mb)
-        bind_group(context, [na, nb], "%s_NODE%d" % (start.name, i),       # one object: move and turn together
-                   turn=turn[0] if turn else None)
+        e = bind_group(context, [na, nb], "%s_NODE%d" % (start.name, i),   # one object: move and turn together
+                       turn=turn[0] if turn else None)
+        file_node(context.scene, (e, na, nb))
+        empties.append(e)
         made += make_cables(context, 'TELEPORT', s.binding, cur, cur_p, na, tele)[0]
         if power:
             links += len(make_cables(context, 'POWER', s.binding, na, power[0][0], nb, power[0][0])[0])
         cur, cur_p = nb, tele
     made += make_cables(context, 'TELEPORT', s.binding, cur, cur_p, end, pb)[0]
+    if casing:
+        got = twine_casing.make_pieces(casing, empties)
+        if cased is not None:
+            cased += got
     return made, power, links
 
 
-def chain_report(s, made, nodes, power, links):
+def chain_report(s, made, nodes, power, links, cased=None):
     cables, longest = len(made), max(cable_rig.line_length(ln) for ln in made)
+    note = ". Warning: " + long_note(longest) if over_length('TELEPORT', longest) else ""
+    if cased:
+        note = ", %d casing part%s" % (len(cased), "" if len(cased) == 1 else "s") + note
     return "Teleport chain: %d cable%s, %d node%s (longest cable %.1f m)%s" % (
         cables, "" if cables == 1 else "s", len(nodes), "" if len(nodes) == 1 else "s", longest,
         "" if not nodes or not s.tele_power else ", %d power link%s" % (links, "" if links == 1 else "s") if power
-        else ", no power socket to wire the nodes")
+        else ", no power socket to wire the nodes") + note
+
+
+def report_chain(op, s, made, nodes, power, links, cased=None):
+    longest = max(cable_rig.line_length(ln) for ln in made)
+    op.report({'WARNING'} if over_length('TELEPORT', longest) else {'INFO'},
+              chain_report(s, made, nodes, power, links, cased))
 
 
 # ---------------------------------------------------------------- Draw Chain (step 4)
 
 ROLL_STEP = 15                       # degrees per press of a roll button
+TELEPORTER_ID = "U_MINIPORTAL"       # what Draw Chain adds to a scene with no teleporter
 _stats = {"scans": 0, "plans": 0}    # work counters (overhead tests)
 
 
@@ -1304,6 +1501,39 @@ def chain_buttons(width, height, ui, lines):
     return out
 
 
+GHOST_ALPHA = 0.45
+
+
+def ghost_geometry(mesh, color):
+    """(positions, colors) as (3 x triangles, 3 / 4) arrays for the see-through teleporter preview: the mesh in its own
+    space, each face shaded by its normal so the shape reads without scene lights."""
+    import numpy as np
+    mesh.calc_loop_triangles()
+    n = len(mesh.loop_triangles)
+    verts = np.empty(len(mesh.vertices) * 3, dtype=np.float32)
+    mesh.vertices.foreach_get("co", verts)
+    index = np.empty(n * 3, dtype=np.int32)
+    mesh.loop_triangles.foreach_get("vertices", index)
+    normal = np.empty(n * 3, dtype=np.float32)
+    mesh.loop_triangles.foreach_get("normal", normal)
+    pos = verts.reshape(-1, 3)[index]
+    shade = 0.55 + 0.45 * np.abs(normal.reshape(-1, 3) @ np.array((0.35, 0.55, 0.76), dtype=np.float32))
+    cols = np.empty((n * 3, 4), dtype=np.float32)
+    cols[:, :3] = np.repeat(shade, 3)[:, None] * np.array(color[:3], dtype=np.float32)
+    cols[:, 3] = GHOST_ALPHA
+    return pos, cols
+
+
+def ghost_matrices(plan):
+    """Every teleporter Enter would make for a plan: new end teleporters and both halves of each node."""
+    if plan is None:
+        return []
+    out = [m for m in (plan[k] for k in ("new_start", "new_end", "turn_start", "turn_end")) if m is not None]
+    for node in plan["nodes"]:
+        out += [node[0], node[1]]
+    return out
+
+
 class ChainHud(Hud):
     """The Draw Chain banner plus the planned run (cables and nodes) and, for aligned nodes, the roll buttons."""
 
@@ -1313,6 +1543,52 @@ class ChainHud(Hud):
         self.points = []             # world socket-level points of the clicks (and the one under the mouse)
         self.nodes = []              # world middles of the planned nodes
         self.roll = None             # degrees, or None: no roll buttons (upright nodes)
+        self.ghosts = []             # world matrices of the teleporters the run would make
+        self.ghost_mesh = None       # name of the mesh they show
+        self._batch = None           # (mesh name, GPU batch): built once per mesh
+        self._view_handle = None
+
+    def start(self):
+        super().start()
+        self._view_handle = bpy.types.SpaceView3D.draw_handler_add(self.draw_ghosts, (), 'WINDOW', 'POST_VIEW')
+
+    def stop(self):
+        super().stop()
+        if self._view_handle is not None:
+            try:
+                bpy.types.SpaceView3D.draw_handler_remove(self._view_handle, 'WINDOW')
+            except (ValueError, RuntimeError):
+                pass
+            self._view_handle = None
+        self._batch = None
+
+    def draw_ghosts(self):
+        try:
+            if bpy.context.area != self.area or not self.ghosts:
+                return
+            mesh = bpy.data.meshes.get(self.ghost_mesh or "")
+            if mesh is None:
+                return
+            import gpu
+            from gpu_extras.batch import batch_for_shader
+            shader = gpu.shader.from_builtin('SMOOTH_COLOR')
+            if self._batch is None or self._batch[0] != mesh.name:
+                pos, cols = ghost_geometry(mesh, self.accent())
+                self._batch = (mesh.name, batch_for_shader(shader, 'TRIS', {"pos": pos, "color": cols}))
+            gpu.state.blend_set('ALPHA')
+            gpu.state.depth_test_set('NONE')           # visible through the ship
+            gpu.state.face_culling_set('BACK')
+            try:
+                shader.bind()
+                for m in self.ghosts:
+                    with gpu.matrix.push_pop():
+                        gpu.matrix.multiply_matrix(m)
+                        self._batch[1].draw(shader)
+            finally:
+                gpu.state.face_culling_set('NONE')
+                gpu.state.blend_set('NONE')
+        except (ReferenceError, AttributeError, TypeError, ValueError):   # the area or mesh went away mid-draw
+            pass
 
     def paint(self, region, rv3d, ui):
         from bpy_extras import view3d_utils
@@ -1347,7 +1623,8 @@ class ZK_OT_twine_chain_draw(_RunModal, bpy.types.Operator):
     bl_idname = "view3d.zk_twine_chain_draw"
     bl_label = "Draw Chain"
     bl_description = "Draw a teleport chain: click the start (a teleporter, or any spot for a new one), any bends, " \
-                     "then the end. A node goes at each bend and each leg is spaced evenly within the Length. Enter " \
+                     "then the end. Both end teleporters turn to face the line (one is added if the scene has none). A node goes at each bend and each leg is spaced evenly within the Length. Clicking " \
+                     "an existing teleporter as the end builds the run; for an end in open space, Enter " \
                      "or right-click builds it (one undo step), Backspace removes the last point, Esc cancels"
     bl_options = {'REGISTER', 'UNDO'}
 
@@ -1384,13 +1661,20 @@ class ZK_OT_twine_chain_draw(_RunModal, bpy.types.Operator):
             if is_device(ob) and ob.visible_get() and device_sockets(doc, ob, 'TELEPORT'):
                 free = device_sockets(doc, ob, 'TELEPORT', taken)
                 self.teles[ob.name] = free[0][0] if free else None
-        if not self.teles:
-            self.report({'WARNING'}, "Place one teleporter first: Draw Chain copies it")
-            return False
+        self.temp = None                     # a teleporter made only to be copied, removed when the tool ends
         active = context.view_layer.objects.active
-        spare = [n for n in self.teles if bpy.data.objects[n].parent is None]
-        self.fallback = active.name if active is not None and active.name in self.teles else (spare or
-                                                                                             list(self.teles))[0]
+        if self.teles:
+            spare = [n for n in self.teles if bpy.data.objects[n].parent is None]
+            self.fallback = active.name if active is not None and active.name in self.teles else (spare or
+                                                                                                 list(self.teles))[0]
+        else:
+            new = broom._from_builder(context, TELEPORTER_ID)
+            if new is None:
+                self.report({'WARNING'}, "Draw Chain needs the Base Builder to add a teleporter: or place one first")
+                return False
+            context.view_layer.update()
+            new.hide_set(True)
+            self.temp = self.fallback = new.name
         self.clicks = []                     # [(stand point, teleporter name or None)]
         self.tentative = None                # the same, under the mouse
         self.roll = 0
@@ -1398,6 +1682,13 @@ class ZK_OT_twine_chain_draw(_RunModal, bpy.types.Operator):
         self.plan = None
         self.error = ""
         return True
+
+    def _end(self, context):
+        _RunModal._end(self, context)
+        temp = bpy.data.objects.get(self.temp or "")
+        self.temp = None
+        if temp is not None:
+            bpy.data.objects.remove(temp)
 
     # ---- planning (pure: nothing is made until Enter)
 
@@ -1419,23 +1710,26 @@ class ZK_OT_twine_chain_draw(_RunModal, bpy.types.Operator):
         lift = Vector((0.0, 0.0, (standing @ sock).z))
         (first, first_name), (last, last_name) = clicks[0], clicks[-1]
         bends = [p + lift for p, _n in clicks[1:-1]]
-        new_start = new_end = None
-        if first_name is not None:
-            ob = bpy.data.objects[first_name]
-            p0 = world_of(ob, self.teles[first_name])
-            m3 = ob.matrix_world.to_3x3()
-        else:                                # a new teleporter stands here, its socket towards the run
-            ahead = _level((bends[0] if bends else last + lift) - (first + lift))
-            ahead = ahead if ahead.length else Vector((1.0, 0.0, 0.0))
-            h = standing @ sock
-            m3 = Matrix.Rotation(math.atan2(ahead.y, ahead.x) - math.atan2(h.y, h.x), 3, 'Z') @ standing
-            new_start = Matrix.Translation(first) @ m3.to_4x4()
-            p0 = new_start @ sock
-        if last_name is not None:
-            p1 = world_of(bpy.data.objects[last_name], self.teles[last_name])
-        else:                                # a new one: upright, turned half way round from the start's
-            new_end = Matrix.Translation(last) @ (Matrix.Rotation(math.pi, 3, 'Z') @ m3).to_4x4()
-            p1 = new_end @ sock
+        stops = [first + lift] + bends + [last + lift]
+        # both end teleporters stand with their socket towards the cable, so their openings look down the line. A new
+        # one is made upright; one already in the scene is turned where it stands, unless it belongs to something
+        towards = (-last_heading(stops[::-1]), -last_heading(stops))          # (from the start, from the end)
+        ends = []
+        for (point, name), way in zip((clicks[0], clicks[-1]), towards):
+            new = turn = None
+            if name is None:
+                new = Matrix.Translation(point) @ facing(standing, sock, way).to_4x4()
+                ends.append((new @ sock, new, turn))
+                continue
+            ob = bpy.data.objects[name]
+            mw = ob.matrix_world
+            if ob.parent is None:
+                turn = Matrix.Translation(mw.translation) @ facing(mw.to_3x3(), self.teles[name], way).to_4x4()
+                ends.append((turn @ self.teles[name], new, turn))
+            else:
+                ends.append((world_of(ob, self.teles[name]), new, turn))
+        (p0, new_start, turn_start), (p1, new_end, turn_end) = ends
+        m3 = (new_start or turn_start or bpy.data.objects[first_name].matrix_world).to_3x3()
         path = [p0] + bends + [p1]
         if s.tele_align:
             tall = [c[1] for c in template.bound_box]
@@ -1443,11 +1737,23 @@ class ZK_OT_twine_chain_draw(_RunModal, bpy.types.Operator):
                                      body=(max(tall) - min(tall)) * scale[1])
         else:
             nodes = plan_upright_run(path, s.segment_length, m3, sock)
+        casing = []
+        if s.casing:
+            def body(name, new, turn):
+                if new is not None:
+                    return body_points(template, new)
+                return body_points(bpy.data.objects[name], turn)
+            tall = [c[1] for c in template.bound_box]
+            nodes, casing = plan_casing(s, template, sock, path, nodes,
+                                        (scale, sock, s.tele_pattern, math.radians(self.roll), NODE_GAP,
+                                         (max(tall) - min(tall)) * scale[1]),
+                                        body(first_name, new_start, turn_start), body(last_name, new_end, turn_end))
         ls = cable_lengths(p0, nodes, p1)
         if max(ls) > s.segment_length + 1e-3:
             raise ValueError("A cable would be %.1f m: move the points apart or raise the Length" % max(ls))
         return {"template": template, "sock": sock, "start": first_name, "end": last_name, "new_start": new_start,
-                "new_end": new_end, "p0": p0, "p1": p1, "nodes": nodes, "longest": max(ls), "path": path}
+                "new_end": new_end, "turn_start": turn_start, "turn_end": turn_end, "p0": p0, "p1": p1, "nodes": nodes, "longest": max(ls), "path": path,
+                "casing": casing}
 
     def _refresh(self, context):
         """Replan for the clicks plus the point under the mouse and update the banner and preview."""
@@ -1469,14 +1775,20 @@ class ZK_OT_twine_chain_draw(_RunModal, bpy.types.Operator):
         if p is not None:
             state = "Nodes: %d   |   longest cable %.1f m (limit %.1f m)" % (len(p["nodes"]), p["longest"],
                                                                             s.segment_length)
+            if p["casing"]:
+                state += "   |   casing parts: %d" % len(p["casing"])
+            if over_length('TELEPORT', p["longest"]):
+                state += "   |   OVER the recommended 10 m"
         elif self.error:
             state = self.error
         else:
             state = "Click the start: a teleporter, or any spot" if not self.clicks else "Click a bend or the end"
-        h.lines = [state, "Enter / right-click: build   |   Backspace: remove point   |   Esc: cancel"]
+        h.lines = [state, "Teleporter or Enter / right-click: build   |   Backspace: remove point   |   Esc: cancel"]
         h.roll = self.roll if s.tele_align else None
         h.segments, h.nodes, h.points = [], [], []
+        h.ghosts = ghost_matrices(p)
         if p is not None:
+            h.ghost_mesh = p["template"].data.name
             pts = [p["p0"]] + [x for n in p["nodes"] for x in (n[2], n[3])] + [p["p1"]]
             h.segments = [(pts[i], pts[i + 1]) for i in range(0, len(pts), 2)]
             h.nodes = [(n[2] + n[3]) / 2.0 for n in p["nodes"]]
@@ -1540,15 +1852,22 @@ class ZK_OT_twine_chain_draw(_RunModal, bpy.types.Operator):
         self.tentative = None
         self._refresh(context)
 
-    def _press_button(self, context, xy):
-        """A click on a roll button; True when it was one."""
-        s = settings_of(context)
-        if not s.tele_align or self.area is None:
-            return False
+    def _button_rects(self, context):
+        if not settings_of(context).tele_align or self.area is None:
+            return []
         region = next((r for r in self.area.regions if r.type == 'WINDOW'), None)
         ui = max(context.preferences.system.ui_scale, 0.5)
         lines = 1 + (len(self._hud.lines) if self._hud is not None else 2)
-        for key, x0, y0, x1, y1 in chain_buttons(region.width, region.height, ui, lines):
+        return chain_buttons(region.width, region.height, ui, lines)
+
+    def _over_buttons(self, context, xy):
+        """True on or between the roll buttons and the banner above them."""
+        rects = self._button_rects(context)
+        return bool(rects) and rects[0][1] <= xy[0] <= rects[-1][3] and xy[1] >= rects[0][2]
+
+    def _press_button(self, context, xy):
+        """A click on a roll button; True when it was one."""
+        for key, x0, y0, x1, y1 in self._button_rects(context):
             if x0 <= xy[0] <= x1 and y0 <= xy[1] <= y1:
                 self._roll(context, {"minus": -ROLL_STEP, "plus": ROLL_STEP, "level": -self.roll}[key])
                 return True
@@ -1587,7 +1906,10 @@ class ZK_OT_twine_chain_draw(_RunModal, bpy.types.Operator):
                 if xy is None:
                     return {'PASS_THROUGH'}                    # the sidebar or a header
                 if press and not self._press_button(context, xy):
+                    before = len(self.clicks)
                     self._add(context, *self._target(context, xy))
+                    if before and len(self.clicks) > before and self.clicks[-1][1] is not None:
+                        return self._finish(context)       # landing on a teleporter ends the run
                 return {'RUNNING_MODAL'}
         except ReferenceError:                                 # the area went away
             self._end(context)
@@ -1602,6 +1924,11 @@ class ZK_OT_twine_chain_draw(_RunModal, bpy.types.Operator):
         if self._hover_xy is not None and (Vector(xy) - Vector(self._hover_xy)).length < 4.0:
             return
         self._hover_t, self._hover_xy = now, xy
+        if self._over_buttons(context, xy):
+            if len(self.clicks) > 1 and self.tentative is not None:
+                self.tentative = None                      # show the clicked run while rolling it
+                self._refresh(context)
+            return
         target = self._target(context, xy)
         if target[1] is not None and (self.teles.get(target[1]) is None or
                                       any(n == target[1] for _p, n in self.clicks)):
@@ -1628,15 +1955,19 @@ class ZK_OT_twine_chain_draw(_RunModal, bpy.types.Operator):
         ends = []
         for key, new, point in (("start", p["new_start"], "START"), ("end", p["new_end"], "END")):
             if p[key] is not None:
-                ends.append((bpy.data.objects[p[key]], self.teles[p[key]]))
+                ob = bpy.data.objects[p[key]]
+                if p["turn_" + key] is not None:
+                    ob.matrix_world = p["turn_" + key]
+                ends.append((ob, self.teles[p[key]]))
             else:
                 ends.append((copy_teleporter(template, "%s_%s" % (template.name, point), new), sock))
         _update(context)
         (start, pa), (end, pb) = ends
-        made, power, links = build_chain(context, s, doc, template, start, pa, end, pb, p["nodes"])
+        cased = []
+        made, power, links = build_chain(context, s, doc, template, start, pa, end, pb, p["nodes"], p["casing"], cased)
         _update(context)
         self._end(context)
-        self.report({'INFO'}, chain_report(s, made, p["nodes"], power, links))
+        report_chain(self, s, made, p["nodes"], power, links, cased)
         return {'FINISHED'}
 
 
@@ -1824,6 +2155,172 @@ class ZK_OT_twine_disconnect(bpy.types.Operator):
                     del c["twine_socket"]
         _update(context)
         self.report({'INFO'}, "Freed %d cable%s" % (len(lines), "" if len(lines) == 1 else "s"))
+        return {'FINISHED'}
+
+
+# ---------------------------------------------------------------- Roll Pipe and Repair (P5)
+
+REPAIR_REACH = 0.18      # m: the farthest socket Repair takes a loose end to (the Snap Offer's radius)
+REPAIR_TIE = 0.01        # m: two sockets this close to equally near are ambiguous
+ON_SOCKET = 0.005        # m: an attached end this near a socket is left alone
+
+
+class ZK_OT_twine_roll(bpy.types.Operator):
+    bl_idname = "object.zk_twine_roll"
+    bl_label = "Roll Pipe"
+    bl_description = "Turn the two tubes of each selected supply pipe about the line between its ends (the ends do " \
+                     "not move)"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    angle: FloatProperty(name="Roll (deg)", default=90.0, min=-180.0, max=180.0, step=1500, precision=1)
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == 'OBJECT' and context.scene is not None
+
+    def execute(self, context):
+        pipes = [ln for ln in selected_cables(context)
+                 if object_id(ln) == "U_PIPELINE" and cable_rig.line_controls(ln)[0] is not None
+                 and any(c.type == 'TRACK_TO' for c in ln.constraints)]
+        if not pipes:
+            self.report({'WARNING'}, "Select supply pipes made with controls")
+            return {'CANCELLED'}
+        _update(context)
+        for ln in pipes:
+            cable_rig.restore_roll(ln)               # an imported pipe turns on from the roll it came in with
+            cable_rig.set_roll(ln, cable_rig.get_roll(ln) + self.angle)
+        _update(context)
+        self.report({'INFO'}, "Rolled %d pipe%s by %g degrees" % (len(pipes), "" if len(pipes) == 1 else "s",
+                                                                  round(self.angle, 1)))
+        return {'FINISHED'}
+
+
+def _is_tied(ctrl):
+    ad = ctrl.animation_data
+    return ctrl.parent is not None or len(ctrl.constraints) > 0 or (ad is not None and len(ad.drivers) > 0)
+
+
+def repair_cables(context, lines, mode, reach=REPAIR_REACH):
+    """Reattach the loose ends of `lines` to sockets of their cable's type. An end is left alone when it is already
+    attached (tied and on a socket), when two sockets are about as near (the device it remembers wins first), when
+    the socket is a taken teleport socket or when it is where the cable's other end is. Returns a dict: bound,
+    attached, rolled (counts) and ambiguous, taken, missing (cable names)."""
+    scene = context.scene
+    _update(context)
+    doc = cable_rig.load_sockets()
+    out = {"bound": 0, "attached": 0, "rolled": 0, "ambiguous": [], "taken": [], "missing": []}
+    kind_of = {pid: kind for kind, pid in LINE_OF.items()}
+    for ln in lines:                                 # before any end moves: the imported Up fits the imported axis
+        if object_id(ln) == "U_PIPELINE" and cable_rig.restore_roll(ln):
+            out["rolled"] += 1
+    _update(context)
+    ends, users = {}, {}
+    for ln in lines:
+        kind = kind_of.get(object_id(ln))
+        a, b = cable_rig.line_controls(ln)
+        if kind is None or a is None:
+            continue
+        for c, other in ((a, b), (b, a)):
+            ends.setdefault((c, kind), []).append((ln, other))
+    for o in bpy.data.objects:                       # how many cables each control joins (a run's joint has two)
+        if cable_rig.is_line(object_id(o)):
+            for name in (o.get("start_control"), o.get("end_control")):
+                users[name] = users.get(name, 0) + 1
+    devices = [o for o in scene.objects if is_device(o) and o.visible_get()]
+    sockets, used, moved = {}, {}, {}             # per kind; teleport sockets taken; ends moved in this run
+    for (ctrl, kind), cables in ends.items():
+        if ctrl in moved:                            # one control under cables of two types: placed once
+            continue
+        if kind not in sockets:
+            found = [(d, p, world_of(d, p)) for d in devices for p, _label in device_sockets(doc, d, kind)]
+            sockets[kind] = (found, np.array([w for _d, _p, w in found], dtype=float).reshape(-1, 3))
+        found, points = sockets[kind]
+        here = ctrl.matrix_world.translation.copy()
+        dist = np.linalg.norm(points - np.array(here), axis=1) if found else np.empty(0)
+        near = [(float(dist[i]), found[i]) for i in np.nonzero(dist <= max(reach, ON_SOCKET))[0]]
+        name = cables[0][0].name
+        if near and min(d for d, _ in near) <= ON_SOCKET:
+            kept = ctrl.get("snapped_to") and any(
+                d <= ON_SOCKET and s[0].name == ctrl.get("snapped_to") for d, s in near)
+            if _is_tied(ctrl) or (mode == 'FREE' and kept):
+                out["attached"] += 1
+                continue
+        near = [(d, s) for d, s in near if d <= reach]
+        if not near:
+            if users.get(ctrl.name, 0) < 2:          # a loose joint between two cables is normal
+                out["missing"].append(name)
+            continue
+        remembered = [(d, s) for d, s in near if s[0].name == ctrl.get("snapped_to")]
+        near = remembered or near
+        near.sort(key=lambda item: item[0])
+        if len([1 for d, _ in near if d <= near[0][0] + REPAIR_TIE]) > 1:
+            out["ambiguous"].append(name)
+            continue
+        device, local, world = near[0][1]
+        if kind not in used:
+            used[kind] = taken_sockets(scene, kind)   # one scene pass per run (None but for teleport)
+        taken = used[kind]
+        tag = (device.name, socket_tag(local))
+        if taken and tag in taken and not (ctrl.get("snapped_to") == tag[0] and ctrl.get("twine_socket") == tag[1]):
+            out["taken"].append(name)
+            continue
+        if any((moved.get(other, other.matrix_world.translation) - world).length < 1e-4 for _ln, other in cables):
+            out["missing"].append(name)
+            continue
+        cable_rig.free_control(ctrl)
+        if "twine_socket" in ctrl:
+            del ctrl["twine_socket"]
+        bind(ctrl, device, local, mode)
+        out["bound"] += 1
+        moved[ctrl] = world                          # matrix_world is stale until the update after the loop
+        if taken is not None:
+            taken.add(tag)
+    for ln in lines:
+        if ln.data is not None and ln.data.name.startswith("twine_shape_"):
+            cable_rig.fit_shape(ln)                  # a moved end changes a pipe's collar count (our shapes only)
+    _update(context)
+    return out
+
+
+def _names(names):
+    names = sorted(set(names))
+    return ", ".join(names[:3]) + (" and %d more" % (len(names) - 3) if len(names) > 3 else "")
+
+
+class ZK_OT_twine_repair(bpy.types.Operator):
+    bl_idname = "object.zk_twine_repair"
+    bl_label = "Repair"
+    bl_description = "Reattach the loose ends of the selected cables to the nearest socket of their type within " \
+                     "Reach, and give imported pipes their roll back. An end between stacked or overlapping devices " \
+                     "is left alone and reported"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    reach: FloatProperty(name="Reach (m)", default=REPAIR_REACH, min=0.01, max=2.0, step=1, precision=2,
+                         description="The farthest socket a loose end is moved to")
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == 'OBJECT' and context.scene is not None
+
+    def execute(self, context):
+        lines = [ln for ln in selected_cables(context) if cable_rig.line_controls(ln)[0] is not None]
+        if not lines:
+            self.report({'WARNING'}, "Select cables made with controls")
+            return {'CANCELLED'}
+        if not cable_rig.load_sockets():
+            self.report({'ERROR'}, "The socket data file is missing")
+            return {'CANCELLED'}
+        r = repair_cables(context, lines, settings_of(context).binding, self.reach)
+        text = ["Reattached %d end%s (%d already attached)" % (r["bound"], "" if r["bound"] == 1 else "s",
+                                                               r["attached"])]
+        if r["rolled"]:
+            text.append("restored the roll of %d pipe%s" % (r["rolled"], "" if r["rolled"] == 1 else "s"))
+        for key, why in (("ambiguous", "left alone, overlapping sockets"), ("taken", "teleport socket already used"),
+                         ("missing", "no socket in reach")):
+            if r[key]:
+                text.append("%s: %s" % (why, _names(r[key])))
+        problems = r["ambiguous"] or r["taken"] or r["missing"]
+        self.report({'WARNING'} if problems else {'INFO'}, "; ".join(text))
         return {'FINISHED'}
 
 
@@ -2034,6 +2531,18 @@ def draw(layout, context):
             col.prop(s, "tele_align", text="Align to Line", toggle=True)
             if s.tele_align:
                 col.row(align=True).prop(s, "tele_pattern", expand=True)
+            row = col.row(align=True)
+            row.prop(s, "casing", text="Casing", toggle=True, icon='MESH_CYLINDER')
+            sub = row.row(align=True)
+            sub.enabled = s.casing and s.tele_align                  # continuous runs follow the line
+            sub.prop(s, "casing_continuous", text="Continuous", toggle=True)
+            col.operator(ZK_OT_twine_use_casing.bl_idname, icon='MOD_SOLIDIFY')
+            if s.casing:
+                n = len(s.casing_pieces)
+                col.label(text="Casing: %d part%s, %.1f m" % (n, "" if n == 1 else "s", s.casing_length) if n
+                          else "No casing set", icon='INFO' if n else 'ERROR')
+            if over_length('TELEPORT', s.segment_length):
+                layout.label(text="Length is over the recommended 10 m", icon='ERROR')
     else:
         row.prop(s, "segment", text="Segments", toggle=True)
         sub = row.row(align=True)
@@ -2059,6 +2568,12 @@ def draw(layout, context):
     sub.enabled = not tele                                            # teleport cables are not subdivided
     sub.operator(ZK_OT_twine_subdivide.bl_idname, icon='MOD_SUBSURF')
     row.operator(ZK_OT_twine_disconnect.bl_idname, icon='UNLINKED')
+    row.operator(ZK_OT_twine_repair.bl_idname, icon='TOOL_SETTINGS')
+    active = context.active_object
+    if s.line_type == 'PIPE' or (active is not None and object_id(active) == "U_PIPELINE"):
+        row = layout.row(align=True)
+        row.operator(ZK_OT_twine_roll.bl_idname, icon='DRIVER_ROTATIONAL_DIFFERENCE').angle = s.roll_angle
+        row.prop(s, "roll_angle", text="")
     row = layout.row(align=True)
     row.operator(ZK_OT_twine_delete.bl_idname, icon='TRASH')
     row.operator(ZK_OT_twine_cleanup.bl_idname, icon='BRUSH_DATA')
@@ -2078,10 +2593,10 @@ def draw(layout, context):
             layout.label(text="%s: %d socket%s" % (ob.name, n, "" if n == 1 else "s"), icon='INFO')
 
 
-property_classes = (ZK_PG_cooking_twine,)
+property_classes = (ZK_PG_twine_casing_piece, ZK_PG_cooking_twine)
 classes = (ZK_OT_twine_connect, ZK_OT_twine_route, ZK_OT_twine_route_pick, ZK_OT_twine_draw, ZK_OT_twine_tele_chain,
-           ZK_OT_twine_chain_draw,
-           ZK_OT_twine_subdivide, ZK_OT_twine_disconnect, ZK_OT_twine_delete, ZK_OT_twine_cleanup,
+           ZK_OT_twine_chain_draw, ZK_OT_twine_use_casing,
+           ZK_OT_twine_subdivide, ZK_OT_twine_disconnect, ZK_OT_twine_roll, ZK_OT_twine_repair, ZK_OT_twine_delete, ZK_OT_twine_cleanup,
            ZK_OT_twine_bind, ZK_OT_twine_refresh) + twine_snap.classes
 
 

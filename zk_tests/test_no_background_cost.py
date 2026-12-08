@@ -237,14 +237,16 @@ class NoBackgroundCost(unittest.TestCase):
     # ------------------------------------------------------------------ the click modals
     def test_draw_handlers_are_only_added_by_the_hud_and_removed_with_it(self):
         body = module_body(CT)
-        self.assertEqual(body.count("draw_handler_add"), 1)
-        self.assertEqual(body.count("draw_handler_remove"), 1)
+        self.assertEqual(body.count("draw_handler_add"), 2)       # Hud + ChainHud's ghosts
+        self.assertEqual(body.count("draw_handler_remove"), 2)
         self.assertEqual(body.count("modal_handler_add"), 3)       # Click Order, Free Draw, Draw Chain, nothing else
         self.assertNotIn("event_timer", body)
         add = inspect.getsource(CT.Hud.start)
         rem = inspect.getsource(CT.Hud.stop)
         self.assertIn("draw_handler_add", add)
         self.assertIn("draw_handler_remove", rem)
+        self.assertIn("draw_handler_add", inspect.getsource(CT.ChainHud.start))
+        self.assertIn("draw_handler_remove", inspect.getsource(CT.ChainHud.stop))
 
     def test_hud_start_and_stop_balance_and_stop_is_safe_twice(self):
         calls = {"add": 0, "remove": 0, "live": set()}

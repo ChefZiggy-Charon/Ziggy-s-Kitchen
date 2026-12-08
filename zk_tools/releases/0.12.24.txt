@@ -1,0 +1,49 @@
+Ziggy's Kitchen 0.12.24 released 2026-12-08 01:03 (was 0.12.23)
+zip: ziggys_kitchen-0.12.24.zip (23,914,495 bytes, 34 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.12.23-before-0.12.24.zip
+held files moved to: Claude outputs/_to_delete/released_0.12.24
+
+held entries:
+  cooking_twine.py 0e0b82ac — Draw Chain: new end faces along last leg; ghost teleporter preview; end on a teleporter builds the run; hovering roll buttons keeps the run (Draw Chain feedback)
+  cooking_twine.py e02c3d9d — P5: Roll Pipe and Repair (cooking_twine, cable_rig); Sieve split keeps a pipe's roll (Cooking Twine P5)
+  cable_rig.py b2ef66ab — P5: Roll Pipe and Repair (cooking_twine, cable_rig); Sieve split keeps a pipe's roll (Cooking Twine P5)
+  sieve.py d6833773 — P5: Roll Pipe and Repair (cooking_twine, cable_rig); Sieve split keeps a pipe's roll (Cooking Twine P5)
+  cooking_twine.py bd31a16e — Teleport length: warning over 10 m, never refused; Draw Chain turns both end teleporters to face the line and adds one if none; node parts in ZK Teleport (Teleport Chain step 5)
+  cooking_twine.py ed0519fd — Teleport Chain step 5: casings: Use as Casing, clear zone rule (joined end caps excepted), no node at a bend, pieces scaled along the line at bends / end teleporters, Continuous fills (Teleport Chain casings)
+  twine_casing.py f0eeeae1 — Teleport Chain step 5: casings: Use as Casing, clear zone rule (joined end caps excepted), no node at a bend, pieces scaled along the line at bends / end teleporters, Continuous fills (Teleport Chain casings)
+
+md5s:
+  __init__.py d5db7c122c3512e27da2b31db235f5b5
+  balance_scale.py 630b68fc4ff2fa2ddf89bcbc78d275b1
+  blender_manifest.toml 511059061ee3d8d616d0c7c98b09ac53
+  broom.py e45e356aec9da7d810783dd62af9454d
+  cable_rig.py b2ef66ab53becc399dc7156bee616cb2
+  chefs_tray.py 6f680b70b2ddb2d587b5300a035a9aac
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py 869dd3f3b46c653e5dd04c0fa8f9b4bb
+  collision_catalog.json 68648399f1884cf402b8460343360969
+  cooking_twine.py ed0519fdd384d016cd020b0f3f9b05ff
+  core.py ccf9d7ccb5a0f7b42fa74eca8ed06719
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py 5fc9283e9f8e974cd05a15f3d194b416
+  hangar_profiles_v2.json 038727575ad992c3fc964f6e172a3729
+  kitchen_window.py f930a28787ba9f021b4854362dbbff1d
+  known_issues.json b1d60d9f081e5582b017f0edd29a8ffc
+  mesh_curves.py 19bbc51b46d697c0a1d4da1babc2b9a0
+  mm_texmatch.py 38396002f70b9e29a0f6202715cec531
+  mm_threemf.py 8ff291120563eeeef5300fdfde1a9ab0
+  model_monkey.py ccaff79e43875ef43797825e772d6677
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py d6833773cc40ab901fdbaf64809a9700
+  sous_chefs.py 89333b6a4add6a42c4824de1abeff091
+  sous_chefs_assets.blend 6cd8e0a4df7f5268d659cd7843abea75
+  sous_chefs_figures.npz eb61e5fc67e8ea53212805cf408f2e3f
+  sous_chefs_heads.npz ecf7c5c4a497c4d1678d2e03dc09629e
+  sous_chefs_picker.npz 4113988232d843352f2b927c4e11a368
+  sous_chefs_pilot_extras.npz 1e03e032bf4ad2782adf2f6547e6dd43
+  sous_chefs_textures.pack 072c9db96c6d9797767dbaf915b11b66
+  the_pass.py 482cbf4d2de8c750f738eb490df0486b
+  twine_casing.py f0eeeae1e7115dc5d20436db5419abad
+  twine_snap.py 916d19004125e397985afa43874447e5
+  twine_sockets.json 26a818ceee771f49051c1b5e13eea308
+  z_referee.py c54a230e4105fa01562726a6eb11f7ec
