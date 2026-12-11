@@ -282,15 +282,16 @@ class Tool(T.Base):
         self.add((0, 0, 0), "T0")
         self.add((40, 0, 0))
         self.f.modal(bpy.context, event('RIGHT_BRACKET'))
-        self.assertEqual(self.f.roll, CT.ROLL_STEP)
+        self.assertAlmostEqual(self.f.roll, CT.snap_step(bpy.context.scene), places=4)   # Blender's Rotation Increment
         region = types.SimpleNamespace(type='WINDOW', width=1600, height=900)
         self.f.area = types.SimpleNamespace(regions=[region], tag_redraw=lambda: None)
         ui = max(bpy.context.preferences.system.ui_scale, 0.5)
         boxes = {b[0]: b[1:] for b in CT.chain_buttons(1600, 900, ui, 3)}
-        for key, want in (("plus", 30), ("level", 0), ("minus", -15)):
+        st = CT.snap_step(bpy.context.scene)
+        for key, want in (("plus", 2 * st), ("level", 0), ("minus", -st)):
             x0, y0, x1, y1 = boxes[key]
             self.assertTrue(self.f._press_button(bpy.context, ((x0 + x1) / 2, (y0 + y1) / 2)))
-            self.assertEqual(self.f.roll, want)
+            self.assertAlmostEqual(self.f.roll, want, places=4)
         self.assertFalse(self.f._press_button(bpy.context, (5, 5)))
         self.s.tele_align = False
         self.assertFalse(self.f._press_button(bpy.context, (800, boxes["plus"][1] + 1)))
@@ -393,6 +394,7 @@ class Tool(T.Base):
 
                 def operator(self, name, **k):
                     ops.append(name)
+                    return type("Props", (), {})()               # Blender returns the operator's properties
             CT.draw(Layout(), bpy.context)
             return ops
         self.assertIn("view3d.zk_twine_chain_draw", shown())

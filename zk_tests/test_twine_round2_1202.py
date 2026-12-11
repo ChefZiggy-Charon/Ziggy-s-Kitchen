@@ -156,9 +156,10 @@ class TwineRound2(unittest.TestCase):
         self.assertEqual(bpy.ops.object.zk_twine_connect(), {'FINISHED'})      # base teleporters have no limit
         self.assertGreater(CR.line_length(lines_of(self.sc, "U_PORTALLINE")[0]), 30.0)
 
-    def test_teleport_chain_option_on_never_refuses_a_cable(self):
+    def test_teleport_chain_option_off_never_refuses_a_cable(self):
+        # user, 2026-12-09: with the option ON, Connect Selected chains instead (test_twine_chain_1204)
         a, b = self._minis((0, 0, 0), (40, 0, 0))
-        self.s.line_type, self.s.tele_chain, self.s.segment_length = 'TELEPORT', True, 9.5
+        self.s.line_type, self.s.tele_chain, self.s.segment_length = 'TELEPORT', False, 9.5
         pick(self.sc, a, b)
         self.assertEqual(bpy.ops.object.zk_twine_connect(), {'FINISHED'})
         self.assertEqual(len(lines_of(self.sc)), 1)

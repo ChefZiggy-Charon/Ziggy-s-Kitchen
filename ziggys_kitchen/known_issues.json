@@ -136,6 +136,16 @@
       "min_scale": 1.01,
       "source": "Community posts, collected by ChefZiggy, 2026-11-16"
     },
+    "DECAL_ATLASRISE": {
+      "note": "DECAL_ATLASRISE: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
+    "DECAL_BEYOND": {
+      "note": "DECAL_BEYOND: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
     "DECAL_BIOME3": {
       "note": "Blue Stargaze Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
       "min_scale": 1.01,
@@ -186,10 +196,20 @@
       "min_scale": 1.01,
       "source": "Community posts, collected by ChefZiggy, 2026-11-16"
     },
+    "DECAL_FLAMEBUG": {
+      "note": "DECAL_FLAMEBUG: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
     "DECAL_FPLANET2": {
       "note": "Awakenings Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
       "min_scale": 1.01,
       "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_FRONTIERS": {
+      "note": "DECAL_FRONTIERS: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
     },
     "DECAL_GALCORE": {
       "note": "Purple Galactic Core Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
@@ -211,6 +231,16 @@
       "min_scale": 1.01,
       "source": "Community posts, collected by ChefZiggy, 2026-11-16"
     },
+    "DECAL_LAUNCH": {
+      "note": "DECAL_LAUNCH: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
+    "DECAL_NEXT": {
+      "note": "DECAL_NEXT: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
     "DECAL_NEXUSM": {
       "note": "Space Anomaly Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
       "min_scale": 1.01,
@@ -231,6 +261,11 @@
       "min_scale": 1.01,
       "source": "Community posts, collected by ChefZiggy, 2026-11-16"
     },
+    "DECAL_ORIGINS": {
+      "note": "DECAL_ORIGINS: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
     "DECAL_PEEP": {
       "note": "Peeping Fauna Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
       "min_scale": 1.01,
@@ -240,6 +275,11 @@
       "note": "Outlaw System Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
       "min_scale": 1.01,
       "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_POOP": {
+      "note": "DECAL_POOP: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
     },
     "DECAL_QIT": {
       "note": "Qitanian Empire Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
@@ -281,10 +321,35 @@
       "min_scale": 1.01,
       "source": "Community posts, collected by ChefZiggy, 2026-11-16"
     },
+    "DECAL_SWA_ATLAS": {
+      "note": "DECAL_SWA_ATLAS: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
+    "DECAL_SWA_CORE": {
+      "note": "DECAL_SWA_CORE: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
+    "DECAL_SWA_DRONE": {
+      "note": "DECAL_SWA_DRONE: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
+    "DECAL_SWA_SOUL": {
+      "note": "DECAL_SWA_SOUL: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
     "DECAL_TOSTARS": {
       "note": "To The Stars Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
       "min_scale": 1.01,
       "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_UDDER": {
+      "note": "DECAL_UDDER: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
     },
     "DECAL_UFT": {
       "note": "United Federation Of Travelers Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
@@ -300,6 +365,31 @@
       "note": "Lost Bathysphere Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",
       "min_scale": 1.01,
       "source": "Community posts, collected by ChefZiggy, 2026-11-16"
+    },
+    "DECAL_VOYAGERS": {
+      "note": "DECAL_VOYAGERS: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
+    "DECAL_WASTE_EXP": {
+      "note": "DECAL_WASTE_EXP: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
+    "DECAL_WASTE_RAD": {
+      "note": "DECAL_WASTE_RAD: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
+    "DECAL_WASTE_TOX": {
+      "note": "DECAL_WASTE_TOX: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
+    },
+    "DECAL_WORLDS": {
+      "note": "DECAL_WORLDS: new decal, no report yet; flagged above 1x like the other decals",
+      "min_scale": 1.01,
+      "source": "Added with the 2026-12-08 game data rebuild"
     },
     "DECAL_WORM_P1": {
       "note": "Worm Hunt I Decal: community reports collision problems when scaled up (scale not confirmed; flagged above 1x)",

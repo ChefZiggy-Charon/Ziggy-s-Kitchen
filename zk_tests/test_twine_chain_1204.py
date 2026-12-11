@@ -155,11 +155,13 @@ class Placement(Base):
 class Limit(Base):
     """The Length is an overall limit while Teleport Chain is on."""
 
-    def test_connect_selected_makes_a_long_cable_with_the_toggle_on(self):
+    def test_connect_selected_chains_with_the_toggle_on(self):
+        # user, 2026-12-09: with Teleport Chain on, Connect Selected chains (it used to make one long cable)
         a, b = portal(self.sc, "T0", (0, 0, 0)), portal(self.sc, "T1", (30, 0, 0))
         pick(self.sc, a, b)
         self.assertEqual(bpy.ops.object.zk_twine_connect(), {'FINISHED'})
-        self.assertEqual(len(teles(self.sc)), 1)
+        self.assertGreater(len(teles(self.sc)), 1)
+        self.assertLessEqual(max(CT.cable_rig.line_length(x) for x in teles(self.sc)), self.s.segment_length + 1e-3)
 
     def test_the_warning_starts_over_10_m_whatever_the_length_field(self):
         self.assertFalse(CT.over_length('TELEPORT', 10.0))
@@ -361,7 +363,7 @@ class Panel(Base):
                 names.append(name)
 
             def operator(self, *a, **k):
-                pass
+                return type("Props", (), {})()                   # Blender returns the operator's properties
             label = operator
         CT.draw(Layout(), bpy.context)
         return names

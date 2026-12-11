@@ -1,4 +1,4 @@
-# Teleport Chain: changes and additions (plan agreed 2026-12-04; steps 1-4 released in 0.12.22)
+# Teleport Chain: changes and additions (plan agreed 2026-12-04; steps 1-4 released in 0.12.22; step 5 casings 0.12.24; feedback round and casing rework released 0.12.25)
 
 ## User requirements
 - Option to orient nodes (and casings) along the line between points instead of always up. The two end teleporters stay upright. Cable stair-stepping is fine.
@@ -122,6 +122,7 @@ Released cooking_twine.py (d247dfdd, 0.12.21) is the base: tele_chain_plan, copy
 - Continuous: joint spacing between whole casing copies (corridor snap overlap) not known.
 
 ## Built: casings (2026-12-07, released 0.12.24, cooking_twine.py ed0519fd + NEW twine_casing.py f0eeeae1, base held bd31a16e)
+SUPERSEDED (user decision 2026-12-09, released 0.12.25): casing pieces are NEVER scaled and Use as Casing takes ONE part; see "Resolved 2026-12-09" below. Everything in this section about scaled pieces, scaled fill copies, "casing objects may be scaled", several parts and the parts closing round the node is the 0.12.24 behaviour, kept as history.
 - User answers (2026-12-07): no partial objects (NMS won't accept them); casing objects may be scaled as needed.
 - Use as Casing (object.zk_twine_use_casing): select a node (empty or both teleporters) plus the parts round it. Recorded in the scene (casing_pieces: object pointer + 4x4 in the node frame). Refused, naming the part, when a part crosses the clear zone, when the parts do not close round it (8 rays at 3 heights) or when the node is not U_MINIPORTAL (the only measured zone).
 - Node frame: origin = middle of the two teleporter origins; Z = first teleporter's up; X = its socket side. Equal to an aligned node's turn, so roll and Staggered carry the casing round.
@@ -135,3 +136,34 @@ Released cooking_twine.py (d247dfdd, 0.12.21) is the base: tele_chain_plan, copy
 - Picture: Claude outputs\work_casing_2026-12-07\casing_plan_topview.png (top view, test casing).
 - Tests: zk_tests\test_twine_casing_1207.py (20); targeted twine set 279 tests, 0 failures, 2 skipped. Not seen in real Blender or in game.
 - Open: in-game check of scaled corridor pieces and corner overlaps; whether joints between fill copies open in game; the roll rework (preview of a cased node) comes next; nodes kept out of other objects (later, after testing).
+
+## Feedback on 0.12.24 (2026-12-09)
+- Casings keep one way round with Staggered nodes (plan_cased_run(stagger=True)): an even node's casing frame is turned pi about the node Z; the clear zone is symmetric so the test is unchanged.
+- check_template no longer requires the casing to close round the zone (RAY_DIRS / _side_name removed; ray_hits kept).
+- Released in 0.12.25 (cooking_twine.py d5e82f6b, twine_casing.py dfeaf6b3).
+
+### Resolved 2026-12-09 (released 0.12.25): non-uniform scale
+NMS parts cannot be scaled non-uniformly, except cable-type objects (user, 2026-12-09; status.md General rules). User decision: option A, whole pieces at 1x only. Nothing in twine_casing scales a piece: pieces keep the part's own uniform scale and are moved and turned only; MIN_SCALE removed.
+- Template.placed() slides a piece back along the line to stop at a limit (a bend's outer corner, or an end teleporter's body + END_CLEAR), overlapping its neighbor. A piece longer than its leg's room is left out, or the plan is refused when the node's zone needs it ("does not fit between a bend and an end: move the points apart").
+- Continuous: whole copies at 1x, the fewest that cover each gap with at least the casing's own overlap, overlap spread evenly. A gap shorter than one copy gets one copy centered on the gap, slid inside the leg's limits. Fill pieces that would cross a zone are left out.
+- Casings recorded by 0.12.24 with several parts still plan (not scaled).
+
+### Resolved 2026-12-09 (released 0.12.25): Use as Casing
+Q2 answered by the user: "Both" ("1 with clearance checks"). Use as Casing takes ONE part.
+- Only the part selected = automatic (twine_casing.auto_placement): the part's middle at the middle of the node's clear zone, its longest side along the line (node frame Z), the other two sides across / deep in their own cyclic order (a turn, never a mirror), the part's own uniform scale kept. Roll with the wheel in Draw Chain as before.
+- Node (empty or its two teleporters) + part selected = copy that placement onto every node.
+- Both are checked against the clear zone (check_template, the existing zone check).
+- Refused: more than one part, a part scaled unevenly or mirrored (twine_casing.uniform_scale; the message says the game would put it back to 1x).
+- Panel line "Casing: <part name>, N m"; the Casing / Continuous property tooltips and the operator tooltip no longer say "scaled".
+- User confirmed (2026-12-10): casing pieces take the chosen part's own uniform scale ("unexpected but desired behavior"); as designed in 0.12.25, unevenly scaled or mirrored parts are refused.
+
+### Casing rework: overhead (2026-12-09, released 0.12.25)
+No new handler, timer, key map, modal or draw handler. Planning still runs only on the Teleport Chain button, Enter in Draw Chain and Draw Chain's throttled hover replans (at most every 0.1 s). Counts (twine_casing._stats), 200 m straight aligned run, Length 10 m, test casing = one 7.25 m tube, 16 segments (117 triangles):
+- One casing per node: 20 nodes, 20 pieces, 400 zone tests, 2,340 triangle tests, 0 mesh reads, 1 plan.
+- Continuous: 20 nodes, 39 pieces, 1,160 zone tests, 6,900 triangle tests, 0 mesh reads, 1 plan.
+- Tests: zk_tests\test_twine_casing_1207.py rewritten (one-part casing; every plan asserts no piece scaled unevenly and no zone crossed); targeted twine set 325 tests, 0 failures, 2 skipped. Not seen in real Blender. In game (user, 2026-12-09): a bent cased run works.
+
+Released 0.12.25 (2026-12-09, with the collision data and the Cooking Twine Scale / feedback work): cooking_twine.py d5e82f6b (hold chain abc284ce -> 67dd2f90 -> d5e82f6b), twine_casing.py dfeaf6b3 (27ee261a -> dfeaf6b3). Zip tests: 799, 2 known stale Sous Chefs failures, 1 known error. Still not seen in real Blender; in game (user, 2026-12-09): bent cased runs WORK (see "Node safe zone" below).
+
+### Node safe zone (user, 2026-12-09)
+Bent cased runs confirmed in game 2026-12-09. Caveat from the user: NOTHING else may be in a node's safe zone (its clear zone), or the teleport becomes unpredictable. This is anything at all inside the zone, not specifically casing pieces or cables clipping into things. Our casing planner already refuses a casing part that crosses the clear zone; whether Draw Chain / Teleport Chain warn about an unrelated part already inside a node's zone has NOT been checked in code. Possible follow-up (not built): warn when any part is in a node's safe zone.

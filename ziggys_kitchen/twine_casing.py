@@ -1,27 +1,33 @@
-"""Teleport Chain step 5: casings (user, 2026-12-07).
+"""Teleport Chain step 5: casings (user, 2026-12-07; reworked 2026-12-09).
 
-A casing is a set of placed parts (for example three CORRIDOR_WATER pieces) around one node. Use as Casing records
-them relative to the node; Teleport Chain and Draw Chain then copy them onto every node they make. End teleporters
-get none.
+A casing is one NMS part (user, 2026-12-09; for example a CORRIDOR_WATER piece) placed round a node. Use as Casing
+records where it sits relative to the node: automatically (only the part selected: centered on the node's clear
+zone, its longest side along the line) or as the user placed it round one node (the node and the part selected).
+Teleport Chain and Draw Chain then copy it onto every node they make. End teleporters get none. Casings recorded by
+0.12.24 with several parts still plan.
 
 The node frame (one rule for the template node and every planned node): origin at the middle of the two teleporter
 origins, Z = the first teleporter's up (its local Y), X = the first teleporter's socket side (level in the node), Y
-= Z x X. For an aligned node this is the node empty's turn; Staggered nodes, turned half way round the line, carry
-their casing round with them.
+= Z x X. For an aligned node this is the node empty's turn. Casings do not alternate with Staggered nodes (user,
+2026-12-09): an even node's casing frame is turned back half way round the line (the clear zone is symmetric, so its
+test is the same).
 
 Clear zone (user, 2026-12-07, box B): per node, across the pair +/-1.18 m from the node center (X), +/-0.50 m deep
 (Y), 0.25 to 3.48 m above the teleporter origin (Z). Measured for U_MINIPORTAL only. NOTHING may cross into any
 node's clear zone: its own casing, a neighbour's, a corner's or a fill. One exception (user: "those pieces snap
 together and leave an opening in game when spaced right"): the end cap of a piece (the last END_CAP m along its long
-axis) does not count where that end lies inside another parallel casing piece (a joined end).
+axis) does not count where that end lies inside another parallel piece (a joined end).
 
-No partial objects (user, 2026-12-07: NMS won't accept them), but casing objects may be scaled as needed (user,
-2026-12-07). So along an aligned run, a piece that would cross a limit (a bend's outer corner, or the body of an end
-teleporter) is scaled along the line so it stops at the limit; a piece that would end up shorter than MIN_SCALE of
-itself is left out, unless the node's zone needs it. With casings, no node sits at a bend: nodes stay ZONE_ROOM clear
-of the corner and the cable crosses it. Continuous fills each gap along a leg, from the first node's casing to the
-last one's, with whole copies of the casing scaled along the line to fit; each leg's casing runs to the bend's outer
-corner (r tan(angle / 2) past the bend point), so the two legs overlap there.
+No partial objects (user, 2026-12-07) and no non-uniform scale (user, 2026-12-09: in game a part scaled along one
+axis reverts to 1x; only cables may be). So NOTHING here scales a piece: every piece keeps the matrix it was
+recorded with, moved and turned only. Along an aligned run, a piece that would cross a limit (a bend's outer corner,
+or the body of an end teleporter) is slid back along the line until it stops at the limit, overlapping its
+neighbour; a piece that cannot fit between the two limits of its leg is left out, unless its node's zone needs it
+(then the plan is refused). With casings, no node sits at a bend: nodes stay ZONE_ROOM clear of the corner and the
+cable crosses it. Continuous fills each gap along a leg, from the first node's casing to the last one's, with whole
+copies of the casing at 1x: the fewest copies that cover the gap with at least the casing's own overlap, the overlap
+spread evenly; a gap shorter than one copy gets one copy, centered on the gap and slid inside the leg's limits. Each
+leg's casing runs to the bend's outer corner (r tan(angle / 2) past the bend point), so the two legs overlap there.
 
 Overhead: nothing runs between button presses. Planning runs on the Teleport Chain button, on Enter in Draw Chain,
 and on Draw Chain's throttled mouse-move replans (at most every 0.1 s). Triangles are read once per mesh and cached
@@ -36,12 +42,10 @@ from mathutils import Matrix, Vector
 ZONES = {"U_MINIPORTAL": (1.18, 0.50, 0.25, 3.48)}   # across half, depth half, low, high above the origin (m)
 END_CAP = 1.15        # m: a piece's end cap (CORRIDOR_WATER's end rings are about 1.08 m long)
 JOIN_PAD = 0.05       # m: how far outside another piece a joined end may lie
-ZONE_ROOM = END_CAP + 0.05   # m: kept between a node's zone and a limit along the line (a scaled piece's cap stays out)
+ZONE_ROOM = END_CAP + 0.05   # m: kept between a node's zone and a limit along the line (a slid piece's cap stays out)
 END_CLEAR = 0.10      # m: between a casing and an end teleporter's body
-MIN_SCALE = 0.35      # a piece scaled shorter than this is left out (unless its node needs it)
 PARALLEL = 0.999      # |cos| for "lies along the node axis"
 MAX_BEND = math.radians(120.0)   # sharper bends are treated as this for the corner overlap
-RAY_DIRS = 8          # directions Use as Casing checks the casing closes round the zone
 
 _stats = {"zone_tests": 0, "tri_tests": 0, "mesh_reads": 0, "plans": 0}
 _tris = {}            # mesh key -> (n, 3, 3) float64 triangles in the object's own space
@@ -259,59 +263,74 @@ class Template:
     def length(self):
         return self.zmax - self.zmin
 
-    def placed(self, frame, node, label, clip=None, along=None):
-        """Pieces at `frame`. `clip` = (lo, hi) along the frame's Z (node-frame z): pieces crossing it are scaled
-        along Z to stop there (aligned ones) or left out. `along` = (scale, shift): the whole casing scaled along Z
-        about z = 0, then moved (a fill copy)."""
+    def placed(self, frame, node, label, clip=None, shift=0.0):
+        """Pieces at `frame`, never scaled. `shift`: the whole casing moved along the frame's Z (a fill copy).
+        `clip` = (lo, hi) along the frame's Z (node-frame z): a piece crossing one end is slid back along Z to stop
+        there; a piece longer than lo..hi is left out, or refused (ValueError) when its node's zone needs it."""
         out = []
-        f, c = along or (1.0, 0.0)
-        for (ob, m), (z0, z1, axis, core) in zip(self.items, self.parts):
-            a, b = z0 * f + c, z1 * f + c
-            mm = m
-            if f != 1.0 or c:
-                if axis is not None:
-                    mm = Matrix.Translation((0.0, 0.0, c)) @ Matrix.Diagonal((1.0, 1.0, f, 1.0)) @ m
-                else:
-                    mid = (z0 + z1) / 2.0
-                    mm = Matrix.Translation((0.0, 0.0, mid * (f - 1.0) + c)) @ m
-                    a, b = z0 + mid * (f - 1.0) + c, z1 + mid * (f - 1.0) + c
-            if clip is not None and (a < clip[0] - 1e-6 or b > clip[1] + 1e-6):
-                lo, hi = max(a, clip[0]), min(b, clip[1])
-                if axis is None or hi - lo < MIN_SCALE * (b - a):
+        for (ob, m), (z0, z1, _axis, core) in zip(self.items, self.parts):
+            move, lo, hi = shift, z0 + shift, z1 + shift
+            if clip is not None:
+                if hi - lo > clip[1] - clip[0] + 1e-6:
                     if core and node is not None:
-                        raise ValueError("Casing piece %s of node %d cannot be fitted before a bend or end: move "
+                        raise ValueError("Casing piece %s of node %d does not fit between a bend and an end: move "
                                          "the points apart" % (ob.name, node))
                     continue
-                g = (hi - lo) / (b - a)
-                mm = Matrix.Translation((0.0, 0.0, lo - a * g)) @ Matrix.Diagonal((1.0, 1.0, g, 1.0)) @ mm
+                if lo < clip[0]:
+                    move += clip[0] - lo
+                elif hi > clip[1]:
+                    move -= hi - clip[1]
+            mm = Matrix.Translation((0.0, 0.0, move)) @ m if move else m
             out.append(Piece(ob, frame @ mm, node, "%s (%s)" % (ob.name, label)))
         return out
 
 
+def uniform_scale(matrix):
+    """The uniform scale of a 4x4 (a positive number), or None when it is scaled more along one axis (the game resets
+    such a part to 1x) or mirrored."""
+    sc = matrix.to_scale()
+    if matrix.to_3x3().determinant() <= 0.0:
+        return None
+    top = max(abs(v) for v in sc)
+    if top < 1e-9 or max(abs(v) for v in sc) - min(abs(v) for v in sc) > 1e-4 * top:
+        return None
+    return float(sum(abs(v) for v in sc) / 3.0)
+
+
+def auto_placement(ob, object_id="U_MINIPORTAL"):
+    """Use as Casing with only a part selected (user, 2026-12-09): where the part sits in the node frame (4x4). Its
+    middle at the middle of the node's clear zone, its longest side along the line (frame Z), its other two sides
+    across (X) and deep (Y) in their own order; the part's own uniform scale kept. Raises ValueError for a part scaled
+    non-uniformly or a teleporter with no measured zone."""
+    dims = zone_dims(object_id)
+    if dims is None:
+        raise ValueError("The clear zone is measured for U_MINIPORTAL nodes only (this node is %s)" % object_id)
+    k = uniform_scale(ob.matrix_world)
+    if k is None:
+        raise ValueError("%s is scaled more along one axis than another (or mirrored): in game it would go back to "
+                         "1x. Use a part with an even scale" % ob.name)
+    pts = triangles(ob).reshape(-1, 3)
+    lo, hi = pts.min(axis=0), pts.max(axis=0)
+    a = int(np.argmax(hi - lo))
+    turn = Matrix.Identity(3)
+    for own, to in ((a, 2), ((a + 1) % 3, 0), ((a + 2) % 3, 1)):   # a cyclic swap: a turn, never a mirror
+        for r in range(3):
+            turn[r][own] = 1.0 if r == to else 0.0
+    mid = Vector((lo + hi) / 2.0)
+    return Matrix.Translation(dims[0]) @ turn.to_4x4() @ Matrix.Scale(k, 4) @ Matrix.Translation(-mid)
+
+
 def check_template(template):
-    """Use as Casing's checks on a template at the identity frame: no piece crosses the zone (joined end caps
-    excepted) and the pieces close round the zone. Returns an error message or ''."""
+    """Use as Casing's check on a template at the identity frame: no piece crosses the zone (joined end caps
+    excepted). Returns an error message or ''. The pieces are not required to close round the zone (user, 2026-12-09:
+    an example node shows one casing object used along a chain, not a closed casing)."""
     pieces = template.placed(Matrix.Identity(4), 0, "casing")
     mark_joined(pieces)
     zc, zh = template.zone
     for p in pieces:
         if crossing(p, Matrix.Identity(4), zc, zh):
             return "%s crosses the node's clear zone" % p.src.name
-    tris = np.concatenate([_apply(p.m, triangles(p.src).reshape(-1, 3)).reshape(-1, 3, 3) for p in pieces])
-    for z in (template.zlo + 0.05, (template.zlo + template.zhi) / 2.0, template.zhi - 0.05):
-        for i in range(RAY_DIRS):
-            a = 2.0 * math.pi * i / RAY_DIRS
-            d = (math.cos(a), math.sin(a), 0.0)
-            if not ray_hits(tris, (0.0, 0.0, z), d):
-                return "The casing does not close round the node: open towards %s at %.1f m up" % (
-                    _side_name(a), z)
     return ""
-
-
-def _side_name(a):
-    names = ["the first socket's side", "a front corner", "the front", "a front corner", "the second socket's side",
-             "a back corner", "the back", "a back corner"]
-    return names[int(round(a / (2.0 * math.pi) * 8)) % 8]
 
 
 # ---------------------------------------------------------------- planning along a run
@@ -347,7 +366,7 @@ def body_reach(points, at, t):
 
 
 def plan_cased_run(points, max_len, make_node, height, shortest, template, sock, start_body=(), end_body=(),
-                   continuous=False):
+                   continuous=False, stagger=False):
     """An aligned run with casings: nodes on the legs (never at a bend), each leg's nodes evenly spaced where the
     casing allows, the fewest nodes for which no cable is longer than max_len. `make_node(mid, t, index)` makes an
     aligned node as plan_aligned_run does; `height`: socket height above the teleporter origin; `shortest`: the
@@ -435,6 +454,9 @@ def plan_cased_run(points, max_len, make_node, height, shortest, template, sock,
         counts[max(options, key=lambda k: lens[k] / (counts[k] + 1))] += 1
 
     frames = node_frames(nodes, sock)
+    if stagger:                                                     # casings keep one way round (see the top)
+        half = Matrix.Rotation(math.pi, 4, 'Z')
+        frames = [f @ half if i % 2 == 0 else f for i, f in enumerate(frames, 1)]
     pieces, cover = [], [[] for _ in legs]
     for i, ((k, s), f) in enumerate(zip(where, frames), 1):
         base = s - height                                           # node-frame z = 0 along the leg
@@ -456,9 +478,12 @@ def _corners(p):
 
 
 def _fills(template, pts, ts, lim, cover, where, frames, zones, make_node, sock, placed):
-    """Continuous: whole casing copies, scaled along the line, in every gap from the first node's casing to the last
-    one's. A fill piece that would cross a zone is left out."""
+    """Continuous: whole casing copies at 1x in every gap from the first node's casing to the last one's: the fewest
+    copies that cover the gap with at least the casing's own overlap, the overlap spread evenly; a gap shorter than one
+    copy gets one copy, centered and slid inside the leg's limits. A fill piece that would cross a zone is left out."""
     first_leg, last_leg = where[0][0], where[-1][0]
+    size_1 = template.length
+    ov = min(template.overlap, size_1 * 0.5)
     out = []
     for k in range(first_leg, last_leg + 1):
         r0 = min(c[0] for c in cover[k]) if k == first_leg else lim[k][0]
@@ -478,14 +503,20 @@ def _fills(template, pts, ts, lim, cover, where, frames, zones, make_node, sock,
             else:
                 nd = make_node(pts[k], ts[k], 1)
                 turn = node_frame(nd[0], nd[1], sock).to_3x3()                # a level node on this leg
-            x0, x1 = max(lim[k][0], g0 - template.overlap), min(lim[k][1], g1 + template.overlap)
-            size, ov = x1 - x0, template.overlap
-            m = max(1, math.ceil((size - ov) / max(template.length - ov, 1e-3) - 1e-9))
-            f = (size + (m - 1) * ov) / (m * template.length)
-            for j in range(m):
-                start = x0 + j * (f * template.length - ov)
-                frame = Matrix.Translation(pts[k] + ts[k] * (start - f * template.zmin)) @ turn.to_4x4()
-                for p in template.placed(frame, None, "fill on leg %d" % (k + 1), along=(f, 0.0)):
+            x0, x1 = max(lim[k][0], g0 - ov), min(lim[k][1], g1 + ov)
+            span = x1 - x0
+            if lim[k][1] - lim[k][0] < size_1 - 1e-6:
+                continue                                                    # not even one copy fits this leg
+            if span <= size_1 + 1e-9:
+                c = (g0 + g1) / 2.0 - size_1 / 2.0
+                starts = [min(max(c, lim[k][0]), lim[k][1] - size_1)]
+            else:
+                m = max(2, math.ceil((span - ov) / max(size_1 - ov, 1e-3) - 1e-9))
+                step = (span - size_1) / (m - 1)
+                starts = [x0 + j * step for j in range(m)]
+            for start in starts:
+                frame = Matrix.Translation(pts[k] + ts[k] * (start - template.zmin)) @ turn.to_4x4()
+                for p in template.placed(frame, None, "fill on leg %d" % (k + 1)):
                     near = [q for q in placed + out if (q.sphere()[0] - p.sphere()[0]).length <
                             q.sphere()[1] + p.sphere()[1]]
                     mark_joined(near + [p])

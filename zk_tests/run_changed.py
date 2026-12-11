@@ -30,7 +30,7 @@ HELD_JSON = NMS / "Claude outputs" / "unreleased" / "held.json"
 FULL = {"core.py", "__init__.py"}
 ALWAYS_TESTS = ["test_addon_smoke", "test_handlers_persist_*", "test_ui_round_1130"]
 SOUS = ["test_sous_chefs_*"]
-TWINE = ["test_cooking_twine_*", "test_twine_p5_*", "test_twine_rig_*", "test_twine_feedback_*", "test_twine_round2_*", "test_twine_round3_*", "test_twine_round4_*", "test_twine_round5_*", "test_twine_p4_*", "test_no_background_cost", "test_twine_chain_*", "test_twine_collections_*", "test_twine_casing_*"]
+TWINE = ["test_cooking_twine_*", "test_twine_p5_*", "test_twine_rig_*", "test_twine_feedback_*", "test_twine_round2_*", "test_twine_round3_*", "test_twine_round4_*", "test_twine_round5_*", "test_no_background_cost", "test_twine_chain_*", "test_twine_collections_*", "test_twine_casing_*", "test_twine_round_1209", "test_twine_scale_1209"]
 SIEVE = ["test_sieve_split_*", "test_r20_*", "test_round_1129", "test_round2_1129", "test_sous_chefs_1201"]
 KW = ["test_kitchen_window_*", "test_round2_1129"]
 MM = ["test_model_monkey_*", "test_mm_*"]
@@ -50,7 +50,7 @@ MODULE_TESTS = {
     "forward.py": ["test_forward_*", "test_sous_chefs_pilot_*", "test_ui_header_pass"],
     "sous_chefs.py": SOUS,
     "chefs_tray.py": SOUS + ["test_pilot_click_cut_*"],
-    "cooking_twine.py": TWINE,
+    "cooking_twine.py": TWINE + ["test_fondant_round4_1210"],   # its WheelZoom tests (2026-12-10)
     "twine_snap.py": TWINE,
     "twine_casing.py": TWINE,
     "cable_rig.py": TWINE,
@@ -62,6 +62,9 @@ MODULE_TESTS = {
     "known_issues.json": SIEVE + KW,
     "hangar_profiles_v2.json": SIEVE + KW,
     "blender_manifest.toml": ["test_tools", "test_addon_smoke"],
+    "fondant.py": ["test_fondant_*"],
+    "fondant_surface.py": ["test_fondant_*"],
+    "fondant_preview.py": ["test_fondant_*"],
 }
 for _p in ("sous_chefs_assets.blend", "sous_chefs_figures.npz", "sous_chefs_heads.npz",
            "sous_chefs_picker.npz", "sous_chefs_pilot_extras.npz", "sous_chefs_textures.pack"):

@@ -18,12 +18,12 @@ from bpy.props import BoolProperty, BoolVectorProperty, EnumProperty, FloatPrope
 # re-runs this file but would keep the old tool modules in memory. Reload
 # them (core first) so an update takes effect without restarting Blender.
 for _name in ("core", "dpad", "forward", "balance_scale", "z_referee", "chopping_board", "mesh_curves",
-              "kitchen_window", "sieve", "the_pass", "broom", "cleaver", "cable_rig", "cooking_twine", "sous_chefs", "mm_texmatch", "mm_threemf", "model_monkey"):
+              "kitchen_window", "sieve", "the_pass", "broom", "cleaver", "cable_rig", "cooking_twine", "sous_chefs", "fondant", "fondant_surface", "fondant_preview", "mm_texmatch", "mm_threemf", "model_monkey"):
     _mod = sys.modules.get(f"{__package__}.{_name}")
     if _mod is not None:
         importlib.reload(_mod)
 
-from . import (balance_scale, broom, cable_rig, chopping_board, cleaver, cooking_twine, core, forward,  # noqa: E402
+from . import (balance_scale, broom, cable_rig, chopping_board, cleaver, cooking_twine, core, fondant_preview, forward,  # noqa: E402
                kitchen_window, mesh_curves, model_monkey, sieve, sous_chefs, the_pass, z_referee)
 
 # Legacy add-on metadata (ignored when installed as an extension).
@@ -45,7 +45,7 @@ bl_info = {
 # 2026-11-25 (0.11.23); a .blend keeps any order dragged in it.
 # Sous Chefs (0.12.5) and Cooking Twine (0.12.15): at the bottom, in that order (user, 2026-12-01).
 TOOLS = (the_pass, model_monkey, sieve, balance_scale, z_referee, cleaver, chopping_board, mesh_curves, broom,
-         kitchen_window, sous_chefs, cooking_twine)
+         kitchen_window, sous_chefs, cooking_twine, fondant_preview)
 
 
 class ZK_PG_settings(bpy.types.PropertyGroup):
@@ -61,6 +61,8 @@ class ZK_PG_settings(bpy.types.PropertyGroup):
     cleaver: PointerProperty(type=cleaver.ZK_PG_cleaver)
     sous_chefs: PointerProperty(type=sous_chefs.ZK_PG_sous_chefs)
     cooking_twine: PointerProperty(type=cooking_twine.ZK_PG_cooking_twine)
+
+    fondant: PointerProperty(type=fondant_preview.ZK_PG_fondant)
 
     # Forward indicator
     show_forward: BoolProperty(

@@ -21,7 +21,7 @@ except Exception:  # pragma: no cover
 ADDON = Path(os.environ.get("ZK_ADDON", Path(__file__).resolve().parent.parent / "ziggys_kitchen"))
 
 ORDER = ["the_pass", "model_monkey", "sieve", "balance_scale", "z_referee", "cleaver", "chopping_board",
-         "mesh_curves", "broom", "corvette_camera", "sous_chefs", "cooking_twine"]
+         "mesh_curves", "broom", "corvette_camera", "sous_chefs", "cooking_twine", "fondant"]
 
 
 @unittest.skipIf(bpy is None, "bpy not installed (pip install bpy)")

@@ -1,0 +1,50 @@
+Ziggy's Kitchen 0.12.25 released 2026-12-09 15:28 (was 0.12.24)
+zip: ziggys_kitchen-0.12.25.zip (23,919,559 bytes, 33 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.12.24-before-0.12.25.zip
+held files moved to: Claude outputs/_to_delete/released_0.12.25
+
+held entries:
+  collision_catalog.json 88164270 — Rebuilt from game paks dated 2026-11-25 (+32 objects, 3 changed corvette scenes) (Collision data after game patch 2026-12-08)
+  hangar_profiles_v2.json 822bb6c2 — Rebuilt with the catalog; profile data unchanged (Collision data after game patch 2026-12-08)
+  known_issues.json c663ec0b — 18 new decals flagged above 1x (Collision data after game patch 2026-12-08)
+  cooking_twine.py abc284ce — Draw Chain wheel roll by Rotation Increment; alarm at mouse (over 10 m, plan errors); Roll Pipe angle follows the increment; Show Sockets / Snap Offer removed; Connect Selected chains with Teleport Chain on (button removed) (Cooking Twine feedback on 0.12.24 (2026-12-09))
+  twine_casing.py 27ee261a — Casings do not alternate with Staggered nodes; Use as Casing no longer requires a closed casing (Cooking Twine feedback on 0.12.24 (2026-12-09))
+  cable_rig.py bb155767 — Cable thickness: a new cable is made at normal thickness (X/Y 1) even from a thick one; Subdivide and Split keep thickness; helpers thickness() / set_thickness() (Cooking Twine Scale section and live Roll Pipe (2026-12-09))
+  cooking_twine.py 67dd2f90 — Scale section (Thickness field + Scale Selected, power / ByteBeat / pipe cables, X=Y, Z untouched); Roll Pipe is a live wheel modal (click / right-click / Enter keep, Esc restores); execute path kept (Cooking Twine Scale section and live Roll Pipe (2026-12-09))
+  cooking_twine.py d5e82f6b — Casings never scaled: pieces slide back at bends / end teleporters, Continuous fills with whole overlapping copies; Use as Casing takes ONE part (only the part: centered, longest side along the line; node + part: copied placement); uneven scale refused (Teleport Chain casing rework (2026-12-09))
+  twine_casing.py dfeaf6b3 — No scaling: placed() slides, _fills whole copies with even overlap, auto_placement / uniform_scale; MIN_SCALE removed; docstring rewritten (Teleport Chain casing rework (2026-12-09))
+
+md5s:
+  __init__.py d5db7c122c3512e27da2b31db235f5b5
+  balance_scale.py 630b68fc4ff2fa2ddf89bcbc78d275b1
+  blender_manifest.toml f8cb99d6d59c84bcd8380f7c590e55e6
+  broom.py e45e356aec9da7d810783dd62af9454d
+  cable_rig.py bb155767f4d0107dba805a55edeb0852
+  chefs_tray.py 6f680b70b2ddb2d587b5300a035a9aac
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py 869dd3f3b46c653e5dd04c0fa8f9b4bb
+  collision_catalog.json 8816427067cab3f67a83e624f3f0076f
+  cooking_twine.py d5e82f6bb6c694aa6ae4346684568685
+  core.py ccf9d7ccb5a0f7b42fa74eca8ed06719
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  forward.py 5fc9283e9f8e974cd05a15f3d194b416
+  hangar_profiles_v2.json 822bb6c2a03f8a8511615c36bd2199a3
+  kitchen_window.py f930a28787ba9f021b4854362dbbff1d
+  known_issues.json c663ec0b7f499bf84899d3e464b2e435
+  mesh_curves.py 19bbc51b46d697c0a1d4da1babc2b9a0
+  mm_texmatch.py 38396002f70b9e29a0f6202715cec531
+  mm_threemf.py 8ff291120563eeeef5300fdfde1a9ab0
+  model_monkey.py ccaff79e43875ef43797825e772d6677
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py d6833773cc40ab901fdbaf64809a9700
+  sous_chefs.py 89333b6a4add6a42c4824de1abeff091
+  sous_chefs_assets.blend 6cd8e0a4df7f5268d659cd7843abea75
+  sous_chefs_figures.npz eb61e5fc67e8ea53212805cf408f2e3f
+  sous_chefs_heads.npz ecf7c5c4a497c4d1678d2e03dc09629e
+  sous_chefs_picker.npz 4113988232d843352f2b927c4e11a368
+  sous_chefs_pilot_extras.npz 1e03e032bf4ad2782adf2f6547e6dd43
+  sous_chefs_textures.pack 072c9db96c6d9797767dbaf915b11b66
+  the_pass.py 482cbf4d2de8c750f738eb490df0486b
+  twine_casing.py dfeaf6b31fa2b7674089f61453a80012
+  twine_sockets.json 26a818ceee771f49051c1b5e13eea308
+  z_referee.py c54a230e4105fa01562726a6eb11f7ec

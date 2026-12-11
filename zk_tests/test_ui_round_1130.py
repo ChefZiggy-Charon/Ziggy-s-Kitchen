@@ -55,7 +55,7 @@ class UiRound1130(unittest.TestCase):
 
     # --- tooltips ---------------------------------------------------------
     def test_every_tool_has_a_tooltip_on_its_icon(self):
-        self.assertEqual(len(self.core.tool_panels), 12)
+        self.assertEqual(len(self.core.tool_panels), 13)
         for panel in self.core.tool_panels:
             key = panel.bl_idname[len("ZK_PT_"):]
             tip = self.core.TOOLTIPS[key]

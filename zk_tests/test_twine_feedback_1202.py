@@ -150,7 +150,7 @@ class TwineFeedback(unittest.TestCase):
     def test_teleport_cables_are_not_subdivided_or_segmented(self):
         a, b = self._minis((0, 0, 0), (5, 0, 0))
         self.s.line_type, self.s.segment, self.s.segment_length = 'TELEPORT', True, 1.0
-        self.s.tele_chain = True                                                  # the length rule is an option since round 2
+        self.s.tele_chain = False                    # with the chain on, Connect Selected chains (user, 2026-12-09)
         pick(self.sc, a, b)
         self.assertEqual(bpy.ops.object.zk_twine_connect(), {'FINISHED'})
         self.assertEqual(len(lines_of(self.sc, "U_PORTALLINE")), 1)                # Segments never cuts a teleport cable

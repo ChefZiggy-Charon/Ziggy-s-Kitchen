@@ -1,6 +1,7 @@
 """Sous Chefs asset library that ships with the add-on (held after 0.12.8): the user never has to
-populate the Asset Browser. The release builds sous_chefs_assets.blend; on enable a one-shot timer
-copies it into the library folder, unpacks the textures beside it and adds the library entry once."""
+populate the Asset Browser. The release builds sous_chefs_assets.blend; install_library() (the
+panel button / operator since 0.12.23; a one-shot timer on enable in 0.12.10-0.12.22) copies it into the
+library folder, unpacks the textures beside it and adds the library entry once."""
 import hashlib
 import os
 import shutil
@@ -149,12 +150,15 @@ class ShippedAssetLibrary(unittest.TestCase):
         self.assertEqual(r["skipped"], "no shipped asset file")
         self.assertEqual(_ours(self.libs, self.lib), [])
 
-    def test_register_adds_one_timer_and_unregister_removes_entry(self):
-        self.assertTrue(bpy.app.timers.is_registered(S._install_library_once))
+    def test_register_adds_no_timer_and_unregister_removes_entry(self):
+        """Since 0.12.23 enabling the add-on sets nothing up by itself: no timer is registered.
+        The library is installed only by install_library() (panel button / operator); unregister
+        still removes the preferences entry."""
+        self.assertFalse(bpy.app.timers.is_registered(S._install_library_once))
         zk.unregister()
-        zk.register()                                # still one: is_registered guards it
-        self.assertTrue(bpy.app.timers.is_registered(S._install_library_once))
-        self.assertIsNone(S._install_library_once())          # one-shot: returns None
+        zk.register()
+        self.assertFalse(bpy.app.timers.is_registered(S._install_library_once))
+        self.assertIsNone(S._install_library_once())          # the one-shot helper still returns None
         self.assertEqual(len(_ours(self.libs, self.lib)), 1)
         zk.unregister()
         self.assertFalse(bpy.app.timers.is_registered(S._install_library_once))

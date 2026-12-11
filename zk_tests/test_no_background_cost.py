@@ -239,7 +239,7 @@ class NoBackgroundCost(unittest.TestCase):
         body = module_body(CT)
         self.assertEqual(body.count("draw_handler_add"), 2)       # Hud + ChainHud's ghosts
         self.assertEqual(body.count("draw_handler_remove"), 2)
-        self.assertEqual(body.count("modal_handler_add"), 3)       # Click Order, Free Draw, Draw Chain, nothing else
+        self.assertEqual(body.count("modal_handler_add"), 4)       # Click Order, Free Draw, Draw Chain, Roll Pipe, nothing else
         self.assertNotIn("event_timer", body)
         add = inspect.getsource(CT.Hud.start)
         rem = inspect.getsource(CT.Hud.stop)

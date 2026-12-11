@@ -463,6 +463,7 @@ TOOLTIPS = {
     "corvette_camera": "Visualize and adjust 3rd Person flight Point of View.",
     "sous_chefs": "Add seated or standing scale reference figures for each race, or seat a pilot in the cockpit.",
     "cooking_twine": "Connect devices with power, teleport, ByteBeat or pipe cables that follow their sockets.",
+    "fondant": "Cover a selected surface with copies of one part or combined group, with a coverage preview.",
 }
 
 

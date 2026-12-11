@@ -167,16 +167,18 @@ class Round20(unittest.TestCase):
     def test_sieve_known_saved_outside_addon(self):
         own = tempfile.mkdtemp()
         self.sv._own[:] = [own]
+        dev, self.sv.DEV_DIR = self.sv.DEV_DIR, os.path.join(own, "no_dev")   # never write the live research data
+        self.sv._cache.clear()
         try:
             table = self.sv.known_issues(bpy.context)
             table["X_NEW"] = {"note": "n", "min_scale": 0}
             self.sv.save_known(bpy.context, table)
-            if not os.path.isdir(self.sv.DEV_DIR):
-                self.assertTrue(os.path.isfile(os.path.join(own, "known_issues.json")))
-                self.assertIn("X_NEW", self.sv.known_issues(bpy.context))
-                with open(os.path.join(self.sv.BUILTIN_DIR, "known_issues.json")) as f:
-                    self.assertNotIn("X_NEW", f.read())
+            self.assertTrue(os.path.isfile(os.path.join(own, "known_issues.json")))
+            self.assertIn("X_NEW", self.sv.known_issues(bpy.context))
+            with open(os.path.join(self.sv.BUILTIN_DIR, "known_issues.json")) as f:
+                self.assertNotIn("X_NEW", f.read())
         finally:
+            self.sv.DEV_DIR = dev
             self.sv._own[:] = []
             self.sv._cache.clear()
 

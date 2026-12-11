@@ -1,12 +1,12 @@
 # Surface Patch Extraction — planning brief
 
-Status: planning only. This document proposes a reusable face-bearing surface extraction capability that can serve Fondont and a standalone Blender tool. It does not authorize implementation or select the final integration path.
+Status: planning only. This document proposes a reusable face-bearing surface extraction capability that can serve Fondant and a standalone Blender tool. It does not authorize implementation or select the final integration path.
 
 ## Purpose
 
-Fondont needs a target with surface area. Piping Bag extracts edge paths into independent curves; those paths are useful for curve-driven tools, but they do not describe a coverable surface. Surface Patch Extraction should produce a bounded, face-bearing patch from an existing mesh while preserving enough spatial and source information for coverage placement.
+Fondant needs a target with surface area. Piping Bag extracts edge paths into independent curves; those paths are useful for curve-driven tools, but they do not describe a coverable surface. Surface Patch Extraction should produce a bounded, face-bearing patch from an existing mesh while preserving enough spatial and source information for coverage placement.
 
-The extraction engine should be reusable independently of its user interface. Fondont should be able to request a patch and consume its geometry through a stable result contract. A standalone tool should let users extract and inspect patches without requiring Fondont.
+The extraction engine should be reusable independently of its user interface. Fondant should be able to request a patch and consume its geometry through a stable result contract. A standalone tool should let users extract and inspect patches without requiring Fondant.
 
 ## Existing implementation precedent
 
@@ -26,7 +26,7 @@ Do not reuse Piping Bag's edge-chain representation as the patch result. A patch
 
 First release should extract one face-bearing region from one mesh object at a time. The result is an analyzed patch with a well-defined boundary, not a new editable NMS part. Multi-object patch fusion, automatic semantic segmentation, remeshing, hole filling, and destructive source editing are out of scope.
 
-The patch should be suitable for Fondont sampling and preview. It should preserve the source's world-space placement and report local/world transforms rather than forcing consumers to infer them. Extraction should not promise that every patch is a single flat or manifold region; it should report relevant conditions so Fondont can decide whether to proceed.
+The patch should be suitable for Fondant sampling and preview. It should preserve the source's world-space placement and report local/world transforms rather than forcing consumers to infer them. Extraction should not promise that every patch is a single flat or manifold region; it should report relevant conditions so Fondant can decide whether to proceed.
 
 ## User intent / selection contract: open design decision
 
@@ -71,25 +71,25 @@ The engine should:
 
 The engine must distinguish geometric coincidence from topological identity. If a welding tolerance is offered to identify seams, it should be an analysis-only option, bounded and visible, and must not collapse separate nearby surfaces. Original Blender topology should remain available in the result mappings. Boundary reconstruction should handle boundaries shared by one face, marked cuts, and user-selected edges distinctly.
 
-Triangulation must be deterministic for a given source and settings so Fondont previews do not jitter. Preserve n-gon provenance. Avoid relying on arbitrary vertex ordering for tangent direction; stable frames belong to Fondont's placement layer unless extraction explicitly supplies a deterministic local frame.
+Triangulation must be deterministic for a given source and settings so Fondant previews do not jitter. Preserve n-gon provenance. Avoid relying on arbitrary vertex ordering for tangent direction; stable frames belong to Fondant's placement layer unless extraction explicitly supplies a deterministic local frame.
 
 ## Integration options
 
-### Fondont integration
+### Fondant integration
 
-Fondont would call the extraction engine as a target-preparation stage. Its adapter would translate the selected target/patch into `ExtractionRequest`, show diagnostics and warnings, and pass `SurfacePatch` to coverage sampling. Fondont remains responsible for source footprint, candidate placement, curvature fit, orientation, gap/overhang reporting, and NMS-compatible output.
+Fondant would call the extraction engine as a target-preparation stage. Its adapter would translate the selected target/patch into `ExtractionRequest`, show diagnostics and warnings, and pass `SurfacePatch` to coverage sampling. Fondant remains responsible for source footprint, candidate placement, curvature fit, orientation, gap/overhang reporting, and NMS-compatible output.
 
-This path favors a focused workflow and direct patch-to-coverage handoff. It also means extraction controls and debugging affordances may be less useful outside Fondont.
+This path favors a focused workflow and direct patch-to-coverage handoff. It also means extraction controls and debugging affordances may be less useful outside Fondant.
 
 ### Standalone tool
 
-A separate Blender tool would expose patch selection, preview, extraction/reporting, and a non-destructive result representation. It could save the patch as a separate mesh object or provide a reusable selection/metadata artifact. A thin Fondont adapter could then consume the same core result. The standalone output format must preserve source mappings and transforms if it is expected to round-trip into Fondont; a plain duplicate mesh alone may lose that provenance.
+A separate Blender tool would expose patch selection, preview, extraction/reporting, and a non-destructive result representation. It could save the patch as a separate mesh object or provide a reusable selection/metadata artifact. A thin Fondant adapter could then consume the same core result. The standalone output format must preserve source mappings and transforms if it is expected to round-trip into Fondant; a plain duplicate mesh alone may lose that provenance.
 
 This path makes extraction independently discoverable and reusable by future tools, with additional UI, lifecycle, naming, and output-format decisions.
 
 ### Shared core requirement
 
-Regardless of which UI ships first, both paths should use the same geometry engine and diagnostics. Do not implement extraction twice or make Fondont depend on a standalone operator invocation. The final choice between shipping Fondont-only controls first and a standalone tool is intentionally left to the owner.
+Regardless of which UI ships first, both paths should use the same geometry engine and diagnostics. Do not implement extraction twice or make Fondant depend on a standalone operator invocation. The final choice between shipping Fondant-only controls first and a standalone tool is intentionally left to the owner.
 
 ## Workflow and safety
 
@@ -98,12 +98,12 @@ Proposed high-level sequence:
 1. Choose a target mesh and extraction intent.
 2. Analyze the requested region and report components, area, boundaries, and warnings.
 3. Preview the patch boundary and included faces; allow cancel without changing the source.
-4. Confirm extraction or pass the preview result to Fondont coverage preview.
-5. Commit only when the user explicitly creates a standalone patch object or Fondont placements.
+4. Confirm extraction or pass the preview result to Fondant coverage preview.
+5. Commit only when the user explicitly creates a standalone patch object or Fondant placements.
 
 Cache snapshots only while source geometry, transforms, selection, and extraction settings match. Avoid persistent handlers or whole-scene scans while the tool is closed. Clear preview draw handlers and temporary geometry on cancel, file load, unregister, or source invalidation. For large meshes, estimate work before extraction and use confirmation thresholds modeled on Piping Bag's heavy-work guard, with thresholds based on actual face/edge work rather than copied constants.
 
-## Fondont handoff considerations
+## Fondant handoff considerations
 
 The patch contract should make it possible to:
 
@@ -113,7 +113,7 @@ The patch contract should make it possible to:
 - reject or warn about high curvature, thin regions, self-overlap, and non-manifold geometry;
 - report residual uncovered area back in the same coordinate system.
 
-Patch extraction should not own coverage tolerances, candidate placement spacing, source-axis correction, overlap cleanup, or output serialization. Those remain Fondont responsibilities as described in `design_fondont.md`.
+Patch extraction should not own coverage tolerances, candidate placement spacing, source-axis correction, overlap cleanup, or output serialization. Those remain Fondant responsibilities as described in `design_fondant.md`.
 
 ## Failure behavior
 
@@ -121,24 +121,24 @@ Return actionable diagnostics for empty selections, edge-only inputs, invalid/de
 
 ## Staged plan
 
-1. Decide the first-release extraction interaction and whether the first UI is Fondont-integrated, standalone, or both.
+1. Decide the first-release extraction interaction and whether the first UI is Fondant-integrated, standalone, or both.
 2. Specify the result contract, coordinate space, original/evaluated mesh policy, and selection mapping semantics.
 3. Prototype the geometry core against selected-face and boundary cases, including hard-edge split vertices, disconnected islands, n-gons, non-manifold edges, and nearby coincident sheets.
 4. Validate preview/cancel/cache invalidation and workload safeguards in Blender.
-5. Add the chosen adapter(s); verify Fondont receives stable face-bearing patches and can report area/boundary diagnostics.
+5. Add the chosen adapter(s); verify Fondant receives stable face-bearing patches and can report area/boundary diagnostics.
 6. Decide separately whether standalone extraction commits a mesh object, metadata-bearing asset, or both.
 
 ## Decisions for review
 
 - Which extraction intent should be the first-release default: selected faces, boundary-guided, or seeded growth?
 - Should target geometry come from the original mesh or evaluated mesh, and how should source-face mappings behave with modifiers?
-- Should outputs remain virtual/in-memory for Fondont, be committed as a separate mesh object, or support both through adapters?
+- Should outputs remain virtual/in-memory for Fondant, be committed as a separate mesh object, or support both through adapters?
 - Should a standalone tool ship in the same add-on or remain a later option?
-- What conditions should block Fondont use versus produce warnings?
+- What conditions should block Fondant use versus produce warnings?
 
 ## References
 
 - `ziggys_kitchen/mesh_curves.py` — Piping Bag implementation and reusable geometry/UI separation.
 - `zk_docs/design_piping_bag.md` — Piping Bag design notes.
-- `zk_docs/design_fondont.md` — Fondont coverage proposal and stated need for a face-bearing target.
-- `D:\NMS_DEV\Fondont_mockup.svg` — Fondont interface sketch.
+- `zk_docs/design_fondant.md` — Fondant coverage proposal and stated need for a face-bearing target.
+- `D:\NMS_DEV\Fondont_mockup.svg` — Fondant interface sketch.

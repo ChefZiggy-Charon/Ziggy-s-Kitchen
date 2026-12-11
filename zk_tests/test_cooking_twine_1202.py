@@ -64,7 +64,7 @@ class CookingTwine(unittest.TestCase):
     # ---------------------------------------------------------------- registration
     def test_registered_last_with_tooltip(self):
         keys = list(zk.core.TOOLS)
-        self.assertEqual(keys[-1], "cooking_twine")
+        self.assertEqual(keys[-2:], ["cooking_twine", "fondant"])  # Fondant joined after Cooking Twine
         self.assertIn("cooking_twine", zk.core.TOOLTIPS)
         self.assertEqual(CT.TITLE, "Cooking Twine")
         for op in ("zk_twine_connect", "zk_twine_route", "zk_twine_subdivide", "zk_twine_disconnect"):

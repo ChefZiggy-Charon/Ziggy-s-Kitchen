@@ -640,9 +640,22 @@ def rig(line, start, end):
     return line
 
 
-def make_line(scene, object_id, start, end, like=None, name=None):
+def thickness(line):
+    """A cable's thickness as (X scale, Y scale). Cables stretch along Z (the rig's driver); X and Y are free, and a
+    cable-type object is the one part the game lets scale non-uniformly (user, 2026-12-09)."""
+    return abs(line.scale[0]), abs(line.scale[1])
+
+
+def set_thickness(line, value):
+    """Set a cable's X and Y scale to `value` (always equal); Z, its length, is never touched."""
+    line.scale[0] = line.scale[1] = value
+
+
+def make_line(scene, object_id, start, end, like=None, name=None, keep_thickness=False):
     """A new cable of `object_id` between two existing controls. `like` is a part to copy (shares its mesh and keeps
-    its collections, UserData and ObjectID); without one the mesh is a thin placeholder prism."""
+    its collections, UserData and ObjectID); without one the mesh is a thin placeholder prism. A new cable is
+    normal thickness (X / Y scale 1) even when `like` is thick; `keep_thickness` (a piece cut from a cable:
+    Subdivide, Split) keeps it."""
     refresh_shape(object_id)                    # cables copied from an older one share its shape: bring it up to date first
     if like is not None:
         line = like.copy()
@@ -651,6 +664,8 @@ def make_line(scene, object_id, start, end, like=None, name=None):
             line.constraints.remove(c)
         line.parent = None
         line.matrix_parent_inverse.identity()
+        if not keep_thickness:
+            set_thickness(line, 1.0)
         for key in ("start_control", "end_control"):
             if key in line:
                 del line[key]
@@ -740,7 +755,7 @@ def divide(scene, line):
         raise ValueError("%s has no controls" % line.name)
     mid = new_control(scene, line.name + "_MID", _world_pos(a).lerp(_world_pos(b), 0.5), like=a)
     rig(line, a, mid)                           # Base Builder's order: the new cable ends up as the middle control's power_line
-    new = make_line(scene, str(line["ObjectID"]), mid, b, like=line, name=line.name)
+    new = make_line(scene, str(line["ObjectID"]), mid, b, like=line, name=line.name, keep_thickness=True)
     set_roll(new, get_roll(line))
     fit_shape(line)                             # the first half is shorter now
     return new, mid
@@ -756,7 +771,7 @@ def split(scene, line):
     m1 = new_control(scene, line.name + "_MID_A", pa.lerp(pb, 0.4), like=a)
     m2 = new_control(scene, line.name + "_MID_B", pa.lerp(pb, 0.6), like=a)
     rig(line, a, m1)
-    new = make_line(scene, str(line["ObjectID"]), m2, b, like=line, name=line.name)
+    new = make_line(scene, str(line["ObjectID"]), m2, b, like=line, name=line.name, keep_thickness=True)
     set_roll(new, get_roll(line))
     fit_shape(line)
     return new, m1, m2

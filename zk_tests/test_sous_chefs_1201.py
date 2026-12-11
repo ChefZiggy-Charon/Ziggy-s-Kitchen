@@ -55,9 +55,9 @@ class SousChefs(unittest.TestCase):
 
     def test_last_in_tool_order(self):
         keys = list(zk.core.TOOLS)
-        self.assertEqual(keys[-1], "cooking_twine")         # Cooking Twine joined after Sous Chefs (0.12.15)
-        self.assertEqual(keys[-2], "sous_chefs")
-        self.assertEqual(keys[-3], "corvette_camera")
+        self.assertEqual(keys[-2:], ["cooking_twine", "fondant"])  # Cooking Twine joined after Sous Chefs (0.12.15), Fondant after it
+        self.assertEqual(keys[-3], "sous_chefs")
+        self.assertEqual(keys[-4], "corvette_camera")
         self.assertIn("sous_chefs", zk.core.TOOLTIPS)
 
     def test_all_fourteen_figures_from_the_game_data(self):
@@ -199,14 +199,14 @@ class SousChefs(unittest.TestCase):
 
     def test_no_background_cost(self):
         """Registering the add-on with this tool adds no app handler of its own, and the module
-        registers no draw handler or key-map item. Its one timer is the one-shot asset library set-up
-        (returns None, so it runs once; since 0.12.9, test_sous_chefs_assets_1201.py)."""
+        registers no draw handler, key-map item or timer. The asset library set-up was a one-shot
+        timer from 0.12.10; 0.12.23 made it explicit (the panel button / operator), so no timer is
+        registered at all (see test_sous_chefs_assets_1201.py)."""
         with open(S.__file__, encoding="utf-8") as f:
             src = f.read()
         for word in ("handlers.", "draw_handler_add", "keymap", "modal_handler_add"):
             self.assertNotIn(word, src, word)
-        self.assertEqual(src.count("timers.register("), 1)
-        self.assertIn("timers.register(_install_library_once", src)
+        self.assertEqual(src.count("timers.register("), 0)
 
     def test_undo_roundtrip_keeps_mesh_valid(self):
         o = self._add('TRAVELLER', S.SEATED)

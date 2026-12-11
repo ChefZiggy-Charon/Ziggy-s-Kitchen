@@ -1,6 +1,6 @@
 {
 "units": "game metres, Y-up, hangar scene frame; rows = [height, x_left, x_right]",
-"source": "2026-11-09 13:06:56",
+"source": "2026-11-25 11:03:45",
 "version": 2,
 "hangars": {
 "station_cosmos_a": {
