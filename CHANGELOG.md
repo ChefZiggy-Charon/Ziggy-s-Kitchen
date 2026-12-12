@@ -1,6 +1,10 @@
 # Changelog
 
-Ziggy's Kitchen, newest first. Taken from the project outline at 0.12.26.
+Ziggy's Kitchen, newest first. Taken from the project outline at 0.12.27.
+
+## 0.12.27
+
+Fondant plans from the UV map. (1) Fondant wraps cylinders, tubes and bent hulls by planning from the target's UV map; rows follow the UV direction and Rotation turns them. Parts that float off (pink) or sink into (red) the surface are colored and reported with a "Why" line (the curve, or tilted on an edge or a crease). Overlap uses the nearest whole count. UV warnings report stretch, islands and closed loops. (2) New Fill Poles checkbox fills the open pole caps of tubes and spheres. (3) A target with no UV map is planned from a temporary Smart UV Project unwrap that runs only from a click (Preview Coverage, Unwrap Target, Place Parts); editing such a target while the preview runs shows an Unwrap Target button (greyed in Edit Mode). Moving or rotating the target reuses the unwrap. (4) The Plan from / Flat Panel choice is removed from the panel; old files load and plan from the UV map. (5) Checked Scale suggestion: when parts float or sink because of the curve, Fondant replans at smaller Scales (one plan per timer tick, at most 5) and shows "Scale X: no part floats or sinks (checked)"; a trial Scale passes only when no part floats or sinks (on the Serpentine Tube test target the suggestion is now 0.48 with none floating). (6) Fixed a Blender 5.3.1 crash when the temporary unwrap ran from the replan timer.
 
 ## 0.12.26
 

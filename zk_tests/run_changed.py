@@ -65,11 +65,12 @@ MODULE_TESTS = {
     "fondant.py": ["test_fondant_*"],
     "fondant_surface.py": ["test_fondant_*"],
     "fondant_preview.py": ["test_fondant_*"],
+    "fondant_uv.py": ["test_fondant_*"],   # D2-2 (2026-12-10); test_fondant_uv_1211 (D2-3 fixes) matches too
 }
 for _p in ("sous_chefs_assets.blend", "sous_chefs_figures.npz", "sous_chefs_heads.npz",
            "sous_chefs_picker.npz", "sous_chefs_pilot_extras.npz", "sous_chefs_textures.pack"):
     MODULE_TESTS[_p] = SOUS
-KNOWN_ERRORS = {"test_preferences_survive_updates"}  # fresh container, also on untouched 0.12.0
+KNOWN_ERRORS = set()  # 2026-12-11: test_preferences_survive_updates is now a skip (obsolete; verified in real Blender by the user)
 
 
 def md5(p):

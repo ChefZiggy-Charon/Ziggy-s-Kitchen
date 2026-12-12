@@ -82,6 +82,7 @@ class FondantRound3(unittest.TestCase):
     def test_gaps_are_faces_in_their_cells(self):
         s = self.settings
         s.target, s.source = _panel(), _disc()
+        s.arrangement = "GRID"     # D2-2 whole-count rule: Rows / Free now close the disc gaps
         p = self.preview()
         self.assertGreater(len(p.gaps), 0)
         self.assertEqual(len(p.gaps) % 6, 0)

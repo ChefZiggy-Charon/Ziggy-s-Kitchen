@@ -8,21 +8,36 @@ Background cost (overhead rule): nothing while the preview is off. While it is o
 POST_VIEW draw handler drawing two cached GPU batches (built once per plan, not per
 frame; it also checks core.is_open, a small dict scan, to end the preview when the
 panel is collapsed); one depsgraph_update_post handler that only compares the update ids against
-the target and source (no scene walk); a one-shot timer (0.25 s) per burst of changes.
+the target and source (no scene walk); a one-shot timer (0.25 s) per burst of changes. D2 (UV planning) adds no handler, timer or key
+map: fondant_uv caches the target's UV analysis and samples, so a settings change replans only
+the anchors, hit tests and solve; the cache is dropped with the preview. Fill Poles and the
+temporary unwrap of a target with no UV map (2026-12-11) run inside the same replan (the unwrap
+once per target mesh, cached).
+
+D2-4 (2026-12-11): the temporary unwrap runs only from a click (Preview Coverage, Unwrap Target,
+Place Parts), never from the replan timer (crash in the user's test); Flat Panel is no longer in
+the panel (user: every target is planned from its UV map or a temporary unwrap; plan_from stays
+as a hidden property so older files load); the suggested Scale is checked by replanning at it
+(SCALE_TRIES plans at most, only while parts float or sink from the curve). That check is the
+one background cost D2-4 adds: a one-shot timer that runs ONE trial plan per tick (0.05 s apart,
+at most 5 per replan; on the 10k-face Serpentine Tube 50-130 ms each), only while the preview
+shows parts off because of the curve; any replan or Clear Preview cancels it.
 """
 
 from dataclasses import dataclass
 from uuid import uuid4
 
+from math import floor
+
 import bpy
 import numpy as np
 from bpy.app.handlers import persistent
-from bpy.props import EnumProperty, FloatProperty, PointerProperty
+from bpy.props import BoolProperty, EnumProperty, FloatProperty, PointerProperty
 from mathutils import Matrix, Vector
 
 from . import core
-from .fondant import rasterize_mask
-from .fondant_surface import plan_mesh
+from .fondant import FootprintMask, rasterize_mask
+from . import fondant_uv
 
 KEY = "fondant"
 TITLE = "Fondant"
@@ -31,11 +46,17 @@ REPLAN_DELAY = 0.25          # seconds of quiet before a live replan
 WIRE_POINTS = 250_000        # line points for all outlines together (sets the level of detail)
 PART_EDGES = 200             # most edges drawn per part, however few parts there are
 GAP_CELLS = 20000            # most orange gap cells drawn
+SCALE_TRIES = 5              # most extra plans spent checking the suggested Scale
+SCALE_STEP_DELAY = 0.05      # seconds between those plans (one per timer tick)
+LINE_COLOR = (0.20, 0.82, 0.75, 0.85)    # teal: parts within the float / sink tolerance
+FLOAT_COLOR = (1.00, 0.30, 0.90, 0.95)   # pink: part edges stand off the surface (convex)
+SINK_COLOR = (1.00, 0.12, 0.12, 0.95)    # red: the surface pokes up through the part (concave)
 _preview = None
 _handle = None
 _batches = None
 _shape_cache = {}
-_stats = {"plans": 0, "shapes": 0, "depsgraph_calls": 0, "scheduled": 0}
+_scale_search = {}           # the running Scale check (_start_scale_check), empty when none
+_stats = {"plans": 0, "shapes": 0, "depsgraph_calls": 0, "scheduled": 0, "scale_checks": 0}
 
 
 @dataclass
@@ -51,6 +72,13 @@ class Preview:
     simplified: bool = False
     filled: int = 0          # parts that close gaps enclosed by parts
     error: str = ""
+    lines_float: object = None   # outlines of parts that float beyond tolerance (pink)
+    lines_sink: object = None    # outlines of parts that sink beyond tolerance (red)
+    warnings: tuple = ()
+    info: dict = None            # UV planner report (fondant_uv)
+    needs_unwrap: bool = False   # no UV map and no cached unwrap: the panel offers Unwrap Target
+    scale_hint: tuple = None     # (scale, checked: True / False / "limit" / None = checking, parts off)
+    scale: float = 1.0
 
     @property
     def scene(self):
@@ -70,8 +98,10 @@ def clear_report(context=None):
     _preview = None
     _batches = None
     _shape_cache.clear()
+    fondant_uv.clear_cache()
     if bpy.app.timers.is_registered(_replan):
         bpy.app.timers.unregister(_replan)
+    _stop_scale_check()
     if _handle is None:
         return
     bpy.types.SpaceView3D.draw_handler_remove(_handle, 'WINDOW')
@@ -109,6 +139,16 @@ def _source(_settings, obj):
 
 class ZK_PG_fondant(bpy.types.PropertyGroup):
     target: PointerProperty(name="Target", type=bpy.types.Object, poll=_mesh, update=_changed)
+    # Not in the panel since D2-4 (user, 2026-12-11): every target is planned from its UV map or
+    # a temporary unwrap. Kept so files saved with "Flat Panel" still load; it is ignored.
+    plan_from: EnumProperty(
+        name="Plan from",
+        items=(("UV", "UV Map", "Lay the parts out along the target's UV map"),
+               ("FLAT", "Flat Panel", "No longer used: planned from the UV map")),
+        default="UV", update=_changed)
+    fill_poles: BoolProperty(
+        name="Fill Poles", default=False, update=_changed,
+        description="Cover the open caps around the poles of a dome or sphere with flat-planned parts")
     source: PointerProperty(name="Source", type=bpy.types.Object, poll=_source, update=_changed)
     axis: EnumProperty(
         name="Outward Axis",
@@ -246,11 +286,19 @@ def _place_points(anchors, local, lift):
 
 def _gap_cells(result, lift):
     """Orange gap cells: one quad (two triangles) per uncovered sample, in its surface cell."""
-    shown = result.uncovered[::max(1, (len(result.uncovered) + GAP_CELLS - 1) // GAP_CELLS)]
+    stride = max(1, (len(result.uncovered) + GAP_CELLS - 1) // GAP_CELLS)
+    shown = result.uncovered[::stride]
     if not shown:
         return np.empty((0, 3), np.float32)
     pos = np.array([s.position for s in shown], np.float64)
     n = np.array([s.normal for s in shown], np.float64)
+    if result.gap_axes is not None:   # UV planner: the cell's own U and V edges on the surface
+        axes = np.asarray(result.gap_axes, np.float64)[::stride]
+        c = pos + n * lift
+        u, v = axes[:, 0] / 2, axes[:, 1] / 2
+        corners = (c - u - v, c + u - v, c + u + v, c - u + v)
+        tris = np.stack((corners[0], corners[1], corners[2], corners[0], corners[2], corners[3]), axis=1)
+        return tris.reshape(-1, 3).astype(np.float32)
     if result.cell is not None:
         half_u, half_v = result.cell[0] / 2, result.cell[1] / 2
         ref = np.array(result.tangent, np.float64)
@@ -271,19 +319,30 @@ def _gap_cells(result, lift):
 
 
 def _geometry(result, width, height, wire, low, high):
-    """Outline line points and gap cells. wire is the source's levels of detail (coarse to
-    fine); each part gets the finest level within PART_EDGES and the shared WIRE_POINTS."""
+    """Outline line points (parts within tolerance, floating parts, sinking parts) and gap
+    cells. wire is the source's levels of detail (coarse to fine); each part gets the finest
+    level within PART_EDGES and the shared WIRE_POINTS."""
     lift = min(width, height) * 0.002
     simplified = False
-    if not result.anchors:
-        lines = np.empty((0, 3), np.float32)
-    else:
+    empty = np.empty((0, 3), np.float32)
+    lines = lines_float = lines_sink = empty
+    if result.anchors:
         budget = min(PART_EDGES, max(12, WIRE_POINTS // (2 * len(result.anchors))))
         fitting = [points for count, points in wire if count <= budget] or [wire[0][1]]
         chosen = fitting[-1]
         simplified = chosen is not wire[-1][1]
-        lines = _place_points(result.anchors, chosen, lift)
-    return lines, _gap_cells(result, min(width, height) * 0.006), simplified
+        info = result.info or {}
+        floating = info.get("floating")
+        sinking = info.get("sinking")
+        if floating is None:
+            lines = _place_points(result.anchors, chosen, lift)
+        else:
+            ok = ~(floating | sinking)
+            parts = [_place_points(tuple(a for a, keep in zip(result.anchors, which.tolist()) if keep),
+                                   chosen, lift) if which.any() else empty
+                     for which in (ok, floating, sinking)]
+            lines, lines_float, lines_sink = parts
+    return lines, lines_float, lines_sink, _gap_cells(result, min(width, height) * 0.006), simplified
 
 
 def gap_fraction(gap_fill):
@@ -294,8 +353,106 @@ def gap_fraction(gap_fill):
     return 0.0 if gap_fill >= 100.0 else 0.5 * 0.02 ** (gap_fill / 100.0)
 
 
-def _build(scene, depsgraph):
-    """(Re)plan the preview for the scene's current Fondant settings."""
+def _start_scale_check(target, source, plan, shape, info, scale, fill_poles):
+    """Start checking the suggested Scale (2026-12-11: the one-shot estimate scale x tolerance /
+    worst left floaters on the user's Serpentine Tube, because a new Scale moves the parts).
+    One trial plan per timer tick (_scale_step), at most SCALE_TRIES; started only when parts
+    float or sink because of the curve, and a trial passes only when NO part floats or sinks
+    (D2-5, 2026-12-11); a replan or Clear Preview cancels it. Trial scales are whole
+    hundredths, so the Scale shown is the Scale checked."""
+    hint = fondant_uv.suggested_scale(info, scale)
+    if hint is None:
+        return None
+    _scale_search.clear()
+    _scale_search.update(target=target, source=source, plan=plan, shape=shape, base=scale,
+                         scale=scale, hint=hint, tries=0, fill_poles=fill_poles,
+                         left=info["float_curved"] + info["sink_curved"])
+    if bpy.app.timers.is_registered(_scale_step):
+        bpy.app.timers.unregister(_scale_step)
+    bpy.app.timers.register(_scale_step, first_interval=SCALE_STEP_DELAY)
+    return (floor(hint * 100) / 100, None, _scale_search["left"])
+
+
+def _scale_trial():
+    """One trial plan of the Scale search; returns the hint to show, or None to go on."""
+    search = _scale_search
+    width, height, mask = search["shape"]
+    trial = floor(min(search["hint"], search["scale"] - 0.01) * 100 + 1e-6) / 100
+    if trial <= search.get("low", 0.0):      # between a failing Scale and one past the limit
+        trial = floor((search["scale"] + search["low"]) * 50 + 1e-6) / 100
+        if trial <= search["low"] or trial >= search["scale"]:
+            return (search["scale"], "limit", search["left"])
+    if trial < 0.05 or search["tries"] >= SCALE_TRIES:
+        return (search["scale"], "limit" if "low" in search else False, search["left"])
+    search["tries"] += 1
+    _stats["scale_checks"] += 1
+    k = trial / search["base"]
+    plan = dict(search["plan"], mask=None if mask is None else FootprintMask(
+        mask.cells, mask.width * k, mask.height * k))
+    scene = _preview.scene
+    if scene is None:
+        return (search["scale"], False, search["left"])
+    saved = fondant_uv._cache["samples"]
+    view_layer = bpy.context.view_layer if bpy.context.scene == scene else None
+    depsgraph = (view_layer or scene.view_layers[0]).depsgraph
+    try:
+        result = fondant_uv.plan_mesh(search["target"], depsgraph, width * k, height * k,
+                                      unwrap=True, may_unwrap=False,
+                                      fill_poles=search["fill_poles"], **plan)
+    except fondant_uv.NeedsUnwrap:   # the cached unwrap is gone (the replan restarts the check)
+        return (search["scale"], False, search["left"])
+    except ValueError:      # past the planner's part limit: try between this and the last Scale
+        search["low"] = trial
+        return None
+    except ReferenceError:  # the target or source was deleted meanwhile
+        return (search["scale"], False, search["left"])
+    finally:
+        fondant_uv._cache["samples"] = saved     # the user's own replan keeps its samples
+    info = result.info
+    left = info["float_count"] + info["sink_count"]     # every pink or red part, not only the
+    if not left:                                         # curve's (D2-5: 2 parts at 0.50 on the
+        return (trial, True, 0)                          # Serpentine Tube floated at a facet edge)
+    if info["float_curved"] + info["sink_curved"]:
+        hint = min(fondant_uv.suggested_scale(info, trial) or trial, trial * 0.95)
+    else:   # only edge-tilted parts left, usually just over tolerance: step down gently
+        worst = max(info["worst_float"], info["worst_sink"])
+        hint = trial * info["tolerance"] / worst if worst > 0 else trial
+    search.update(scale=trial, left=left, hint=hint)
+    return None
+
+
+def _scale_step():
+    if _preview is None or not _scale_search or _preview.scale_hint is None:
+        return None
+    hint = _scale_trial()
+    if hint is None:
+        if _scale_search["tries"] < SCALE_TRIES:
+            return SCALE_STEP_DELAY
+        hint = _scale_trial()               # out of tries: the final answer
+    _preview.scale_hint = hint
+    _scale_search.clear()
+    core.tag_redraw()
+    return None
+
+
+def finish_scale_check():
+    """Run the whole Scale search now (tests; timers do not run headless)."""
+    if bpy.app.timers.is_registered(_scale_step):
+        bpy.app.timers.unregister(_scale_step)
+    while _scale_search and _preview is not None and _preview.scale_hint is not None:
+        if _scale_step() is None:
+            break
+
+
+def _stop_scale_check():
+    _scale_search.clear()
+    if bpy.app.timers.is_registered(_scale_step):
+        bpy.app.timers.unregister(_scale_step)
+
+
+def _build(scene, depsgraph, may_unwrap=False):
+    """(Re)plan the preview for the scene's current Fondant settings. may_unwrap: a click may run
+    the temporary unwrap of a target with no UV map; the replan timer may not."""
     global _batches
     settings = _settings(scene)
     target, source = settings.target, settings.source
@@ -304,7 +461,10 @@ def _build(scene, depsgraph):
     _batches = None
     preview.anchors, preview.error = (), ""
     preview.filled = 0
-    preview.lines = preview.gaps = None
+    preview.lines = preview.gaps = preview.lines_float = preview.lines_sink = None
+    preview.warnings, preview.info, preview.scale = (), None, settings.scale
+    preview.needs_unwrap, preview.scale_hint = False, None
+    _stop_scale_check()
     if target is None or source is None:
         preview.error = "Pick a target and a source"
     elif source == target or not _source(settings, source):
@@ -315,26 +475,37 @@ def _build(scene, depsgraph):
                 source, settings.axis, settings.scale, depsgraph)
             if width <= 1e-6 or height <= 1e-6:
                 raise ValueError("The source is flat across the chosen Outward Axis")
-            result = plan_mesh(target, depsgraph, width, height, mask=mask,
-                               overlap=settings.overlap / 100, rotation=settings.rotation,
-                               min_gain_fraction=gap_fraction(settings.gap_fill),
-                               arrangement=settings.arrangement)
+            plan = dict(mask=mask, overlap=settings.overlap / 100, rotation=settings.rotation,
+                        min_gain_fraction=gap_fraction(settings.gap_fill),
+                        arrangement=settings.arrangement)
+            warnings = []
+            result = fondant_uv.plan_mesh(target, depsgraph, width, height, unwrap=True,
+                                          may_unwrap=may_unwrap, fill_poles=settings.fill_poles,
+                                          **plan)
+        except fondant_uv.NeedsUnwrap as missing:
+            preview.error, preview.needs_unwrap = str(missing), True
         except ValueError as error:
             preview.error = str(error)
         else:
             _stats["plans"] += 1
             preview.anchors = result.anchors
             preview.filled = result.filled
+            preview.info = result.info
+            preview.warnings = tuple(warnings + list((result.info or {}).get("warnings", ())))
             preview.source_frame, preview.contact = frame, contact
-            preview.lines, preview.gaps, preview.simplified = _geometry(
-                result, width, height, wire, low, high)
+            (preview.lines, preview.lines_float, preview.lines_sink, preview.gaps,
+             preview.simplified) = _geometry(result, width, height, wire, low, high)
             uncovered = sum(sample.area for sample in result.uncovered)
             preview.missing = uncovered / result.total_area if result.total_area else 0.0
             preview.group_parts = max(1, int(source.get("part_count", 1)))
+            if result.info and result.info["float_curved"] + result.info["sink_curved"]:
+                preview.scale_hint = _start_scale_check(
+                    target, source, plan, (width, height, mask), result.info, settings.scale,
+                    settings.fill_poles)
     return preview
 
 
-def _replan():
+def _replan(may_unwrap=False):
     if _preview is None:
         return None
     scene = _preview.scene
@@ -343,16 +514,17 @@ def _replan():
         return None
     view_layer = bpy.context.view_layer if bpy.context.scene == scene else None
     view_layer = view_layer or scene.view_layers[0]
-    _build(scene, view_layer.depsgraph)
+    _build(scene, view_layer.depsgraph, may_unwrap)
     core.tag_redraw()
     return None
 
 
-def flush():
-    """Run a pending live replan now (before Place Parts and in tests)."""
+def flush(may_unwrap=False):
+    """Run a pending live replan now (before Place Parts and in tests). may_unwrap: called from a
+    click (Place Parts), so the temporary unwrap may run."""
     if bpy.app.timers.is_registered(_replan):
         bpy.app.timers.unregister(_replan)
-        _replan()
+        _replan(may_unwrap)
 
 
 def _batches_for(preview):
@@ -361,7 +533,8 @@ def _batches_for(preview):
     if shader is None:
         return None
     made = {}
-    for name, kind in (("gaps", 'TRIS'), ("lines", 'LINES')):
+    for name, kind in (("gaps", 'TRIS'), ("lines", 'LINES'), ("lines_float", 'LINES'),
+                       ("lines_sink", 'LINES')):
         data = getattr(preview, name)
         if data is not None and len(data):
             made[name] = batch_for_shader(shader, kind, {"pos": data})
@@ -399,12 +572,13 @@ def _draw_preview():
     if gaps is not None:
         shader.uniform_float("color", (1.0, 0.42, 0.05, 0.55))
         gaps.draw(shader)
-    lines = made.get("lines")
-    if lines is not None:
-        gpu.state.line_width_set(1.5)
-        shader.uniform_float("color", (0.20, 0.82, 0.75, 0.85))
-        lines.draw(shader)
-        gpu.state.line_width_set(1.0)
+    gpu.state.line_width_set(1.5)
+    for name, color in (("lines", LINE_COLOR), ("lines_float", FLOAT_COLOR), ("lines_sink", SINK_COLOR)):
+        lines = made.get(name)
+        if lines is not None:
+            shader.uniform_float("color", color)
+            lines.draw(shader)
+    gpu.state.line_width_set(1.0)
     gpu.state.depth_test_set('NONE')
     gpu.state.blend_set('NONE')
 
@@ -472,7 +646,7 @@ class ZK_OT_fondant_preview(bpy.types.Operator):
     def execute(self, context):
         global _handle, _preview
         clear_report(context)
-        _preview = _build(context.scene, context.evaluated_depsgraph_get())
+        _preview = _build(context.scene, context.evaluated_depsgraph_get(), may_unwrap=True)
         if _preview.error and not _preview.anchors:
             self.report({'WARNING'}, _preview.error)
         _handle = bpy.types.SpaceView3D.draw_handler_add(_draw_preview, (), 'WINDOW', 'POST_VIEW')
@@ -538,7 +712,7 @@ class ZK_OT_fondant_commit(bpy.types.Operator):
         )
 
     def invoke(self, context, event):
-        flush()
+        flush(may_unwrap=True)
         if not self.poll(context):
             return {'CANCELLED'}
         if _preview.part_count >= 300:
@@ -550,7 +724,7 @@ class ZK_OT_fondant_commit(bpy.types.Operator):
             self.layout.label(text=f"Place {_preview.part_count} NMS parts?")
 
     def execute(self, context):
-        flush()
+        flush(may_unwrap=True)
         if not self.poll(context):
             return {'CANCELLED'}
         preview = _preview
@@ -565,9 +739,73 @@ class ZK_OT_fondant_commit(bpy.types.Operator):
 
 
 
+def float_sink_lines(preview):
+    """The panel's Float or Sink report (D2-1 decision 3), as (text, alert) lines."""
+    info = preview.info
+    if not info:
+        return []
+    lines = []
+    for kind, color, edge, curve in (
+            ("float", "pink", "edges up to {:.3f} m off the surface",
+             "Why: the curve is too tight for the part (convex)"),
+            ("sink", "red", "surface up to {:.3f} m through the part",
+             "Why: the surface curves up into the part (concave)")):
+        count = info[f"{kind}_count"]
+        if not count:
+            continue
+        lines.append((f"{count} parts {kind} ({color}): " + edge.format(info[f"worst_{kind}"]), True))
+        curved = info.get(f"{kind}_curved", count)
+        if curved:
+            lines.append((curve, False))
+        if curved < count:     # 2026-12-11: only blame the curve where the curve is the cause
+            some = f" ({count - curved} of them)" if curved else ""
+            lines.append((f"Why{some}: tilted on uneven surface (an edge or a crease), not the curve",
+                          False))
+    hint = preview.scale_hint if lines else None
+    if hint is not None:
+        scale, checked, left = hint
+        if checked is None:
+            lines.append(("Checking a Scale that keeps the parts on the curve...", False))
+        elif checked is True:
+            lines.append((f"Scale {scale:.2f}: no part floats or sinks (checked)",
+                          False))
+        elif checked == "limit":
+            lines.append((f"Checked down to Scale {scale:.2f}: smaller needs more parts than "
+                          "Fondant can plan", False))
+        else:
+            lines.append((f"Checked down to Scale {scale:.2f}: parts still float or sink from "
+                          "the curve", False))
+    loops = info.get("loops") or []
+    text = f"UV map: {info['islands']} island{'s' * (info['islands'] != 1)}"
+    if loops:
+        text += f", {len(loops)} closed loop{'s' * (len(loops) != 1)}"
+    lines.append((text, False))
+    return lines
+
+
+def pole_line(preview):
+    """The panel's Fill Poles line ("" when Fill Poles is off or did nothing to say); a cap too
+    curved for flat parts is a warning (preview.warnings) instead."""
+    info = preview.info or {}
+    if not info.get("fill_poles"):
+        return ""
+    if info["pole_parts"]:
+        caps = info["pole_caps"]
+        return f"{info['pole_parts']} of them fill {caps} pole cap{'s' * (caps != 1)} (Fill Poles)"
+    return "" if info["pole_error"] else "Fill Poles: no open pole caps"
+
+
+def _draw_float_sink(layout, preview):
+    for text, alert in float_sink_lines(preview):
+        row = layout.row()
+        row.alert = alert
+        row.label(text=text, icon='ERROR' if alert else 'BLANK1')
+
+
 def draw(layout, context):
     settings = context.scene.ziggys_kitchen.fondant
     layout.prop(settings, "target")
+    layout.prop(settings, "fill_poles")
     layout.prop(settings, "source")
     layout.prop(settings, "axis")
     layout.prop(settings, "rotation")
@@ -579,15 +817,23 @@ def draw(layout, context):
     if preview is None or preview.scene_name != context.scene.name:
         layout.operator(ZK_OT_fondant_preview.bl_idname)
         return
+    for warning in preview.warnings:
+        layout.label(text=warning, icon='ERROR')
     if preview.error:
         layout.label(text=preview.error, icon='ERROR')
+        if preview.needs_unwrap:
+            layout.operator(ZK_OT_fondant_preview.bl_idname, text="Unwrap Target", icon='UV')
     else:
         layout.label(text=f"{len(preview.anchors)} placements, {preview.part_count} NMS parts")
         if preview.filled:
             layout.label(text=f"{preview.filled} of them close gaps enclosed by parts", icon='INFO')
+        poles = pole_line(preview)
+        if poles:
+            layout.label(text=poles, icon='INFO')
         gaps = layout.row()
         gaps.alert = preview.missing > 0.0005
         gaps.label(text=f"{preview.missing:.1%} estimated uncovered (orange)")
+        _draw_float_sink(layout, preview)
         if preview.simplified:
             layout.label(text="Many parts: outlines simplified", icon='INFO')
     layout.operator(ZK_OT_fondant_clear.bl_idname)

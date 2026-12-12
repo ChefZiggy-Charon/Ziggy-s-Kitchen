@@ -81,8 +81,11 @@ class FondantLive(unittest.TestCase):
     def test_non_rectangular_part_shows_gaps(self):
         s = self.settings
         s.target, s.source, s.axis = _panel(), _disc(), "+Z"
+        # Grid: since D2-2's whole-count Overlap rule (6 / 0.95 rounds to 6 discs across), Free
+        # and Rows close the corner gaps with extra parts; on the even grid they stay open.
+        s.arrangement = "GRID"
         p = self.preview()
-        self.assertGreater(p.missing, 0.001, "a disc cannot close every gap at 5% overlap")
+        self.assertGreater(p.missing, 0.001, "a disc cannot close every gap on the even grid")
         self.assertTrue(len(p.gaps) and len(p.gaps) % 6 == 0)
         # the outline is the disc, not its square: no point near a corner of the square
         local = p.lines - np.array(p.anchors[0].position, np.float32)
@@ -114,7 +117,9 @@ class FondantLive(unittest.TestCase):
         tris = [(0, 1, 2), (0, 2, 3)]
         flat = fondant_surface.plan_panel(corners, tris, 1.0, 0.5)
         turned = fondant_surface.plan_panel(corners, tris, 1.0, 0.5, rotation=pi / 2)
-        self.assertLessEqual(abs(len(turned.anchors) - len(flat.anchors)), 2)
+        # D2-2 whole-count rule: 6 x 8 = 48 vs 4 x 13 = 52 (4 / 0.5 / 0.95 = 8.4 -> 8,
+        # 6 / 0.5 / 0.95 = 12.6 -> 13); before it, 63 vs 65 (rounding up)
+        self.assertLessEqual(abs(len(turned.anchors) - len(flat.anchors)), 0.1 * len(flat.anchors))
         self.assertFalse(turned.uncovered)
 
     def test_errors_keep_the_preview_live(self):

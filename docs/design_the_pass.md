@@ -26,3 +26,7 @@ Moved out of the project's status.md on 2026-11-16 (consolidation). Read this on
 - save_name (new scene property) is set by Change Target and Take from Pin (save_title(): the slot's SaveName, or "Expedition"); targets picked before read it once through _cached. Take from Pin now stores the Steam account label (account_label()) instead of the st_ folder; old pin targets look it up once.
 - Jet symbol: SHIP_PNG (32 x 32 PNG, base64 in the module, drawn with PIL from a mirrored polygon) written to the temp folder and loaded with previews (ship_icon(); 0 in background Blender -> built-in 'AUTO'). Removed in unregister.
 - Test: zk_tests\test_pass_header_1130.py.
+
+## User requirements moved verbatim from status.md General rules (2026-12-11)
+- The Pass is NOT for new or casual users: expert gate in the add-on preferences, no hand-holding. A normal tool panel, part of Solo Mode and draggable like the others, first by default (user, 2026-11-17; 0.11.6); Order Up! in its header and floating in the viewport (both kept). Target picker lists corvettes only. Reading saves must be fast. Replace ship clears the whole scene. A different Base Builder Name is confirmed before renaming the ship on push. Every byte of the save The Pass doesn't change is written back exactly as read, including invalid UTF-8 the game writes.
+- Every way to Order Up! (header, floating button, shortcut) asks the rename question when the Base Builder name differs, and waits for the answer (user, 2026-11-17; floating button fixed 0.11.6).

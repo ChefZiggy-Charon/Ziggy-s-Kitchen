@@ -9,7 +9,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 import heapq
 from itertools import product
-from math import floor, hypot
+from math import ceil, floor, hypot
 
 import numpy as np
 
@@ -89,6 +89,50 @@ class Coverage:
     tangent: tuple = None    # layout direction (plan_panel), for drawing gap cells
     cell: tuple = None       # sample cell size (along tangent, across), for drawing gap cells
     filled: int = 0          # anchors added to close gaps enclosed by parts (plan_panel)
+    gap_axes: object = None  # UV planner: (len(uncovered), 2, 3) cell edge vectors per gap sample
+    standoff: object = None  # UV planner: (len(anchors), 2) worst float, worst sink per part (m)
+    info: dict = None        # UV planner: islands, loops, stretch, warnings (fondant_uv.plan_uv)
+
+
+def whole_count(span, size, overlap):
+    """Parts across a span (user, 2026-12-10, D2-1 decision 4): the nearest whole count to
+    span / (size x (1 - overlap)), but never fewer than ceil(span / size), so neighbours still
+    meet (overlap never below 0). Used by both planners, round a closed loop too."""
+    if span <= 1e-12:
+        return 1
+    meet = ceil(span / size - 1e-6)    # 1e-6: float32 UVs (a 2 m span read as 2.0000001 m: 3 parts)
+    nearest = floor(span / (size * (1 - overlap)) + 0.5)
+    return max(1, meet, nearest)
+
+
+def greedy_select(hits, areas, min_gain=0.0, max_placements=2000):
+    """Indices of the candidates the greedy pass keeps (largest new area first, then the
+    redundant ones pruned) and the per-sample cover counts. hits: one index array per
+    candidate. Shared by solve() and the UV planner."""
+    queue = [(-float(areas[group].sum()), index) for index, group in enumerate(hits)]
+    queue = [item for item in queue if item[0] < 0]
+    heapq.heapify(queue)
+    counts = np.zeros(len(areas), np.int64)
+    selected = []
+    while queue and len(selected) < max_placements:
+        previous, candidate = heapq.heappop(queue)
+        group = hits[candidate]
+        gain = float(areas[group][counts[group] == 0].sum())
+        if gain <= 0 or gain < min_gain:
+            continue
+        if gain < -previous:
+            heapq.heappush(queue, (-gain, candidate))
+            continue
+        selected.append(candidate)
+        counts[group] += 1
+    retained = []
+    for candidate in reversed(selected):
+        group = hits[candidate]
+        if len(group) and (counts[group] > 1).all():
+            counts[group] -= 1
+        else:
+            retained.append(candidate)
+    return retained[::-1], counts
 
 
 def _arrays(samples):
@@ -152,31 +196,8 @@ def solve(samples, anchors, width, height, *, depth, min_normal_dot, mask=None,
         raise ValueError("candidate limit exceeded: raise Scale or cover a smaller patch")
     areas = _arrays(samples)[2]
     hits = list(_hit_arrays(samples, anchors, width, height, depth, min_normal_dot, mask))
-    queue = [(-float(areas[group].sum()), index) for index, group in enumerate(hits)]
-    queue = [item for item in queue if item[0] < 0]
-    heapq.heapify(queue)
-    counts = np.zeros(len(samples), np.int64)
-    selected = []
-    while queue and len(selected) < max_placements:
-        previous, candidate = heapq.heappop(queue)
-        group = hits[candidate]
-        gain = float(areas[group][counts[group] == 0].sum())
-        if gain <= 0 or gain < min_gain:
-            continue
-        if gain < -previous:
-            heapq.heappush(queue, (-gain, candidate))
-            continue
-        selected.append(candidate)
-        counts[group] += 1
-
-    retained = []
-    for candidate in reversed(selected):
-        group = hits[candidate]
-        if len(group) and (counts[group] > 1).all():
-            counts[group] -= 1
-        else:
-            retained.append(anchors[candidate])
-    return Coverage(tuple(reversed(retained)), tuple(
+    kept, counts = greedy_select(hits, areas, min_gain, max_placements)
+    return Coverage(tuple(anchors[index] for index in kept), tuple(
         sample for sample, count in zip(samples, counts.tolist()) if count == 0
     ), float(areas.sum()))
 

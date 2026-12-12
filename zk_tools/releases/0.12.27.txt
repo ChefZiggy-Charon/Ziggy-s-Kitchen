@@ -1,0 +1,55 @@
+Ziggy's Kitchen 0.12.27 released 2026-12-12 01:53 (was 0.12.26)
+zip: ziggys_kitchen-0.12.27.zip (23,955,805 bytes, 37 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.12.26-before-0.12.27.zip
+held files moved to: Claude outputs/_to_delete/released_0.12.27
+
+held entries:
+  fondant_uv.py c32b5027 — NEW: plan from the target's UV map (islands, closed loops, cached analysis, float / sink, warnings) (Fondant D2-2 2026-12-10)
+  fondant.py a4fadfdb — whole_count (Overlap = nearest whole count), greedy_select shared, Coverage fields for the UV planner (Fondant D2-2 2026-12-10)
+  fondant_surface.py 15129d9e — plan_panel: whole-count Overlap measured along the surface (Fondant D2-2 2026-12-10)
+  fondant_preview.py 0bc3ea97 — Plan from (UV Map / Flat Panel), no-UV fallback warning, float / sink colors and report, UV gap cells (Fondant D2-2 2026-12-10)
+  fondant_uv.py 95a8a4ee — rim normals by corner angle, true float/sink under the outline, Why only blames the curve when it is the cause, Fill Poles, temporary Smart UV unwrap when no UV map (Fondant D2 round 2 2026-12-11)
+  fondant_preview.py 3960746c — Fill Poles checkbox (UV Map only), pole and tilt report lines, unwrap warning (Fondant D2 round 2 2026-12-11)
+  fondant.py b9d997d4 — whole_count tolerance 1e-6 (float32 UVs) (Fondant D2 round 2 2026-12-11)
+  fondant_uv.py ec2c20c2 — temporary unwrap only from a click (crash fix), cached by the local mesh, NeedsUnwrap; no flat-panel fallback (Fondant D2-4 2026-12-11)
+  fondant_preview.py 998b571f — Unwrap Target button, Flat Panel removed from the panel (plan_from hidden), checked Scale suggestion (timer, one plan per tick) (Fondant D2-4 2026-12-11)
+  fondant_preview.py aa9664d2 — checked Scale passes only with no floating or sinking part at all (edge-tilted leftovers step down gently); line reads 'no part floats or sinks (checked)' (Fondant D2-5 2026-12-11)
+
+md5s:
+  __init__.py 651e503f3570cecca3c16a8f2ac38a2c
+  balance_scale.py 630b68fc4ff2fa2ddf89bcbc78d275b1
+  blender_manifest.toml f551b64a77d0fe0afdd4d1edc80fd93e
+  broom.py e45e356aec9da7d810783dd62af9454d
+  cable_rig.py bb155767f4d0107dba805a55edeb0852
+  chefs_tray.py 6f680b70b2ddb2d587b5300a035a9aac
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py 869dd3f3b46c653e5dd04c0fa8f9b4bb
+  collision_catalog.json 8816427067cab3f67a83e624f3f0076f
+  cooking_twine.py 73d80f82236990ca2af5fcb3d746c4bb
+  core.py 878e3b58942e4a549945a88820eb4064
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  fondant.py b9d997d426f4036f9a1ca3c1ba286a54
+  fondant_preview.py aa9664d26d77785dbedc05fdb64ad346
+  fondant_surface.py 15129d9ecf539f46d14735a16938e81e
+  fondant_uv.py ec2c20c2365cd4389ff9872288288569
+  forward.py 5fc9283e9f8e974cd05a15f3d194b416
+  hangar_profiles_v2.json 822bb6c2a03f8a8511615c36bd2199a3
+  kitchen_window.py f930a28787ba9f021b4854362dbbff1d
+  known_issues.json c663ec0b7f499bf84899d3e464b2e435
+  mesh_curves.py 19bbc51b46d697c0a1d4da1babc2b9a0
+  mm_texmatch.py 38396002f70b9e29a0f6202715cec531
+  mm_threemf.py 8ff291120563eeeef5300fdfde1a9ab0
+  model_monkey.py ccaff79e43875ef43797825e772d6677
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py d6833773cc40ab901fdbaf64809a9700
+  sous_chefs.py 89333b6a4add6a42c4824de1abeff091
+  sous_chefs_assets.blend 6cd8e0a4df7f5268d659cd7843abea75
+  sous_chefs_figures.npz eb61e5fc67e8ea53212805cf408f2e3f
+  sous_chefs_heads.npz ecf7c5c4a497c4d1678d2e03dc09629e
+  sous_chefs_picker.npz 4113988232d843352f2b927c4e11a368
+  sous_chefs_pilot_extras.npz 1e03e032bf4ad2782adf2f6547e6dd43
+  sous_chefs_textures.pack 072c9db96c6d9797767dbaf915b11b66
+  the_pass.py 482cbf4d2de8c750f738eb490df0486b
+  twine_casing.py dfeaf6b31fa2b7674089f61453a80012
+  twine_sockets.json 26a818ceee771f49051c1b5e13eea308
+  z_referee.py c54a230e4105fa01562726a6eb11f7ec

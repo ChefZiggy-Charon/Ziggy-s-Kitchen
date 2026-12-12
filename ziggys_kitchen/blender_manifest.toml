@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "ziggys_kitchen"
-version = "0.12.26"
+version = "0.12.27"
 name = "Ziggy's Kitchen"
 tagline = "Public beta: diagnostic, repair and building tools for No Man's Sky bases"
 maintainer = "ChefZiggy"

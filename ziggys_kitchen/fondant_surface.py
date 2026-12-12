@@ -5,7 +5,7 @@ from math import ceil, cos, floor, hypot, sin
 
 import numpy as np
 
-from .fondant import Anchor, SurfaceSample, _dot, _hit_arrays, choose_layout
+from .fondant import Anchor, SurfaceSample, _dot, _hit_arrays, choose_layout, whole_count
 
 
 def _subtract(a, b):
@@ -77,9 +77,8 @@ def plan_panel(vertices, triangles, width, height, *, overlap=0.05, rotation=0.0
     span_x = max(x for uv, _, _ in projected for x, _ in uv) - low_x
     span_y = max(y for uv, _, _ in projected for _, y in uv) - low_y
 
-    def raster(spacing_x, spacing_y, limit):
-        nx = ceil(span_x / spacing_x)
-        ny = ceil(span_y / spacing_y)
+    def raster(spacing_x, spacing_y, limit, counts=None):
+        nx, ny = counts or (max(1, ceil(span_x / spacing_x)), max(1, ceil(span_y / spacing_y)))
         if nx * ny > limit:
             raise ValueError("Surface too large for this part size: raise Scale or cover a smaller patch")
         dx, dy = span_x / nx, span_y / ny
@@ -111,9 +110,9 @@ def plan_panel(vertices, triangles, width, height, *, overlap=0.05, rotation=0.0
                     points[i, j] = position, face_normal
         return [(*points[key], dx * dy / _dot(points[key][1], normal)) for key in sorted(points)]
 
-    def anchors(spacing_x, spacing_y):
+    def anchors(spacing_x, spacing_y, counts=None):
         result = []
-        for position, face_normal, _ in raster(spacing_x, spacing_y, 20000):
+        for position, face_normal, _ in raster(spacing_x, spacing_y, 20000, counts):
             local_bitangent = _unit(_cross(face_normal, tangent))
             local_tangent = _cross(local_bitangent, face_normal)
             result.append(Anchor(position, local_tangent, local_bitangent, face_normal))
@@ -122,15 +121,22 @@ def plan_panel(vertices, triangles, width, height, *, overlap=0.05, rotation=0.0
     samples = tuple(SurfaceSample(*point) for point in raster(width / 10, height / 10, max_probes))
     if not samples:
         raise ValueError("Could not sample this target at the current part size")
-    grid = anchors(width * (1 - overlap), height * (1 - overlap))
+    # Overlap is a target: the nearest whole count of parts per span (D2-1 decision 4),
+    # measured along the surface (a bent panel's 5.0 m chord is 5.24 m of surface), so that
+    # parts still meet on a curved panel.
+    surface_x, surface_y = _surface_spans(samples, origin, normal, tangent, bitangent,
+                                          low_x, low_y, span_x, span_y, width / 10, height / 10)
+    columns, rows = whole_count(surface_x, width, overlap), whole_count(surface_y, height, overlap)
+    grid = anchors(0, 0, (columns, rows))
     if arrangement == "GRID":
         candidates = grid
-    elif arrangement == "ROWS":   # same row spacing as the grid, so rows line up
-        candidates = tuple(dict.fromkeys(grid + anchors(width / 3, height * (1 - overlap))))
+    elif arrangement == "ROWS":   # same rows as the grid, so rows line up
+        candidates = tuple(dict.fromkeys(grid + anchors(
+            width / 3, 0, (max(1, ceil(span_x / (width / 3))), rows))))
     else:
         candidates = tuple(dict.fromkeys(grid + anchors(width / 3, height / 3)))
     footprint_area = width * height * (mask.fill if mask is not None else 1.0)
-    cell = (span_x / ceil(span_x / (width / 10)), span_y / ceil(span_y / (height / 10)))
+    cell = (span_x / max(1, ceil(span_x / (width / 10))), span_y / max(1, ceil(span_y / (height / 10))))
     limits = {"depth": min(width, height) * 0.08, "min_normal_dot": cos(0.35), "mask": mask}
 
     def key_of(position):
@@ -143,6 +149,25 @@ def plan_panel(vertices, triangles, width, height, *, overlap=0.05, rotation=0.0
                          finish=lambda layout: fill_enclosed(layout, samples, grid, width, height,
                                                              key_of, tangent, limits))
     return replace(result, tangent=tangent, cell=cell)
+
+
+def _surface_spans(samples, origin, normal, tangent, bitangent, low_x, low_y, span_x, span_y,
+                   step_x, step_y):
+    """Longest run of surface along the layout's two directions (the longest sample row and
+    column, each cell's projected size stretched by the surface slope), never less than the
+    projected span."""
+    nx, ny = max(1, ceil(span_x / step_x)), max(1, ceil(span_y / step_y))
+    dx, dy = span_x / nx, span_y / ny
+    pos = np.array([sample.position for sample in samples], np.float64) - origin
+    nrm = np.array([sample.normal for sample in samples], np.float64)
+    i = np.clip(np.floor((pos @ np.array(tangent) - low_x) / max(dx, 1e-12)), 0, nx - 1).astype(np.int64)
+    j = np.clip(np.floor((pos @ np.array(bitangent) - low_y) / max(dy, 1e-12)), 0, ny - 1).astype(np.int64)
+    up = np.maximum(nrm @ np.array(normal), 1e-6)
+    stretch_x = np.sqrt(1 + ((nrm @ np.array(tangent)) / up) ** 2)
+    stretch_y = np.sqrt(1 + ((nrm @ np.array(bitangent)) / up) ** 2)
+    along = np.bincount(j, weights=dx * stretch_x, minlength=ny).max()
+    across = np.bincount(i, weights=dy * stretch_y, minlength=nx).max()
+    return max(span_x, float(along)), max(span_y, float(across))
 
 
 def _enclosed(open_cells, cells):

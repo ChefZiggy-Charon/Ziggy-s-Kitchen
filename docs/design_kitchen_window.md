@@ -77,3 +77,6 @@ Game shots: pad 2, classic station. All are almost black, with a few pink lit st
 
 ## 0.12.2 (released 2026-11-30; built 2026-11-29)
 The panel (window closed) worked out "Ship: N parts, w x l x h m" and the paragon on every sidebar redraw with ship_parts + ship_bounds (a Python walk of 8 box corners per part: tens of ms on a 2100-part ship, on every redraw and every frame of the panel slide). ship_summary(scene): one numpy pass (foreach_get matrix_world / bound_box over scene.objects, ObjectID mask, paragon found in the same loop), at most every SUMMARY_EVERY 0.5 s with a one-shot redraw so the line catches up. ship_parts / ship_bounds stay for opening the window. The slow draw was what left a gap under the Kitchen Window when Solo Mode switched to it (design_framework.md). Test zk_tests/test_round2_1129.py.
+
+## User requirements moved verbatim from status.md General rules (2026-12-11)
+- Corvettes do NOT dock in a freighter's hangar: they use a floating, glowing docking point above the freighter, one per side, usually near the bridge (user, 2026-11-18). The freighter reference is only a flat AVERAGE surface below that point (the hull top, nothing below deck, no hull detail).

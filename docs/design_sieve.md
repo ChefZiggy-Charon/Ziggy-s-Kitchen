@@ -46,3 +46,7 @@ Moved out of the project's status.md on 2026-11-16 (consolidation). Read this on
 
 ## Held after 0.12.4: report fold (user, 2026-11-30)
 - The 0.12.3 "Collision Map" fold (layout.panel ZK_sieve_top) hid the functional buttons; removed — _draw_top always draws. report_open (BoolProperty, default on) is a triangle at the start of the "Move Report to Viewport" row (only while the report is in the panel) and folds just the report's top: the Picked line and the size / hangar-fit box (_draw_fits). Known problem parts, cables, Split Long Cables, parts without data and the Known Problem Parts / Game Data sections stay.
+
+## User requirements moved verbatim from status.md General rules (2026-12-11)
+- Collision reports from the user or the community are anecdotal: consider them, don't assume they're valid. The Sieve says so to its users too: the "i" after its title (user, 2026-11-29; 0.12.1) explains that much of the report lists POTENTIAL problems, not guaranteed ones; cables are known issues.
+- Sieve Split Long Cables (user, 2026-11-24; refined 2026-11-29): cables and pipes are split into pieces no longer than Max Piece — 1 to 10 m, arrows in 0.1 m steps, 9.5 m by default (0.12.1), shown with one decimal (0.12.2); teleport cables are never split. Pieces of 5–10 m keep their "Cables to shorten" warning (user, 2026-11-24).

@@ -64,3 +64,5 @@ Baseline: v1.0.2 from an earlier chat; the tool was called Model Monkey from 1.0
 - Not supported: slicer paint data, composite materials, multiproperties, beam lattices, per-vertex colours (first corner's colour is used), vertical tile style differing from horizontal.
 - `scan_models` drops a .stl/.ply that sits beside a .3mf of the same name.
 
+## User requirements moved verbatim from status.md General rules (2026-12-11)
+- Model Monkey (user, 2026-11-25): brought into Ziggy's Kitchen, panel header "Model Monkey"; File > Import > Model Pack (.zip, .rar) kept; its preferences live in Ziggy's Kitchen's preferences. No watch folder (user, 2026-11-25; removed in 0.11.24). The multi-model picker has Select All (user, 2026-11-25).

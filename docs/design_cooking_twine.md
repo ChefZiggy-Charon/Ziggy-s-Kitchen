@@ -153,3 +153,6 @@ User: "Draw Chain: Ctrl/Alt/Shift does not restore normal mouse wheel behavior."
 - Tests: test_twine_round_1209.py and test_twine_scale_1209.py (modified wheel zooms, RUNNING_MODAL), test_fondant_round4_1210.py (zoom_delta direction, view3d.zoom arguments, no-window zoom returns False).
 - Not checkable headless: the zoom direction and "Zoom to Mouse Position" (mx / my are passed as window coordinates) need the user's look in real Blender.
 - Released in 0.12.26 (2026-12-10, together with Fondant). The user's answers on test build 3 (2026-12-10): zoom direction YES; Zoom to Mouse Position (modifier + wheel) NOT CHECKED, now a check in the 0.12.26 section of the checklist.
+
+## User requirements moved verbatim from status.md General rules (2026-12-11)
+- **Non-uniform scale (user, 2026-12-09): NMS parts cannot be scaled non-uniformly, except cable-type objects.** In game a non-uniformly scaled part reverts to 1x scale. Cables are the exception: scaling a cable's X and Y thickens it and works in game. Tools may scale parts uniformly only. Twine casings released in 0.12.24 broke this (pieces scaled along the line at bends and end teleporters, Continuous fills scaled to fit); the rework is released in 0.12.25: casing pieces are never scaled. Cooking Twine's Scale Selected (0.12.25) sets cable X/Y only, equal, never Z, never teleport cables.
