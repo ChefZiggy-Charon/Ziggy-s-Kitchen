@@ -1,4 +1,7 @@
-"""Run from the workspace with python zk_tests/fondant_bench.py."""
+"""RETIRED 2026-12-22: tests the grid planner that cell fitting replaced (test_fondant_cellfit_1222.py).
+Kept for reference; not collected (the name does not start with test_).
+
+Run from the workspace with python zk_tests/fondant_bench.py."""
 
 from itertools import product
 from math import ceil, cos, pi, sin

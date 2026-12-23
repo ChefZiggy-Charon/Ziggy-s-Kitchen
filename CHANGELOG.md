@@ -1,6 +1,10 @@
 # Changelog
 
-Ziggy's Kitchen, newest first. Taken from the project outline at 0.12.27.
+Ziggy's Kitchen, newest first. Taken from the project outline at 0.12.28.
+
+## 0.12.28
+
+Fondant: new planner, picked areas and redo. Cooking Twine: powered chains. (1) Fondant now fits one part to each section of the surface, with outer faces flush and each part at its own uniform size, so bends and edges are closed. Scale sets the largest part. Gap Fill starts at 100%, which covers everything; lower values leave out parts that would only hide a sliver. Fill Poles, Arrangement, the float / sink report (its red parts and Why lines) and the checked Scale suggestion are gone; pink still marks parts that stand off the surface. Older files still load, with Gap Fill at 100% and Rotation at 0. (2) New Pick Area: click to grow over a surface up to its sharp edges, or paint it. Each piece becomes its own area on a saved list with its own part and settings. Your mesh is not changed. (3) Flip Side puts the parts on the other side, Overhang limits how far parts hang past an open edge, and Follow Edges lays parts along the target's straight open edges. (4) The preview shows whole, shaded parts instead of outlines. (5) Placed parts can be redone, on picked areas and whole meshes: an Out of date sign shows when settings changed, Update Parts replaces the set, and Redo Spot replaces only the parts you pick. Fondant asks about parts you moved, added or deleted by hand. (6) Areas can be renamed, and their patch and the collection of their parts follow; a whole mesh keeps its own name. (7) Fixed: covering a mesh without a usable UV map could crash Blender with some other add-ons installed, or make Base Builder Extended delete parts placed on curves. (8) Cooking Twine: with Node Power on, Teleport Chain and Draw Chain also run a power cable alongside every teleport cable of the chain. With Fondant's preview off, only a very small check for its floating button runs.
 
 ## 0.12.27
 

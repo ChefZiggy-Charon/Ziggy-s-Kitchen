@@ -101,7 +101,7 @@ class TwineRound5(unittest.TestCase):
         self.s.tele_power = True
         self._chain()
         nodes = [o for o in self.sc.objects if o.name.startswith("T0_NODE") and o.get("ObjectID")]
-        self.assertEqual(len(lines_of(self.sc, "U_POWERLINE")), len(nodes) // 2)
+        self.assertEqual(len(lines_of(self.sc, "U_POWERLINE")), 2 * (len(nodes) // 2) + 1)   # 2026-12-20
 
     def test_the_bolt_sits_right_of_the_teleport_chain_row_for_teleport_only(self):
         self.s.line_type = 'TELEPORT'

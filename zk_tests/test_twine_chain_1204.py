@@ -140,7 +140,8 @@ class Placement(Base):
         self.setUp()
         self.s.tele_power = True
         self.chain()
-        self.assertEqual(len([o for o in self.sc.objects if o.get("ObjectID") == "U_POWERLINE"]), len(self.nodes()))
+        n = len(self.nodes())        # one per node, and one alongside each teleport cable (user, 2026-12-20)
+        self.assertEqual(len([o for o in self.sc.objects if o.get("ObjectID") == "U_POWERLINE"]), 2 * n + 1)
 
     def test_ends_follow_a_moved_node(self):
         self.chain()

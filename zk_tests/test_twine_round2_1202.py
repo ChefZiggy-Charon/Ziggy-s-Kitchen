@@ -199,7 +199,7 @@ class TwineRound2(unittest.TestCase):
         nodes = sorted((o for o in self.sc.objects if o.name.startswith("T0_NODE") and o.get("ObjectID")),
                        key=lambda o: o.name)
         power = lines_of(self.sc, "U_POWERLINE")
-        self.assertEqual(len(power), len(nodes) // 2)
+        self.assertEqual(len(power), 2 * (len(nodes) // 2) + 1)   # + one alongside each teleport cable (2026-12-20)
         doc = CR.load_sockets()
         pw = Vector(CR.sockets_for(doc, "U_MINIPORTAL", types=("power",))[0]["p"])
         bound = {}

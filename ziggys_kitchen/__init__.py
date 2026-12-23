@@ -18,7 +18,9 @@ from bpy.props import BoolProperty, BoolVectorProperty, EnumProperty, FloatPrope
 # re-runs this file but would keep the old tool modules in memory. Reload
 # them (core first) so an update takes effect without restarting Blender.
 for _name in ("core", "dpad", "forward", "balance_scale", "z_referee", "chopping_board", "mesh_curves",
-              "kitchen_window", "sieve", "the_pass", "broom", "cleaver", "cable_rig", "cooking_twine", "sous_chefs", "fondant", "fondant_surface", "fondant_preview", "mm_texmatch", "mm_threemf", "model_monkey"):
+              "kitchen_window", "sieve", "the_pass", "broom", "cleaver", "cable_rig", "cooking_twine", "sous_chefs", "fondant", "fondant_uv",
+              "fondant_area", "fondant_edges", "fondant_surface", "fondant_mix", "fondant_solid", "fondant_link", "fondant_pick",
+              "fondant_spot", "fondant_preview", "mm_texmatch", "mm_threemf", "model_monkey"):
     _mod = sys.modules.get(f"{__package__}.{_name}")
     if _mod is not None:
         importlib.reload(_mod)

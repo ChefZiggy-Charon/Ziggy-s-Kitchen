@@ -649,6 +649,9 @@ def is_group(obj):
 
 
 def visible(obj, view_layer):
+    from . import fondant_link
+    if obj.name in fondant_link.veiled_now:    # hidden only while Fondant previews their replacement
+        return True
     try:
         return obj.visible_get(view_layer=view_layer)
     except Exception:

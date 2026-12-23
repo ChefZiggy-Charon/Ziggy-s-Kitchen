@@ -1,4 +1,7 @@
-"""Fondant D2-5 (2026-12-11, the user's pass on test build 3): the checked Scale left 2 parts
+"""RETIRED 2026-12-22: tests the grid planner that cell fitting replaced (test_fondant_cellfit_1222.py).
+Kept for reference; not collected (the name does not start with test_).
+
+Fondant D2-5 (2026-12-11, the user's pass on test build 3): the checked Scale left 2 parts
 floating on the Serpentine Tube (BUILDLIGHTTABLE, Scale 0.50: 2 parts 0.0322 m off against a
 0.0321 m tolerance, tilted at a facet edge, so the curve-only check passed them). A trial Scale
 now passes only when NO part floats or sinks; edge-tilted leftovers step the Scale down gently.

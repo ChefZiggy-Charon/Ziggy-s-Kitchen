@@ -1,4 +1,7 @@
-"""Fondant D2-2 (2026-12-10): planning from the target's UV map (fondant_uv.py), the
+"""RETIRED 2026-12-22: tests the grid planner that cell fitting replaced (test_fondant_cellfit_1222.py).
+Kept for reference; not collected (the name does not start with test_).
+
+Fondant D2-2 (2026-12-10): planning from the target's UV map (fondant_uv.py), the
 whole-count Overlap rule in both planners, Plan from, float / sink report and colors.
 
 Headless. The planner tests need numpy only; the Blender tests skip without bpy.

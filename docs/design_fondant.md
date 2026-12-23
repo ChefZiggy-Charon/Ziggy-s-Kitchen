@@ -1,6 +1,8 @@
 # Fondant ? proposed tool plan
 
-Status: RELEASED in 0.12.26 (2026-12-10; rounds 1-4 and the identifier rename); built and held from 2026-12-09. Modules: fondant.py (solver, footprint mask), fondant_surface.py (panel sampling, plan_mesh), fondant_preview.py (panel, live preview, Place Parts).
+Status: RELEASED in 0.12.26 (2026-12-10; rounds 1-4 and the identifier rename); built and held from 2026-12-09. Cell fitting, picked areas, redo and rename released in 0.12.28. Modules: fondant.py (solver, footprint mask), fondant_surface.py (panel sampling, plan_mesh), fondant_preview.py (panel, live preview, Place Parts).
+
+How Fondant works now is in design_fondant_now.md (read that first; this file holds the history per build).
 
 ## Purpose
 
@@ -277,7 +279,7 @@ Next: D2-3 = the user's pass on checklist "Fondant D2 test build 2", then releas
 Task "Fondant D2-4 2026-12-11". The add-on stays 0.12.26 public beta; nothing is released. Held 2026-12-11 15:29 America/Chicago, on top of the D2 round 2 copies.
 
 Findings (user's pass on test build 2, 2026-12-11):
-1. Crash (Blender 5.3.1, EXCEPTION_ACCESS_VIOLATION in deg_update_eval_copy_datablock). The backtrace: a Python timer called an operator; inside that operator's depsgraph update a depsgraph_update_post handler ran another operator; Blender read a null pointer. The only Fondant timer that called operators was the D2 round 2 temporary unwrap (Edit Mode toggle + Smart UV Project from the replan timer). The info log matched: plan_from = 'UV', then editmode_toggle, then the crash. Whose handler made the inner call is unknown: the Python backtrace was empty, and ZK's five depsgraph handlers call no operators. Not reproducible headless (an operator inside a depsgraph handler during the unwrap only recursed). Fix: the unwrap runs only from a click (Preview Coverage, Unwrap Target, Place Parts), never from the replan timer. Only the user can confirm in real Blender that this ends the crash.
+1. Crash (Blender 5.3.1, EXCEPTION_ACCESS_VIOLATION in deg_update_eval_copy_datablock). The backtrace: a Python timer called an operator; inside that operator's depsgraph update a depsgraph_update_post handler ran another operator; Blender read a null pointer. The only Fondant timer that called operators was the D2 round 2 temporary unwrap (Edit Mode toggle + Smart UV Project from the replan timer). The info log matched: plan_from = 'UV', then editmode_toggle, then the crash. Whose handler made the inner call is unknown: the Python backtrace was empty, and ZK's five depsgraph handlers call no operators. Not reproducible headless (an operator inside a depsgraph handler during the unwrap only recursed). Fix: the unwrap runs only from a click (Preview Coverage, Unwrap Target, Place Parts), never from the replan timer. Only the user can confirm in real Blender that this ends the crash (confirmed 2026-12-22). Cause found 2026-12-22: see "Unwrap crash: add-on handlers in the temporary scene".
 2. S-tube (Serpentine Tube) floaters: "Using the suggested scale didn't eliminate all floaters. Going smaller does." Cause: the suggestion was a one-shot estimate (scale x tolerance / worst float). A new Scale moves the parts (whole-count Overlap), so a new worst part appears.
 
 User decisions (2026-12-11):
@@ -319,3 +321,672 @@ Tests: NEW zk_tests\test_fondant_d25_1211.py (3 tests); test_fondant_d24_1211.py
 Unwrap Target clarification: it works with the preview running (the check passed once done that way); it is greyed in Edit Mode by design and works in Object Mode.
 
 Decision closed (user, 2026-12-11): round parts under the whole-count Overlap rule are acceptable (the open question in "D2-2 build" item 10 and in "D2-4" Still open).
+
+## Phase C: Auto Turn, Mixed Sizes, height steps (held 2026-12-22) [never released; replaced by cell fitting, only the height steps are kept] [superseded before release; only the height steps went out, in 0.12.28]
+Task "Fondant phase C 2026-12-22", held 2026-12-22. Nothing released; version stays 0.12.27.
+
+### Decisions (user, 2026-12-22)
+- Approved building Auto Turn, Mixed Sizes at 100/75/50% (off by default) and the 1.1 mm height steps.
+- The ship hulls (Highwind, Heart of Gold) were an iterative process, refining areas where the user saw problems over several sessions; so Fondant's output is a first pass to refine, not a finished hull.
+
+### Held files and test build
+- fondant.py ac1dc851 (base 0.12.27 b9d997d4), fondant_uv.py e7e4a2d1 (base ec2c20c2), fondant_preview.py e3e801d8 (base aa9664d2), fondant_mix.py a0b079f1 (NEW). fondant_surface.py unchanged.
+- Test zip: Claude outputs\test_builds\ziggys_kitchen-0.12.27-fondant-c-test-2026-12-22.zip, 38 files, 23,942,463 bytes, md5 50f02e5ec5082c563e06e7af6648abdf (live add-on plus every held file, so the held Twine chain power is in it; title bar still reads 0.12.27 public beta).
+- Tests: run_changed.py on the four files, 108 tests, 0 failures, 0 errors, 0 skipped (NEW zk_tests\test_fondant_c_1222.py, 11 tests; run_changed.py maps fondant_mix.py). Full run_all.py not run (targeted rule). Install smoke on the exact zip passed; handler counts unchanged. Not seen in real Blender or in game.
+
+### What was built
+1. Auto Turn, checkbox, default ON: when parts float or sink at the chosen Rotation, a second plan a quarter turn on is tried and the better one kept (cost = parts off the surface + uncovered area in parts). A layout with none off is planned once.
+2. Mixed Sizes, checkbox, default OFF:
+   - Full-size parts within tolerance stay, parts past it come out. Open surface is filled largest first at 100/75/50%, each also a quarter turn on, only parts within tolerance.
+   - A part that came out returns where smaller ones left its area open; redundant parts are pruned.
+   - Coverage is judged in 3D (across UV islands), so its "uncovered" is stricter than the one-size UV figure; the panel's "One size:" line gives the one-size layout on the same 3D measure.
+   - Fillers must newly cover 1.7 x Gap Fill's share (2% to 50%) of their own area.
+   - No Scale check runs while it is on. Anchor.size carries the size; placed copies are scaled uniformly.
+3. Height steps (always on): at Place Parts, overlapping parts in one plane are stepped 1.1 mm apart (fondant_mix.step_heights).
+
+### Results, built version
+3.0 x 1.25 m panel, one size with Auto Turn -> Mixed Sizes (placements / 3D gap / off surface):
+
+| Target | One size, Auto Turn | Mixed Sizes |
+|---|---|---|
+| HoG neck | 344 / 2.7% / 47 | 404 / 0.2% / 0 |
+| HoG bow | 457 / 2.7% / 31 | 535 / 0.6% / 0 |
+| HoG aft side | 340 / 3.0% / 161 | 514 / 2.1% / 32 |
+
+- Panel at 0.4: Serpentine Tube 209 / 5.3% / 200 -> 445 / 5.6% / 78 (tight tubes stay weak).
+- In Blender with BUILDFLATPANEL (+Y, Scale 1, Rows, Overlap 5, Gap Fill 50): 01 S Wave 75 -> 91 placements, 12 -> 0 off; 07 Saddle 90 -> 126, 18 -> 0 off; 03 S Bend unchanged at 96.
+
+### Overhead
+No handler, timer or key map added. Replan (container): Auto Turn adds one plan only when parts are off (0.03 -> 0.06 s to 0.2 -> 0.37 s); Mixed Sizes 0.1 to 2.6 s, inside the replan only while on; the replan delay is 0.7 s instead of 0.25 s while it is on.
+
+### Study results (prototype numbers, before the build)
+Copied from Claude outputs\work_fondant_c_2026-12-22\FINDINGS.md.
+
+#### Rotation 0 -> 90, parts off the surface
+S Wave 80 -> 0 | S Bend 156 -> 0 | Serpentine 230 -> 200 | Saddle 0 -> 0 | HoG neck 210 -> 47 | bow 129 -> 31 | aft side 290 -> 161
+
+#### Better rotation, then mixed sizes 100/75/50 with quarter turns (parts / gap / off)
+| Target | Today | Mixed | Whole layout at x0.5 |
+|---|---|---|---|
+| HoG neck | 344 / 2.9% / 47 | 407 / 0.2% / 0 | 1443 / 1.3% / 97 |
+| HoG bow | 457 / 2.6% / 31 | 538 / 0.4% / 0 | 1795 / 2.8% / 1 |
+| HoG aft side | 340 / 3.0% / 161 | 509 / 1.6% / 26 | 1289 / 3.7% / 272 |
+| Saddle | 144 / 2.3% / 0 | 194 / 0.7% / 0 | 555 / 3.5% / 0 |
+| Serpentine tube | 209 / 5.3% / 200 | 434 / 5.3% / 78 | 798 / 5.5% / 315 |
+
+### Tried, not worth building
+- 3D pruning across UV islands of today's layout: saves 0 to 3 parts.
+- Tighten pass (shrink each part to what only it covers): saves no parts, layers 1.32 -> 1.29.
+- Overlap penalty: 2-9% fewer parts on the hull sections, but more gap.
+- 35% size step: more parts for small gains, except on tight tubes.
+
+## Mesh selection: requirements from the user's interview (2026-12-22) [step 1 built and held 2026-12-22, see "Mesh selection step 1: build"; step 2 built and held 2026-12-22, see "Redo and whole-part preview: build"; whole meshes got the redo on 2026-12-23, see "Whole meshes: build"] [released 0.12.28]
+Today: Target takes one whole mesh object; faces have to be separated by hand in Blender first. Step 1 is built and held (see "Mesh selection step 1: build"); steps 2 and 3 are not built.
+
+User's answers:
+- Cover whole objects or faces inside a big mesh, depending on size and surface needs.
+- Picking an area: click and grow (stops at sharp edges), paint in the viewport, by material or loose piece. Blender's Edit Mode selection was offered and not chosen.
+- By material: only the piece that was clicked; the material sets where the selection stops.
+- Each piece that doesn't touch the others is its own area.
+- The picked area becomes a separate patch object; the original stays whole.
+- A saved list of areas; each keeps its own part and settings and can be reopened.
+- Redoing a bad spot: the user chooses between replacing only that spot (the other parts stay put and count as cover) and redoing the whole area with new settings.
+- Parts moved or deleted by hand: a redo asks each time.
+- Overhang past an area's edge: set per area.
+- Side: automatic, with a flip button shown live (replaces the parked "which side" item).
+- Mirroring the parts to the other half of a ship: as an option ("There may be times symmetry isn't called for.").
+- Most annoying today: separating faces by hand, fixing bad spots after placing, messy downloaded meshes. ("One source part per run" was offered and not picked.)
+
+Proposed order (Claude, for the user to confirm):
+1. Pick an area (grow, paint, material / loose piece limits), patch object, saved list with part and settings per area, flip side, overhang per area.
+2. Redo: the spot or the whole area, asking about hand-edited parts.
+3. Mirror option.
+
+To check first (Claude): downloaded meshes often have split vertices along edges, so growing over connected faces may stop early; grow by vertex position and test on a real imported model. Overhang per area needs a new rule in the planner, which has none today.
+
+## Cell-fit planner: study and decisions (2026-12-22) [built and held 2026-12-22, see "Cell-fit planner: build"] [released 0.12.28]
+
+### User test of the phase C build
+- Zigzag (STORAGEPANEL -Y, Scale 0.45, Overlap 30, Rows, Gap Fill 50, Mixed Sizes, Auto Turn off): 664 parts with visible gaps at bends, though the panel said 0.2%.
+- Saddle (BUILDFLATPANEL +Y, Scale 1, Overlap 26.42, Grid, Gap Fill 25): 152 parts / 36 off; with Mixed Sizes 144 / 0 off (reproduced headless). The checklist's 90 / 126 numbers assumed Overlap 5, Rows, Gap Fill 50.
+- Verdict: coverage not close enough.
+
+### User decisions (2026-12-22 08:58 America/Chicago)
+Replace Fondant's planner with cell fitting, build a new test zip, and do this BEFORE mesh selection.
+1. Outer faces flush with the surface, as in the Codex file.
+2. Free per-part uniform scale. REVERSES the fixed 100/75/50% steps decided earlier the same day.
+3. Messy areas: full coverage by default; Gap Fill controls skipping tiny slivers.
+
+Reference: D:\Claude_Blender\Fondant\Fondant_D2C_Codex_Fitted.blend ("That's how I want the coverage"), with build.py and verify.py beside it. The folder is read-only for us.
+
+### Causes
+- The coverage test looks along the PART's normal, so wedges on convex bends count as covered.
+- Nothing makes neighboring edges meet.
+- Parts stand on the surface instead of sitting flush. Flush alone doesn't fix gaps (S Bend 1.6% -> 18.6% open).
+- Greedy with a true coverage test still leaves 0.25-1.05% open on the bends shapes and 6.65% on s_shoulder.
+
+### What Codex does
+One part per cell of a curvature-sized grid: a plane raised over the cell, the cell projected along surface normals, the part scaled and centered to cover it. It uses hand-written formulas for three test shapes, never the mesh.
+
+### Study and prototype (mesh + UV only)
+In Claude outputs\work_fondant_cellfit_2026-12-22\: cellfit.py (planner; numpy only, uses fondant_uv's mesh / sample helpers; dense prototype code, to be rewritten readably), common.py, run.py, extras.py, sweeps.py, render.py, picture.py (harness; container paths), results.txt, results_extras.txt, results_sweeps.txt, comparison.png.
+
+### Results (parts / open)
+| Case | Today, Mixed Sizes | Cell fit | Codex |
+| --- | --- | --- | --- |
+| Zigzag, user settings | 664 / 2.5% | 449 / 0.05% | none |
+| Serpentine, STORAGEPANEL | 871 / 8.1% | 447 / 0% | 476 / 0% |
+| Saddle, user settings | 144 / 0.3% | 105 / 0% | 112 / 0% |
+| S Bend, STORAGEPANEL | 92 / 1.6% | 96 / 0% | 96 / 0% |
+| Bellows | refused ("Surface too large") | 953 / 0% | |
+| hull s_neck | 77 / 2.2% | 95 / 0% | |
+| s_bownose | 163 / 1.7% | 106 / 0% | |
+| s_aft | 102 / 2.7% | 82 / 0% | |
+| s_shoulder | 97 / 2.0% | 197 / 0% | |
+| HoG_NeckTop | 428 / 1.3% | 448 / 0% | |
+| HoG_BowUpper | 538 / 1.3% | 494 / 0% | |
+| HoG_AftSide | 538 / 2.9% | 771 / 0% | |
+
+- The main chat re-tested six cell-fit layouts with an independent face-by-face ray test: it agrees.
+- Time: 0.07-0.30 s on small patches, 0.4 s Zigzag, 0.7 s Serpentine, 1.3 s Bellows, 1.4 s AftSide.
+
+### Algorithm
+1. Outer plate = the largest solid rectangle of the part's outward side, from a height map.
+2. Weld vertices by position (mandatory: s_aft with split vertices went from 82 to 631 parts, 8 s) and split UV islands that fold over themselves.
+3. Per island choose the direction (UV axes or best-scoring), long side along or across, fewest cells.
+4. Cut rows, then columns per row, by part size and surface turn (22.5 degrees per cell).
+5. Clip triangles to each cell, raise the plane over them, project along surface normals, size and center one part, choose the in-plane angle needing the smallest part, slide spare size off open edges.
+6. Cut again where too big, too bent or overhanging.
+7. Drop parts whose cell others already hide (across islands), then apply height steps on the outer faces.
+
+### Settings
+- Scale = the largest part.
+- Overlap = minimum overlap where size sets the spacing.
+- Gap Fill = skip parts that would newly hide less than a share of a part. 100% must mean full coverage and the default must be full coverage: choose the mapping and say so to the user. Skipping under 2% gave s_shoulder 161 parts / 0.70% and AftSide 647 / 0.13%.
+- Mixed Sizes, Auto Turn, Arrangement and Fill Poles lose their purpose: remove them from the panel, keep hidden properties so old files load (the rule used for plan_from).
+- Possible stand-off limit setting: 8 / 11 / 16% gave Zigzag 524 / 449 / 395 parts. Prototype default 11%; keep it internal unless the user asks.
+
+### Keep / replace
+- fondant_uv.py: keep mesh analysis, islands, vertex normals, samples, caches, temporary unwrap (only from a click: crash rule). Replace _anchors, _hits, _fill_enclosed, the plan_uv solve, Fill Poles.
+- fondant_mix.py: keep step_heights (fed outer-face planes); drop _mix, _fillers, Auto Turn.
+- fondant_preview.py: place by the outer plate, not the contact point.
+- The panel's "uncovered" must be the surface-normal test.
+- The float / sink report and the checked Scale need rethinking (the new planner bounds stand-off itself).
+
+### Weak spots and unverified
+- Creases: s_shoulder takes 2x the parts, sizes down to 0.12, up to 0.32 m proud.
+- Jagged outlines: s_neck 26.5% overhang (was 31.1%).
+- Round parts: 1.6x the parts.
+- Part backs show on the far side of thin open sheets (accepted by the user's decision 1).
+- Tiny parts: consider a minimum size.
+- Not run in the add-on, the live preview, on the user's PC or in game.
+- No raw downloaded ship tested (Test_Data viper-mk1.zip, viper-mk-2.zip, yts-27).
+- Same-plane overlaps not counted.
+- Not run at the user's Overlap 30 / 26.42.
+
+### Held work
+The held set stays as is: Fondant phase C (fondant.py ac1dc851, fondant_uv.py e7e4a2d1, fondant_preview.py e3e801d8, fondant_mix.py a0b079f1) and Twine chain power (cooking_twine.py 484f3222). A commit now would release both: do NOT commit until the new planner replaces phase C.
+
+## Cell-fit planner: build (held 2026-12-22) [released 0.12.28]
+
+### Held files and test build
+Task "Fondant cell-fit 2026-12-22", held 2026-12-22 16:12. Nothing released; version stays 0.12.27.
+
+| File | md5 | Base |
+|---|---|---|
+| fondant.py | 65e24331 | held copy ac1dc851 |
+| fondant_uv.py | d3f6b93b (task "Fondant unwrap crash 2026-12-22", held 22:01) | held copy baa18238 |
+| fondant_surface.py (now the planner) | ddbdf725 | 0.12.27 15129d9e |
+| fondant_mix.py (only step_heights left) | 7523f421 | held copy a0b079f1 |
+| fondant_preview.py | 6ebd2242 | held copy e3e801d8 |
+
+Twine chain power stays held unchanged (cooking_twine.py 484f3222).
+
+- Test zip: Claude outputs\test_builds\ziggys_kitchen-0.12.27-fondant-cellfit-test-2026-12-22b.zip, 38 files, md5 86212e6caf5c1d000defc9ba3f96c2a0 (only fondant_uv.py differs from the first cell-fit zip, md5 96b804e0c6e0930b845d8aa7659d885b, which it replaces; not install-smoked). It is the live add-on plus every held file, so Twine chain power is in it. The title bar still reads 0.12.27 public beta.
+- Tests on the first zip's files: run_changed.py on all six held files, 386 tests, 0 failures, 0 errors, 1 skipped (test_twine_p5_1207 RealBaseBuilder.test_export_import_repair: needs ZK_BB). Full run_all.py not run (targeted rule).
+- Install smoke on the first zip passed (install, Fondant preview + Place Parts, disable / enable twice, handler counts unchanged). release.py dry run passes.
+- User's test PASSED (checklist "Fondant cell-fit test build (2026-12-22)", all 12 checks with the OK tick, read 2026-12-22, doc rev 423): the No UV retest of the unwrap crash fix (no crash, Outliner Pro on), the teal outlines, a mesh of the user's own, and in game (faces flush, no gaps, no flicker). Cell fitting is seen in real Blender and in game.
+- New test file: zk_tests\test_fondant_cellfit_1222.py (29 tests, includes its own ray test).
+- Edited: test_fondant_blender, _live_1209, _round3_1210, _round4_1210, _uv_1211, _d24_1211.
+- Retired (renamed retired_*, not collected): test_fondant_uv_1210, test_fondant_d25_1211, test_fondant_c_1222, fondant_bench. Originals: Claude outputs\_to_delete\fondant_grid_tests_2026-12-22\.
+- Bundle, harness and picture: Claude outputs\work_fondant_cellfit_2026-12-22\build\bundle_a\ (harness\ needs container paths; Fondant_cellfit_before_after.png).
+
+### What was built
+In fondant_surface.plan_cells:
+
+1. outer_plate: the part's outer face is the largest solid rectangle of its outward side, from a 64 x 64 height map. Round parts also keep the shape of their face for the coverage test.
+2. Vertices are welded by position (also before the temporary Smart UV unwrap). An edge sharper than 35 degrees ends an island. Islands that fold over themselves are split. A mirrored target object keeps facing outward. A UV map that misses more than 1% of the surface is replaced by a temporary unwrap (less than that counts as uncovered).
+3. Rows, then cells, by part size and surface turn (22.5 degrees per cell). Of up to four layouts per island, the one needing the fewest parts is kept.
+4. One part per cell, projected along the surface's own normals, uniform scale. It is cut again when too large, too far off or more than 35% past an edge.
+5. Overlap is real overlap: parts grow over their neighbors where the surface is flat enough.
+6. Parts whose cell the others hide are dropped. A part counts as hiding a spot only when it lies at least 3 mm over it.
+7. "Uncovered" is measured along the surface normals. It agrees with the ray test (within 0.05 point in every full-coverage run).
+
+### Settings
+- Panel: Target, Source, Outward Axis, Rotation, Scale, Overlap, Gap Fill.
+- Gone from the panel: Fill Poles, Auto Turn, Arrangement, Mixed Sizes, the float / sink report and the checked Scale (its one-shot timer is gone too).
+- Hidden properties kept so older files load: plan_from, fill_poles, auto_turn, mixed_sizes, arrangement, rotation, gap_fill.
+- Gap Fill (new property "fill", default 100 = full coverage) leaves out parts that alone would hide less than 20% x (1 - Gap Fill)^2 of a full part: 75% -> 1.25%, 50% -> 5%, 0% -> 20%. It has a new property name because an old saved 50 would have meant gaps, so every older file opens at 100.
+- Rotation (new property "turn") turns the rows from the direction Fondant picks; 0 = its pick.
+- Scale = the largest part. A part may come out up to 2% larger when that saves a row.
+- Overlap keeps its saved value in older files (30 in the user's Zigzag file, 26.42 in the Saddle file). Set it to 5 for the fewest parts; gaps are closed at any Overlap.
+- Report lines: placements, uncovered (two decimals), Part scale from-to, pink parts "up to N m off the surface, at creases or folds".
+- Limit: 3000 parts, else "Surface too large for this part size: raise Scale or cover a smaller patch".
+
+### Results
+In the add-on itself, parts placed and ray tested with the real part meshes. All at Rotation 0, Overlap 5, Gap Fill 100 unless noted. Columns: placements / panel uncovered / ray test open / part scales.
+
+| Target | Source, axis, Scale | Result |
+|---|---|---|
+| 04_Zigzag_Folds | STORAGEPANEL -Y 0.45 | 454 / 0.00% / 0.000% / 0.39-0.45 |
+| 04_Zigzag_Folds, Overlap 30 | same | 652 / 0.00% / 0.000% / 0.30-0.45 |
+| 04_Zigzag_Folds, Overlap 30, Gap Fill 50 | same | 626 / 0.10% / 0.050% |
+| 04_Zigzag_Folds, Gap Fill 0 | same | 414 / 0.00% / 0.100% |
+| 07_Saddle_Hull | BUILDFLATPANEL +Y 1 | 105 / 0.00% / 0.000% / 0.97-1.01 |
+| 07_Saddle_Hull, Overlap 26.42 | same | 160 / 0.00% / 0.000% |
+| 07_Saddle_Hull | BUILDLIGHTTABLE +Y 1 | 312 / 0.00% / 0.000% |
+| 03_S_Bend_Hull | STORAGEPANEL -Y 1.02 | 96 / 0.00% / 0.000% |
+| 03_S_Bend_Hull, Rotation 90 | same | 180 / 0.00% / 0.000% |
+| 05_Serpentine_Tube | STORAGEPANEL -Y 0.58 | 447 / 0.00% / 0.000% / 0.50-0.59 |
+| 01_S_Wave_Panel | STORAGEPANEL -Y 0.45 | 336 / 0.00% / 0.000% |
+| 02_Corrugated_Tight | same | 354 / 0.00% / 0.000% |
+| 06_Bellows_Tube | same | 949 / 0.00% / 0.000% |
+| 08_Egg_Crate | same | 869 / 0.00% / 0.000% |
+| 09_Control_S_Wave_NoUV (temporary unwrap) | same | 408 / 0.00% / 0.000% |
+| hull patches s_neck / s_bownose / s_aft / s_shoulder (no UV map) | STORAGEPANEL -Y 2 | 94 / 107 / 80 / 204, all 0.00% / 0.000% |
+| downloaded Viper Mk1 (viper-mk1.zip, polySurface1720, scaled to 8.2 m), nose piece | STORAGEPANEL -Y 0.3 | 606 / 0.00% / 0.000%; at Scale 0.6: 280 / 0.00% / 0.050% |
+
+- Study comparison (harness, larger hull pieces): HoG_NeckTop 455, HoG_BowUpper 508, HoG_AftSide 715 parts, 0.00-0.02% open.
+- Last build at the user's settings: Zigzag 664 parts / 2.5% open, Saddle 144 / 0.3% open.
+
+### Overhead
+- No handler, timer or key map added. One timer removed (the Scale check).
+- Replan delay 0.25 s, or as long as the last plan took if longer (at most 1 s).
+- Replan times in the container: small hull patches 0.09-0.32 s, Saddle 0.2 s, Zigzag 0.5 s, Serpentine 0.8 s, Bellows 1.4 s.
+- Settings changes reuse the cached analysis and samples.
+
+### Weak spots and unverified
+- s_shoulder keeps 4 parts up to 0.32 m off the surface, HoG_AftSide 7 parts up to 0.75 m (surface crumpled within one cell).
+- Narrow ledges on low-poly downloads get many small, overhanging parts.
+- Round parts still need more parts than square ones.
+- The ends of overlapping parts can share a plane along an open edge and might flicker (height steps only separate outer faces). The user saw no flicker in game.
+- Outlines sit 3% of the part's smaller side above the target; the teal outlines passed the user's test.
+- The whole Viper body at Scale 0.3 is refused (too many parts).
+- Seen in real Blender and in game by the user (2026-12-22, passed).
+
+### Changed from the prototype
+- Sharp edges (35 degrees) end an island. This is new: on a downloaded Viper Mk1 piece it cut 998 parts to about 300, because smoothed normals made flat faces look curved.
+- Overlap grows parts. In the prototype, a high Overlap only made more, smaller parts.
+- The 3 mm hiding rule closed the last 0.1-0.2% at folds.
+- Vertices are welded before the temporary unwrap too.
+- The panel's uncovered figure is measured along the surface normals.
+- Mirrored target objects keep facing outward.
+
+### Unwrap crash: add-on handlers in the temporary scene (held 2026-12-22)
+Task "Fondant unwrap crash 2026-12-22", held 2026-12-22 22:01 (HELD.md clock). Work folder: Claude outputs\work_fondant_unwrap_crash_2026-12-22.
+
+- Crash (user, 2026-12-22 about 15:50 America/Chicago, cell-fit test build): Blender 5.3.1, EXCEPTION_ACCESS_VIOLATION in deg_update_eval_copy_datablock, right after clicking Preview / Unwrap on 09_Control_S_Wave_NoUV (Fondant_D2_bends_test.blend). Last info-log line: editmode_toggle, the first operator of the temporary unwrap. Same crash as 2026-12-11 (D2-4 finding 1); that fix (unwrap only from a click) removed one trigger, not the cause.
+- Cause: bpy.ops updates the active view layer before and after every operator (bpy_op_fn_call -> bpy_op_view_layer_update, Blender v5.3.1 source). That calls every add-on's depsgraph handlers with OUR temporary scene. A depsgraph_update_post handler that itself runs an operator re-enters the update.
+- Handler: Outliner Pro 0.1.1 (installed), log_selection -> centrar_outliner -> bpy.ops.outliner.show_one_level / show_active. Its own code, run headless on the user's file, segfaulted bpy 5.3.1 at the editmode_toggle call every time before the fix. It is the only depsgraph_update_post handler found in extensions\user_default that calls operators directly on this path.
+- NOT proven that it was the handler in the user's session: extensions\blender_org and scripts\addons were not read, and in the headless run the crash comes in the update before the toggle finishes, while the user's log shows the toggle finished. Screencast Keys' auto_save is on depsgraph_update_pre (the backtrace is a post handler). A save or undo push from a post handler did not crash.
+- Second problem, same cause: Base Builder Extended 18.2.48's udpates_handler takes every known curve for deleted when the scene it sees is the temporary one, and removes the parts on them from the whole file. Its rule was tested in isolation (5 of 5 parts would be removed), not the add-on itself. The installed Base Builder 7.1.8 looks only in the current scene (0 removed). Released 0.12.27 has the same unwrap, so BBE users of 0.12.27 are exposed.
+- Fix (held): fondant_uv._quiet_handlers() empties depsgraph_update_pre / _post in place while the temporary scene exists and refills them in the same order, also after an error. _temporary_unwrap wraps the old body, now _unwrap_in_scene. Overhead: no new handler, timer or key map; two list copies per unwrap (a click).
+- Tests: 2 new in zk_tests\test_fondant_cellfit_1222.py (class UnwrapHandlers; md5 4bf2491cfb208337deb71f821ee8167d); they fail on the old code. run_changed.py fondant_uv.py: 76 tests, 0 failures, 0 errors, 0 skipped.
+- Headless run of the user's next test on their file (STORAGEPANEL, -Y, Scale 0.45, Overlap 5, Gap Fill 100, target 09_Control_S_Wave_NoUV) with Outliner Pro's handler armed: 408 parts, 0.00% uncovered, 0.86 s. User retest in real Blender passed 2026-12-22 (no crash, Outliner Pro on).
+
+## Mesh selection step 1: build (held 2026-12-22) [released 0.12.28]
+
+### Held files and test build
+Task "Fondant mesh selection 2026-12-22", held 2026-12-22 18:01 America/Chicago (HELD.md clock 2026-12-23 00:01). Nothing released; version stays 0.12.27.
+
+| File | md5 | Base |
+|---|---|---|
+| fondant_area.py | c6a3783d | new file |
+| fondant_pick.py | f44e7e72 | new file |
+| fondant_preview.py | a49fbf8e | held copy 6ebd2242 |
+| fondant_surface.py | e4f61aec | held copy ddbdf725 |
+| fondant_uv.py | 1305a387 | held copy d3f6b93b |
+| __init__.py | a9ca2859 | 0.12.27 651e503f |
+
+Unchanged held: fondant.py 65e24331, fondant_mix.py 7523f421 (cell fitting), cooking_twine.py 484f3222 (Twine chain power).
+
+- Test zip: Claude outputs\test_builds\ziggys_kitchen-0.12.27-fondant-areas-test-2026-12-22.zip, 40 files, 23,952,803 bytes, md5 2794a0fff3e3a1f7a7d21c125f0506f8. It is the live add-on plus every held file, so Twine chain power and cell fitting are in it. The title bar still reads 0.12.27 public beta. It replaces the cell-fit test zip.
+- Tests: run_changed.py on the five Fondant files, 116 tests, 0 failures, 0 errors, 0 skipped (bpy 5.3.1, container).
+- New test file: zk_tests\test_fondant_areas_1222.py (40 tests, md5 9ee184a383b18759496c17becbe58b00).
+- Edited: test_fondant_cellfit_1222.py (md5 3cc11fec, panel list), test_fondant_round4_1210.py (md5 d3bf2b0b), run_changed.py (md5 45ed9c12, maps the two new modules).
+- Full run_all.py not run. __init__.py changed by one line, so the full suite is due at the release anyway.
+- Install smoke on the exact zip passed (install, pick, flip, Place Parts, remove area, handler counts unchanged, disable / enable twice). release.py dry run passes.
+- NOT seen in real Blender's viewport, NOT in game.
+
+### What was built
+1. Pick Area (view3d.zk_fondant_pick, button at the top of the Fondant panel). Runs in Object Mode on any plain mesh in view. NMS parts (ObjectID, GroupID, nms_id) and Fondant's own patches are looked through, so an area can be picked again after its parts are placed. It works on the mesh as shown (with modifiers), several objects in one go.
+   - Grow (default): a click adds everything up to sharp edges (35 degrees; [ ] or Shift+wheel changes it in 5 degree steps and regrows the last click). Toggles in the heads-up: Sharp Edges, Material. Both off = the whole loose piece.
+   - Paint: drag; [ ] or Shift+wheel changes the brush size. Same limits, plus Same Piece (default on: a stroke stays on the loose piece it began on). A stroke always stays on the object it began on. The brush does not reach round a thin edge.
+   - Ctrl+click / Ctrl+drag removes; Backspace or Ctrl+Z undoes a step; Tab switches Grow / Paint; Enter, right-click or Make Areas finishes; Esc or Cancel ends without a change.
+   - Heads-up plate at the top center (as Draw Chain): areas, faces and m2 picked, what a click does now, the keys, and the buttons.
+2. Growing goes by vertex position (two shifted grids), not by shared vertices. A Viper Mk2 hull piece has 1000 open edges as downloaded, 34 after matching. Faces wound the wrong way, sheets modeled from both sides (the back is never taken with the front) and slivers without area are handled.
+3. Each piece that doesn't touch the others (not even at a corner) becomes a patch object of its own in the collection "Fondant Areas": wire display, never rendered, named "<object> 1", "<object> 2". The original is not changed. At most 50 areas in one go.
+4. Side: parts go on the side of the surface the user was looking at when picking. The mesh's own normals are not trusted. Flip Side: a floating button (gizmo, lower right, above Order Up! and Sweep) while the preview is on, and the arrows next to Target in the panel. It works for plain targets too; choosing another plain target resets it.
+5. Saved list of areas (scene.ziggys_kitchen.fondant.areas): each keeps its part, Outward Axis, Rotation, Scale, Overlap, Gap Fill, Overhang and side. Clicking one loads them; while its patch is the Target, every change in the panel is stored with it. New areas start with the panel's current part and settings. If a Source is set, the preview starts by itself. Remove Area deletes the patch; placed parts stay. Place Parts names its collection "Fondant <area name>".
+6. Overhang (new panel setting, 0-100%, default 100 = as before): the most of a part's footprint that may hang past the target's open edge. Below 100% the cell is cut smaller first, then the part is pulled in; what no part can reach stays open and is reported (orange). Creases inside an area do not count as its edge. fondant_surface._Edge; the old MAX_OVERHANG 0.35 recut rule is unchanged.
+7. A patch keeps the original's UV map when that covers the surface (user decision 2026-12-10: laid out by the UV map). Otherwise it gets a Smart UV map of its own at once, so choosing it in the list never asks for Unwrap Target.
+8. __init__.py's reload list now names every Fondant module. Before, updating without restarting Blender kept the old fondant_uv and fondant_mix in memory (gap since 0.12.26 / 0.12.27). twine_casing and chefs_tray are still missing from that list (not touched).
+
+### Results
+- Real downloads (STORAGEPANEL -Y, picks by click at 35 degrees, checked with an independent ray test): Viper Mk1, Viper Mk2 and the yts-27 freighter, every pick 0.00% open at Overhang 100 (ray test 0.00 to 0.01%).
+- Viper Mk1, 8 areas at Scale 0.35: Overhang 100 = 679 parts, 0.00% open; Overhang 10 = 799 parts, 0.00 to 0.69% open.
+- Overhang 0 on ragged outlines: up to 3.3% open.
+- UV map: on 16 patches from downloads, a fresh Smart UV unwrap never needed more parts than the download's own texture UV map. Viper Mk1 10 to 21% fewer (e.g. 551 -> 457, 252 -> 216), freighter 0 to 7% fewer. On the user's own bends test the hand-made map wins (S Wave 336 with its map, 408 unwrapped).
+- The user's checked cell-fit results are unchanged at the default settings: Zigzag 454, Saddle 105, Serpentine 447, S Bend 96, No UV 408.
+- Picture and study scripts: Claude outputs\work_fondant_meshsel_2026-12-22\ (Fondant_pick_area_viper.png, study\).
+
+### Overhead
+- Outside picking: nothing except the Flip Side gizmo group's poll (one comparison while the preview is off).
+- While picking: one modal and two draw handlers; no timer, app handler or key map. A mouse move casts no ray.
+- Reading a 193,000-face hull takes 0.5 to 0.65 s once; later clicks about 20 ms.
+- Painting on 180,000 faces: 0.9 / 3.7 / 13.9 ms per mouse move at a 30 / 120 / 300 px brush.
+- A click with 3000 NMS parts in the scene: 6 ms.
+
+### Weak spots and unverified
+- Growing stops where faces don't share whole edges (T-junctions): click or paint the rest.
+- The freighter's hull is thousands of small raised panels, so Grow takes one panel at a time there: use Paint.
+- Area strips narrower than about 1/8 of the part are refused ("lower Scale").
+- Changing the panel always changes the area being shown, so pick or choose the next area before changing its part.
+- Not seen in real Blender's viewport (heads-up plate, highlight, brush ring, Flip Side button, list), not in game.
+
+### Open question
+For the user: should a patch compare its own UV map with a fresh Smart UV unwrap and keep the one with fewer parts?
+
+Answer (user, 2026-12-22): yes, "a picked area should try both the model's own UV map and a fresh unwrap, and keep whichever needs fewer parts." Built, see "Follow Edges and two maps: build".
+
+### User's test (2026-12-22)
+Checklist "Fondant areas test build (2026-12-22)".
+- OK: a, b, c, d, e, f, g, h, j, k (k in game).
+- i (pick the same surface again through placed parts): looked at, no OK. "Surface is often covered so it can't be picked directly."
+
+## Follow Edges and two maps: build (held 2026-12-22) [released 0.12.28]
+
+### Held files and test build
+Task "Fondant follow edges 2026-12-22", held 2026-12-22, evening (America/Chicago). Nothing released; version stays 0.12.27.
+
+| File | md5 | Base |
+|---|---|---|
+| fondant_edges.py | 66040c7c | new file |
+| fondant.py | 2d1916f5 | held copy 65e24331 |
+| fondant_surface.py | 93946660 | held copy e4f61aec |
+| fondant_mix.py | cc26973c | held copy 7523f421 |
+| fondant_uv.py | d5eb923d | held copy 1305a387 |
+| fondant_pick.py | 3f8953f8 | held copy f44e7e72 |
+| fondant_preview.py | 98108bab | held copy a49fbf8e |
+| __init__.py | dab373f0 | held copy a9ca2859 |
+
+Unchanged held: fondant_area.py c6a3783d, cooking_twine.py 484f3222.
+
+- Test zip: Claude outputs\test_builds\ziggys_kitchen-0.12.27-fondant-edges-test-2026-12-22.zip, 41 files, 23,983,371 bytes, md5 85acbede54838ef145a8241ad5bbae42. It is the live add-on plus every held file. The title bar still reads 0.12.27 public beta. It replaces the areas test zip.
+- Tests: run_changed.py on the seven Fondant files, on the files of the exact zip: 139 tests, 0 failures, 0 errors, 0 skipped (bpy 5.3.1, container, Base Builder bundle present).
+- New test file: zk_tests\test_fondant_edges_1222.py (23 tests, md5 777a63c6).
+- Edited: test_fondant_areas_1222.py (md5 b4535cd0), test_fondant_cellfit_1222.py (md5 40597de9), run_changed.py (md5 7fd3f3d6, maps fondant_edges.py).
+- Full run_all.py not run (targeted rule). It is due at the release because __init__.py changed.
+- Install smoke on the exact zip passed (install, pick, Follow Edges off/on, flip, Place Parts, save and reopen with the area list intact, handler counts unchanged, disable / enable twice). release.py dry run passes.
+- Seen in real Blender and in game by the user on 2026-12-22.
+- Work folder: Claude outputs\work_fondant_edges_2026-12-22\ (study\ has the scripts and Fondant_follow_edges.png, the before / after picture of the user's panel).
+
+### User's wishes (2026-12-22)
+- "A picked area should try both the model's own UV map and a fresh unwrap, and keep whichever needs fewer parts."
+- "I would want the tool to rotate pieces near the edge of an area to align with that edge instead of stair stepping."
+- The 2.3 degree Rotation in his screenshot was an accident.
+
+### What was built
+1. Follow Edges (new checkbox under Overhang, on by default, kept per area).
+   - The target's open edge is read as straight runs on the UV map (fondant_edges.straight_runs). An edge that wanders less than 6% of the part's smaller side is straight. Runs shorter than 30% of the part's length are left to the rows.
+   - Along every run the rows don't follow anyway, a strip one part wide is cut off the island (fondant_edges.Trimmed) and becomes a course of parts parallel to that edge. The ordinary rows fill the rest and end under it. At a corner the longer run goes through.
+   - Rows may take the direction of the two longest runs (score: fewest parts, with up to 5% in favor of rows that follow more of the edge).
+   - Parts next to an edge end on it (0.4% of the smaller side over it).
+   - Only open edges count, not creases and not UV seams. A ragged edge is covered as before.
+   - When courses would take more than 1.5x the parts (areas hardly wider than a part) the area is planned without them.
+   - plan_cells(follow=...) defaults to False; the panel passes the setting.
+2. Placed heights: courses lie over the ends of the rows (Anchor.edge, fondant_mix.step_heights).
+3. Two maps: every picked patch keeps the model's own UV map (active) and gets a second one, "Fondant unwrap" (Smart UV Project), at pick time. The preview plans from both and keeps the one with fewer parts. A map that leaves over 0.5 points more surface open loses. A tie keeps the model's own. The panel says which one was used and how many parts the other takes. Patches from the previous test build get the second map at the next click on Preview Coverage. Plain targets (not picked areas) still use their own map only.
+4. Pick Area: the highlight now shows through placed parts, fainter. Before, it was drawn but hidden behind them, so a pick on a covered surface looked like nothing had happened. The first banner line says "Looks through placed parts".
+5. The row chooser no longer counts a part up to 2% over Scale as two (it is allowed that size), which finds better rows: the user's panel at Rotation 0 went from 47 to 41 parts with Follow Edges off.
+
+Bug found and fixed while building: on mirrored UV maps and with Flip Side, "inward" from an edge ran the wrong way (test test_mirrored_maps_and_the_other_side).
+
+### Results
+Parts / area hanging past the edge. Ray test open 0.00% on all of these, except the few small patches noted.
+- User's panel, rebuilt from his screenshot (9.3 m2, part 0.80 x 0.335 m): areas test build 47 parts / 0.61 m2 at Rotation 0 (41 / 0.58 at his accidental 2.3 degrees, the same count as in his scene). New build, Follow Edges off: 41 / 0.67. On: 46 / 0.01.
+- 53 patches picked from downloaded Viper Mk1 and Mk2: 2754 parts and 3.59% of the area past the edge with it off; 2926 parts (+6%) and 1.22% with it on. A few very small patches (2 to 5 cm wide areas on the unscaled Mk2) show 0.1 to 0.5% open in the ray test.
+- The user's checked cell-fit results are unchanged with Follow Edges on: Zigzag 454, Saddle 105, Serpentine 447, S Bend 96, S Wave 336, Corrugated 354, Bellows 949, Egg Crate 869.
+- Changed: 09_Control_S_Wave_NoUV 436 (408 with it off; its unwrapped pieces have slanted edges), Zigzag at Overlap 30 656 (was 652), Saddle with BUILDLIGHTTABLE 313 (was 312).
+
+### Overhead
+- No new handler, timer or key map.
+- A replan of a picked area takes about 1.5 to 2.5 times as long as before (two maps, more row directions): 0.1 to 0.2 s for the user's panel, 0.2 to 0.7 s at about 100 parts, 1.5 to 2.5 s at 300 to 480 parts (container).
+- While picking: one extra draw pass of the highlight.
+
+### Weak spots and unverified
+- Sharp corners (under 90 degrees) still have a part reaching past the tip. Overhang below 100% trims it.
+- Round outlines are followed in straight pieces, so parts stick out a little between them.
+- On small-part layouts Follow Edges costs up to about 20% more parts.
+- New areas copy the panel's current Rotation, so an accidental value carries over.
+- Seen in real Blender and in game by the user on 2026-12-22.
+
+### User's test (2026-12-22)
+- Checklist "Fondant follow edges test build (2026-12-22)" (doc rev 462): OK on a, b, c, d, e, f, h, i (i in game), so Follow Edges, the two maps and the covered-surface picking passed. See claude/handoff_fondant_redo.md.
+- g looked at, no OK: "I can change those values but it does not get reflected in the placed parts." Not a fault in the build: placed parts are independent copies with no link to their area, and Place Parts always makes a new collection, so placing again after a change puts a second set on top of the first. The redo (step 2) has to solve it, see claude/handoff_fondant_redo.md. Built 2026-12-22, see "Redo and whole-part preview: build".
+- New wish: "switch to full object previews. The wireframe is just too confusing with complex objects." See claude/handoff_fondant_redo.md. Built 2026-12-22, see "Redo and whole-part preview: build".
+
+## Redo and whole-part preview: build (held 2026-12-22) [released 0.12.28]
+
+### Held files and test build
+Task "Fondant redo 2026-12-22", held 2026-12-22 22:40 America/Chicago. Nothing released; version stays 0.12.27.
+
+| File | md5 | Base |
+|---|---|---|
+| fondant_solid.py | f0d4c925 | new file |
+| fondant_link.py | 851c47b1 | new file |
+| fondant_spot.py | ad3d7dee | new file |
+| fondant_preview.py | 31034428 | held copy 98108bab |
+| fondant_surface.py | 4d0e3a9a | held copy 93946660 |
+| fondant_edges.py | e61da683 | held copy 66040c7c |
+| fondant_mix.py | 7b25d89c | held copy cc26973c |
+| fondant_pick.py | 5f1b3845 | held copy 3f8953f8 |
+| the_pass.py | 040c6fa2 | 0.12.27 482cbf4d |
+| __init__.py | 3ea3cdf6 | held copy dab373f0 |
+
+Unchanged held: fondant.py 2d1916f5, fondant_uv.py d5eb923d, fondant_area.py c6a3783d, cooking_twine.py 484f3222.
+
+- Test zip: Claude outputs\test_builds\ziggys_kitchen-0.12.27-fondant-redo-test-2026-12-22.zip, 44 files, 24,007,292 bytes, md5 2ca7e2bad6af15b21d51362a5485c4ac (replaced by ...22b.zip, see "Edge side"). It is the live add-on plus every held file. The title bar still reads 0.12.27 public beta. It replaces the edges test zip.
+- Tests: run_changed.py on the nine Fondant files and the_pass.py, on the files of the exact zip: 234 tests, 0 failures, 0 errors, 0 skipped (bpy 5.3.1, container, Base Builder bundle present, EGL_PLATFORM=surfaceless).
+- New test file: zk_tests\test_fondant_redo_1222.py (md5 4122f6bf).
+- Edited (they checked the old outlines): test_fondant_edges_1222.py (be39acbc), test_fondant_cellfit_1222.py (dd870d11), test_fondant_live_1209.py (fe539f1b), test_fondant_round3_1210.py (d53710a9), test_fondant_round4_1210.py (b1c7af49), test_fondant_blender.py (9b356e8b). run_changed.py (e6014f97) maps the three new modules.
+- Full run_all.py not run (targeted rule). It is due at the release because __init__.py changed. release.py dry run passes.
+- Install smoke on the exact zip passed: installed over the previous test build in one Blender session without a restart; a file from that build whose area had been placed twice (160 parts) opened, showed "Placed by an earlier version", and Update Parts left one set (108); then a changed Scale, a spot redo, save and reopen with the list intact, handler counts unchanged, disable / enable twice.
+- NOT seen in real Blender's viewport, NOT in game. Drawn for real only with a software graphics driver (Vulkan) in the container; OpenGL and the user's graphics card are untested. (As of the build. The user tested it 2026-12-23, see "User's test (2026-12-23)" below.)
+- Work folder: Claude outputs\work_fondant_redo_2026-12-22\ (new\ = the files as held; study\ = pictures Fondant_whole_part_preview.png, Fondant_redo_flow.png, Fondant_redo_spot.png and scripts in study.tgz; test_env\ = scratch, can go).
+
+### User's decisions (2026-12-22)
+- Placed parts update with a button, not by themselves: "\"Update Parts\" button plus a clear \"out of date\" sign."
+- No commit yet: "No, let's finish up first." Fondant gets finished before a release.
+
+### What was built
+1. Whole-part preview (fondant_solid.py), in place of the outlines (user's wish of 2026-12-22).
+   - The graphics card gets the part's own triangles once and draws them at every placement (instancing; places and colors in a small texture). Nothing is added to the scene, the file or an export.
+   - Shaded; neighbors get slightly different tones, so flush parts still read as single parts. Pink (stands off the surface) and orange (uncovered) are kept.
+   - The preview now shows the height steps too, exactly as placed.
+   - At most 6 million triangles per redraw; past that a coarser copy of the part is drawn ("Shown simplified, placed in full"). If a graphics card can't run the shader the panel says so.
+2. The area remembers its parts (fondant_link.py): a list on the area (name, kind, place) plus the settings used.
+   - Nothing is written on the parts, so nothing can reach an export.
+   - Parts are found again by place (same kind of part where one was put: survives renames, other collections, a base rebuilt from its save, and the whole model being moved with its patch), then by name within the area's collection (= moved by hand).
+   - Left over on the list = deleted; left over in the collection = added by hand.
+3. "Out of date" sign: in the area list (row turns red, "Out of date"), in the panel ("Out of date: Scale, Overlap", names what changed; else "47 placements, up to date"), and an amber floating button in the viewport.
+4. Update Parts: Place Parts becomes Update Parts when the area has parts, and replaces them; it never adds a second set. Works with or without the preview on. The same button floats in the lower right of the viewport, above Flip Side (it also reads Place Parts and Replace Spot).
+5. While a preview shows what would replace them, the old parts are hidden. Clear Preview, saving, errors, choosing another area and undo show them again. No file is saved with them hidden. The Pass still counts them as visible (the_pass.visible), so Order Up! leaves nothing out.
+6. Changed by hand: every update asks.
+   - Moved / added / kept before / redone as a spot: Keep or Replace. Deleted: Leave Open or Cover Again. Keep and Leave Open are the defaults. Kept parts count as cover.
+   - The choices are also in the panel while the preview is on, and the preview follows them. Recolored parts are mentioned (new parts get the Source's color).
+7. Redo Spot (fondant_spot.py, view3d.zk_fondant_spot; button in the panel once an area has parts).
+   - Click or drag over placed parts, or an open place, in the viewport (picked ones red; Ctrl removes, Backspace undoes, [ ] or Shift+wheel brush size, Enter / right-click / Preview Spot goes on, Esc cancels).
+   - Then the preview shows only the spot's new parts; the panel's settings are the spot's until Replace Spot or Cancel Spot, after which the area's own come back. Settings changed before Redo Spot count for the spot only.
+   - The area's other parts stay untouched and count as cover. A spot stays on the UV map its area was laid out by.
+8. Planner (fondant_surface.plan_cells: cover, leave, only).
+   - Only the surface the staying parts don't hide is laid out (fondant_edges.Cut), its edge followed to 1/80 of a part's smaller side.
+   - Straight open edges are followed inside a spot too, so a course that crosses the spot is continued along the edge.
+   - New parts take height steps around the ones that stay. In a redo a part may be 3.5% larger than Scale (2% otherwise), so one part fits in the place of one.
+9. Parts placed with the earlier test builds (collections "Fondant <area>", "Fondant <area>.001" ...) are taken over at the first preview or update: "Placed by an earlier version".
+
+Bug found and fixed while building: a surface cut twice (spot or kept parts, then Follow Edges strips) gave its samples to the wrong piece; 1 to 4% stayed open and up to 40% more parts were used (tests test_cover_everywhere, test_a_spot_is_closed_again).
+
+### Results
+- Spot redo on six shapes (user's panel, notch, bend, folds, saddle, flat), 1 / 4 / 12 parts, same Scale and 0.5 / 1.4: independent ray test 0.00% open (test limit 0.1%). On flat, bend and saddle 1 -> 1 or 2, 4 -> 4, 12 -> 12 parts; on slanted panels a spot takes about 15 to 30% more parts than it had.
+- Whole area again around two parts that stay: 0.00% open, part count within a few of a plan from scratch.
+- Without a redo every plan is unchanged.
+- Real parts on the bends test: PALLET on the S bend 85 parts, 4 picked, redone at half size with 15; then Scale 1.1 around those 15: 51 new parts, 0.00% open.
+
+### Overhead
+- Preview off, not picking: nothing new except the button's check while the Fondant panel is open (compares two short texts, 14 microseconds; one of the area list per redraw).
+- Preview on: two more app handlers (save_pre, save_post), gone with it. One draw call per redraw. Triangles per redraw with BUILDed parts of 4,412 triangles: 0.35 million at 80 placements, 1.4 at 312, 4.9 at 1105.
+- Finding an area's parts: 1.2 / 5.7 / 16.5 ms at 85 / 360 / 1230 parts, only when a preview is planned or at a click.
+- Replan of a redo: 0.4 / 0.7 / 1.6 s at 85 / 360 / 1230 parts (container).
+- Redo Spot: one modal, two draw handlers; mouse moves cast no ray unless the button is down.
+
+### Weak spots and unverified
+- OpenGL. (Speed on the user's graphics card: check b OK, 2026-12-23.)
+- Only saved areas (Pick Area) were linked: a plain target got a new collection at every Place Parts. Solved 2026-12-23, see "Whole meshes: build".
+- A combined group comes back from a rebuilt save as single parts, so it is not found and counts as deleted.
+- A part both renamed and moved, or moved and put in another collection, counts as deleted (and stays).
+- Larger new parts can reach over parts that were kept.
+- Anything parented to a replaced part loses its parent.
+- An update gives the parts the Source's color.
+
+### User's test (2026-12-23)
+All checks a to l of the checklist section "Fondant redo test build (2026-12-22)" are OK (b = smooth on the user's graphics card; l = in game). Check m belongs to "Edge side".
+
+## Edge side: courses by the part's long side (held 2026-12-22) [released 0.12.28]
+
+### Held files and test build
+Task "Fondant edge side 2026-12-22", held 2026-12-22 23:21 America/Chicago. It carries out the project doc claude/handoff_fondant_edge_side.md, items 1 and 2 (user, 2026-12-22: "build item 1 on top of the held Fondant files and item 2"). Nothing released; version stays 0.12.27.
+
+| File | md5 | Base |
+|---|---|---|
+| fondant_surface.py | 607ac43c | held copy 4d0e3a9a |
+| fondant_edges.py | c6c6f269 | held copy e61da683 |
+| fondant_preview.py | d28c53b2 | held copy 31034428 |
+
+Every other held file of the redo task is unchanged.
+
+- Test zip: Claude outputs\test_builds\ziggys_kitchen-0.12.27-fondant-redo-test-2026-12-22b.zip, 44 files, 24,007,810 bytes, md5 25b46c993f3eae3148c3480014aa76c0. It holds the redo and this change and replaces the zip of the same name without the b (md5 2ca7e2ba).
+- Tests: run_changed.py on the three files, on the files of the exact zip: 193 tests, 0 failures, 0 errors, 0 skipped.
+- Edited tests: test_fondant_edges_1222.py (12e0bd3e: classes LongSide, LeftOut), test_fondant_redo_1222.py (874ed98d: a redo with such a part).
+- Install smoke on the exact zip passed (over the older test build, without a restart). release.py dry run passes.
+- Not seen in real Blender, not in game at build time. The user tested it 2026-12-23, see "User's test (2026-12-23)" below.
+- Work folder: Claude outputs\work_fondant_edge_side_2026-12-22\ (new\ = the files as held, study_b.tgz = scripts, Fondant_edge_side_before_after.png = the skirt before and after, drawn with the add-on's own preview code).
+
+### Cause
+- User's report: "Follow edges only worked for part of this mesh. Why?" (Part 02 | Bow skirt, STORAGEPANEL, Outward -Y).
+- The Outward Axis alone decides which side of a part counts as its length. For STORAGEPANEL on -Y that is the short side.
+- Courses were laid with that side along the edge, so parts stood on end and took nearly twice as many. They were dropped as too costly on two of the skirt's three UV islands.
+
+### What was built
+1. Courses go by the part's long side, whichever way round the Outward Axis puts it (fondant_surface.Plate.upright / longer; _course_width, _courses, _follows; fondant_edges straight_runs, clipped_runs). When rows and courses are laid together, the rows' direction also means the long side (_choose_layout).
+   - Differs from the handoff, which recommended turning the whole plan a quarter and turning the parts back. That was tried first and gave the same skirt (373 parts, 29.0 m2), but it also changed ordinary rows on shapes the user had checked (Egg Crate 869 -> 879, Zigzag 453 -> 451, S Wave No UV with Follow Edges off 405 -> 414).
+   - The planner can already lay parts crosswise, so only the courses were changed and nothing has to be turned back.
+2. The panel's report has a line when Follow Edges was left out because courses would take over 1.5 times the parts (COSTLY): "Follow Edges left out: over 1.5x the parts", or "Follow Edges left out on 2 of 3 UV islands: over 1.5x the parts". Not red. Plan info "stepped". The wording is Claude's.
+   - It will be rare now: on about 1,250 random flat outlines with five part shapes it came up 8 times, all on areas less than about three parts across.
+
+### Results
+- Bow skirt: 411 parts and 69.8 m2 past the edge -> 373 parts and 29.0 m2 (Follow Edges off: 356 and 93.8). Courses per UV island 25, 0, 0 -> 25, 21, 19.
+- Independent ray test 0.00% open; also 0.00% with Rotation 0.2 rad (381 parts), Overlap 20% (422) and Overhang 20% (373).
+- The user's checked shapes, rerun before and after: all counts unchanged, except S Wave No UV with Follow Edges on, 433 -> 426 parts (0.18 -> 0.26 m2 past the edge). Ray test 0.00% open on all.
+- On the test file used, Fondant_D2_bends_test.blend, Zigzag gives 453 and S Wave No UV 433 also with the older edges build. The 454 and 436 in "Follow Edges and two maps: build" came from another copy of the file.
+- The same part standing or lying (0.335 x 0.80 or 0.80 x 0.335 m) now gives the same plan on six straight-edged outlines.
+- Round parts that are longer one way, Overhang 10%, and a redo of a spot or of the whole area with such a part: tested, closed.
+
+### Overhead and weak spots
+- Overhead: nothing new (same replan, no handler, timer or key map).
+- On the bow a few corners of the rows still poke past the top edge.
+- A round outline (disc) still differs by a part or so between standing and lying.
+
+### User's test (2026-12-23)
+Check m of the checklist section "Fondant redo test build (2026-12-22)" (Follow Edges on the Bow skirt) is OK.
+
+## Whole meshes: build (held 2026-12-23) [released 0.12.28]
+
+Later the same day the rename build superseded this build's test zip and its fondant_preview.py and fondant_link.py (see "Rename and names used again: build").
+
+### Held files and test build
+Task "Fondant whole meshes 2026-12-23", held 2026-12-23 08:42 America/Chicago (HELD.md clock 14:42). Nothing released; version stays 0.12.27.
+
+| File | md5 | Base |
+|---|---|---|
+| fondant_preview.py | eaece730 | held copy d28c53b2 |
+| fondant_pick.py | 60575e0c | held copy 5f1b3845 |
+| fondant_spot.py | a5c4e87f | held copy ad3d7dee |
+
+Every other held file unchanged: fondant.py 2d1916f5, fondant_area.py c6a3783d, fondant_edges.py c6c6f269, fondant_link.py 851c47b1, fondant_mix.py 7b25d89c, fondant_solid.py f0d4c925, fondant_surface.py 607ac43c, fondant_uv.py d5eb923d, the_pass.py 040c6fa2, __init__.py 3ea3cdf6, cooking_twine.py 484f3222.
+
+- Test zip: Claude outputs\test_builds\ziggys_kitchen-0.12.27-fondant-whole-test-2026-12-23.zip, 44 files, 23,988,186 bytes, md5 bd4545d0d4e5d3fcd052ed8bc72309b0. It is the live add-on plus every held file. The title bar still reads 0.12.27 public beta. It replaces the redo test zip (...22b.zip).
+- Tests: run_changed.py on the three files, on the files of the exact zip: 212 tests, 0 failures, 0 errors, 0 skipped (bpy 5.3.1, container, EGL_PLATFORM=surfaceless). Full run_all.py not run (targeted rule; due at the release). release.py dry run passes.
+- New test file: zk_tests\test_fondant_whole_1223.py (20 tests, md5 3a1aa832).
+- Edited: test_fondant_redo_1222.py (484e502a, the test "a target that is no area is placed as before" removed), test_fondant_live_1209.py (2e0c79d5), test_fondant_cellfit_1222.py (46ad095a), test_fondant_blender.py (adbadaa4) for the new collection name, run_changed.py (8e985447).
+- Install smoke on the exact zip passed: over the redo test build in one Blender session without a restart; whole mesh placed, Scale changed, Update Parts, spot redo, save and reopen, removed from the list (mesh and parts stayed), handler counts unchanged, disable / enable twice.
+- NOT seen in real Blender's viewport, NOT in game, not yet tested by the user.
+- Work folder: Claude outputs\work_fondant_whole_2026-12-23\ (new\ = the files as held, tests, smoke_whole.py, cost_whole.py).
+
+### User's request
+2026-12-23: "Why do only picked areas get the redo? I need it to work on whole selected meshes as well."
+
+### Cause
+- What was placed is remembered on the entry of the saved area list, and only Pick Area made entries. A whole mesh had none, so nothing could be found again and every Place Parts added a set.
+- Not a limit of the planner. It was listed only as a weak spot in the design notes and had not been raised with the user.
+
+### What was built
+1. A Target that is not a picked area goes on the saved list when parts are first placed on it (a preview alone does not), named after the mesh, with a mesh icon. From then on Update Parts, the "Out of date" sign, the questions about parts changed by hand, hiding while previewing and Redo Spot work as on an area. Each whole mesh keeps its own part and settings; choosing it in the list or as the Target loads them. No new button.
+2. New property `whole` on the list entry (ZK_PG_fondant_area): its patch is the user's own mesh. That mesh is never changed (no second UV map is written to it) and never deleted: the minus button only takes it off the list, with its own tooltip.
+3. Whole meshes are still planned from their own UV map only (or a temporary unwrap when they have none), as before.
+4. Pick Area still picks on a whole mesh that is on the list.
+5. Placed parts go in a collection "Fondant <mesh name>" (was "Fondant", "Fondant.001" ...).
+6. Redo Spot also works when the mesh is hidden, in a collection that is off, or deleted from the scene (the list still holds the mesh, so it also stays in the file). Bug found and fixed while building: Object.ray_cast fails on a mesh that is not in the scene; its triangles are searched instead (fondant_spot.Picking._on_surface).
+
+### Overhead
+- No new handler, timer, modal, draw handler or key map. Out of date check 8 microseconds, as before.
+- Timings in the container (sphere): 512 faces / 386 parts: replan 0.50 s, Redo Spot starts in 0.15 s; 92,400 faces / 380 parts: 3.9 s and 0.56 s; 92,400 faces / 1412 parts: 6.1 s and 1.0 s (the time goes into the mesh's face count, as for any preview of a whole mesh).
+- With a deleted mesh the first click takes about 90 ms more.
+
+### Weak spots and unverified
+- Parts placed on whole meshes with earlier builds (collections "Fondant", "Fondant.001" ...) are not linked: nothing says which mesh they belong to. Delete that set by hand once before placing again.
+- After taking a mesh off the list, placing on it again adds a second set.
+- Editing the mesh's shape is not noticed by the "Out of date" sign (the same for areas); Update Parts follows the new shape.
+- One set of parts per whole mesh: placing with another Source replaces the first.
+
+### Open question
+Does the user also want a button that puts several selected meshes on the list at once? (Not built.)
+
+## Rename and names used again: build (held 2026-12-23) [released 0.12.28]
+
+### Held files and test build
+Task "Fondant rename 2026-12-23", held 2026-12-23 09:20 America/Chicago (HELD.md clock 15:20). Nothing released; version stays 0.12.27.
+
+| File | md5 | Base |
+|---|---|---|
+| fondant_preview.py | 50b9eb71 (full 50b9eb7159caccb5dc345d7cef0623dc) | held copy eaece730 |
+| fondant_link.py | dd49954e (full dd49954e3256d55091250fb71c537f36) | held copy 851c47b1 |
+
+Every other held file unchanged: fondant.py 2d1916f5, fondant_area.py c6a3783d, fondant_edges.py c6c6f269, fondant_mix.py 7b25d89c, fondant_pick.py 60575e0c, fondant_solid.py f0d4c925, fondant_spot.py a5c4e87f, fondant_surface.py 607ac43c, fondant_uv.py d5eb923d, the_pass.py 040c6fa2, __init__.py 3ea3cdf6, cooking_twine.py 484f3222.
+
+- Test zip: Claude outputs\test_builds\ziggys_kitchen-0.12.27-fondant-rename-test-2026-12-23.zip, 44 files, md5 eb0b40c455627abbb186b2bd482ce1f5. It is everything held. It replaces the whole-mesh test zip.
+- Tests: run_changed.py on the two files, 221 tests, 0 failures, 0 errors, 0 skipped (bpy 5.3.1, container, EGL_PLATFORM=surfaceless). Full run_all.py not run (due at the release). release.py dry run passes.
+- New test file: zk_tests\test_fondant_rename_1223.py (9 tests, md5 a73b5895).
+- Edited: test_fondant_redo_1222.py (f7dc6223, one line: listed = False in the earlier-build test).
+- Install smoke on the exact zip passed (install, version 0.12.27 public beta, operators, handler counts back to the start after disable, enabled / disabled twice).
+- NOT seen in real Blender's viewport, not tested by the user.
+- Work folder: Claude outputs\work_fondant_rename_2026-12-23\ (new\ = the files as held).
+
+### User's request
+2026-12-23: "Also need a way to rename areas. The ones created from downloaded meshes can be long and not very descriptive."
+
+### What was built
+1. Double-clicking a name in the list already worked but changed only the list label and was easy to miss. Now a "Name" field sits under the list for the chosen entry (panel only, exact value).
+2. Either way, renaming an area also renames its patch object, the patch's mesh data and the collection of its parts ("Fondant <name>"). A whole mesh keeps its own name; only the list label and the collection change.
+3. An empty name goes back to the patch's name. A name another object already has is numbered by Blender (.001) and the list shows that.
+4. name on ZK_PG_fondant_area is now our own StringProperty with update=_renamed. Checked: a file saved with the whole-mesh build opens with its names intact.
+
+### Bug found and fixed
+In every held build since the redo build (never released): parts placed before areas kept a list were looked for by the collection name "Fondant <area name>". Area names are used again after an area is removed (_patch_name takes the first free number). Place parts on an area, remove the area (its parts are meant to stay), Pick Area somewhere else on the same mesh: the new area had the same name, the button said "Update Parts", and pressing it deleted the old area's parts (reproduced headless: 32 of 32 gone).
+Fix: new BoolProperty listed on the entry, set for every area picked and every whole mesh added from now on; fondant_link.earlier() returns nothing for those. Areas in older test files (listed False) are still found by name, and a rename carries that over.
+
+### Overhead
+- Nothing new runs in the background; _renamed runs only when a name is edited. No handler, timer, modal, draw handler or key map added.
+
+### Weak spots and unverified
+- Renaming while Pick Area or Redo Spot is running, tested headless (2026-12-23, throwaway probe, not kept as a test): during Redo Spot the spot still replaces 1 part and the count stays 32; during Pick Area the new area is made and both entries keep their names. Not seen in real Blender.
+
+## Released in 0.12.28
+Released 2026-12-23 10:24 America/Chicago (release_history.md). The user's tests of the whole meshes and rename test build, checks a to k, passed (2026-12-23). Statements above that a build is held or not tested are as of that build.
+
+## Optimize step: findings and decisions (2026-12-23) [parked]
+Parked with mirroring (user, 2026-12-23): "For now, let's put mirror and optimize on hold and get what we have working so it can be released." Order when picked up again: Optimize, then mirroring.
+
+### User's wish
+2026-12-23: before mirroring, an optimize step, "Something like the reverse of the Chopping Board tool" (many small parts to fewer large ones).
+
+### Finding
+In the held planner Scale is the LARGEST part; parts get smaller only where the surface bends or ends. So raising Scale already merges. Test on a made-up hull section (10 m flat, quarter bend of 2 m radius, 6 m flat, 12 m long; part 1 x 0.75 m, Overlap 5%), 0 uncovered in every run:
+
+| Scale | Parts | Farthest off the surface at the bend |
+|---|---|---|
+| 1 | 351 (286 flat, 65 at the bend) | 4.2 cm |
+| 1.5 | 152 | 4.6 cm |
+| 2 | 90 | 6.4 cm |
+| 3 | 45 (29 flat, 16 bend) | 6.5 cm |
+| 4 | 34 | 12.2 cm |
+
+The allowed stand-off grows with the part (STANDOFF is a share of its smaller side), so bends get coarser too.
+
+### Proposal (not built, not decided)
+- A second Scale for flat areas (big parts on flats, Scale on bends): about 94 parts at 4.2 cm for that hull (estimate: 29 + 65, not run).
+- Inside the planner, not a merge after placing: Update Parts would see merged parts as deleted by hand.
+- Bigger parts also enlarge trim and texture (same concern as the Chopping Board's plain-parts list).
+
+### Later
+- Reuse Fondant's code in the Chopping Board (user, 2026-12-23: "I would like to reuse the code we develop for Fondant in Chopping Board at a later date."). broom.py merge_blocks already groups full cells into k x k blocks and could be reused for hand-placed panels.

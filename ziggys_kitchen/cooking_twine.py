@@ -17,7 +17,9 @@ Rules for the cable types (user, 2026-12-02): a teleport socket takes ONE cable 
 cables are never subdivided or segmented. Base teleporters have no length limit, so Teleport Chain is an OPTION (user,
 2026-12-02, on 0.12.16), off by default: when it is on, a teleport cable may not be longer than Max Length and the
 Teleport Chain button puts a two-teleporter node in where a cable would get longer (each node's two teleporters are
-wired to each other with a power cable when Node Power, the lightning bolt beside the Teleport Chain button, is on). Power, ByteBeat and pipe cables can be drawn in segments of a chosen
+wired to each other with a power cable when Node Power, the lightning bolt beside the Teleport Chain button, is on;
+since 2026-12-20 Node Power also runs a power cable alongside every teleport cable of the chain, socket to socket, so
+it follows the Staggered / Zig-Zag pattern). Power, ByteBeat and pipe cables can be drawn in segments of a chosen
 length (Segments).
 
 Click Order and Free Draw (user, 2026-12-02, round 4): a click picks the socket NEAREST the click on the screen, so the
@@ -224,9 +226,10 @@ class ZK_PG_cooking_twine(bpy.types.PropertyGroup):
     tele_pattern: EnumProperty(name="Pattern", items=TELE_PATTERNS, default='STAGGERED',
                                description="How aligned nodes are turned, one after the other")
     tele_power: BoolProperty(name="Node Power", default=False,
-                             description="Teleport Chain: also wire a power cable between the two teleporters of each "
-                                         "node. Leave off on corvettes: that cable makes the teleporters lose ship "
-                                         "power")
+                             description="Teleport Chain: also wire the chain for power: a power cable between the two "
+                                         "teleporters of each node, and one alongside every teleport cable, from "
+                                         "node to node in the chain's pattern. Leave off on corvettes: these cables "
+                                         "make the teleporters lose ship power")
     roll_angle: FloatProperty(name="Roll (deg)", min=-180.0, max=180.0, step=1500, precision=1,
                               get=_roll_get, set=_roll_set,
                               description="How far Roll Pipe turns, in degrees (negative turns the other way). Until "
@@ -1533,12 +1536,32 @@ def file_node(scene, objects):
 def build_chain(context, s, doc, template, start, pa, end, pb, nodes, casing=(), cased=None):
     """Make the planned nodes (copies of `template`) and the cables from `start`'s socket pa to `end`'s socket pb, and
     the planned casing pieces (twine_casing.Piece; a node's parented to its empty), added to `cased`. Returns
-    (teleport cables, power sockets, power links made)."""
+    (teleport cables, power sockets, power cables made).
+    Node Power (s.tele_power): a power cable between a node's two terminals, and (user, 2026-12-20) one alongside
+    every teleport cable of the chain, from the power socket of the teleporter it leaves to that of the one it
+    reaches, so the power run follows the Staggered / Zig-Zag pattern. A start or end device without a power
+    socket only loses its own power cable."""
     empties = []
-    power = device_sockets(doc, template, 'POWER') if s.tele_power else []   # Node Power: a cable between a node's terminals
+    power = device_sockets(doc, template, 'POWER') if s.tele_power else []   # Node Power
     tele = device_sockets(doc, template, 'TELEPORT')[0][0]
     cur, cur_p, links = start, pa, 0
     made = []
+    psock, copies = {}, set()                              # copies: names of the node teleporters made here
+
+    def power_of(dev):
+        """The device's power socket (the first), or None."""
+        if dev.name not in psock:
+            got = power if dev.name in copies else device_sockets(doc, dev, 'POWER')
+            psock[dev.name] = got[0][0] if got else None
+        return psock[dev.name]
+
+    def wire(a, b):
+        """Node Power: a power cable from a's power socket to b's, alongside the teleport cable."""
+        nonlocal links
+        qa, qb = power_of(a), power_of(b)
+        if qa is not None and qb is not None:
+            links += len(make_cables(context, 'POWER', s.binding, a, qa, b, qb)[0])
+
     for i, (ma, mb, _q, _x, *turn) in enumerate(nodes, 1):
         na = copy_teleporter(template, "%s_NODE%d_A" % (start.name, i), ma)
         nb = copy_teleporter(template, "%s_NODE%d_B" % (start.name, i), mb)
@@ -1546,11 +1569,15 @@ def build_chain(context, s, doc, template, start, pa, end, pb, nodes, casing=(),
                        turn=turn[0] if turn else None)
         file_node(context.scene, (e, na, nb))
         empties.append(e)
+        copies.update((na.name, nb.name))
         made += make_cables(context, 'TELEPORT', s.binding, cur, cur_p, na, tele)[0]
         if power:
+            wire(cur, na)                                  # alongside the teleport cable into the node
             links += len(make_cables(context, 'POWER', s.binding, na, power[0][0], nb, power[0][0])[0])
         cur, cur_p = nb, tele
     made += make_cables(context, 'TELEPORT', s.binding, cur, cur_p, end, pb)[0]
+    if power and nodes:
+        wire(cur, end)                                     # alongside the last teleport cable
     if casing:
         got = twine_casing.make_pieces(casing, empties)
         if cased is not None:
@@ -1565,7 +1592,7 @@ def chain_report(s, made, nodes, power, links, cased=None):
         note = ", %d casing part%s" % (len(cased), "" if len(cased) == 1 else "s") + note
     return "Teleport chain: %d cable%s, %d node%s (longest cable %.1f m)%s" % (
         cables, "" if cables == 1 else "s", len(nodes), "" if len(nodes) == 1 else "s", longest,
-        "" if not nodes or not s.tele_power else ", %d power link%s" % (links, "" if links == 1 else "s") if power
+        "" if not nodes or not s.tele_power else ", %d power cable%s" % (links, "" if links == 1 else "s") if power
         else ", no power socket to wire the nodes") + note
 
 

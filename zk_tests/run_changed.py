@@ -65,6 +65,13 @@ MODULE_TESTS = {
     "fondant.py": ["test_fondant_*"],
     "fondant_surface.py": ["test_fondant_*"],
     "fondant_preview.py": ["test_fondant_*"],
+    "fondant_mix.py": ["test_fondant_*"],   # step_heights (cell fitting: test_fondant_cellfit_1222)
+    "fondant_area.py": ["test_fondant_*"],   # mesh selection (2026-12-22): test_fondant_areas_1222
+    "fondant_pick.py": ["test_fondant_*"],
+    "fondant_edges.py": ["test_fondant_*"],   # Follow Edges (2026-12-22): test_fondant_edges_1222
+    "fondant_solid.py": ["test_fondant_*"],   # whole-part preview (2026-12-22): test_fondant_redo_1222
+    "fondant_link.py": ["test_fondant_*"],
+    "fondant_spot.py": ["test_fondant_*"],   # redo on whole meshes (2026-12-23): test_fondant_whole_1223
     "fondant_uv.py": ["test_fondant_*"],   # D2-2 (2026-12-10); test_fondant_uv_1211 (D2-3 fixes) matches too
 }
 for _p in ("sous_chefs_assets.blend", "sous_chefs_figures.npz", "sous_chefs_heads.npz",

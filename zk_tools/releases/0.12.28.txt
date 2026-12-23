@@ -1,0 +1,95 @@
+Ziggy's Kitchen 0.12.28 released 2026-12-23 16:24 (was 0.12.27)
+zip: ziggys_kitchen-0.12.28.zip (24,008,819 bytes, 44 files)
+add-on backup: Claude outputs/_release_backups/ziggys_kitchen-0.12.27-before-0.12.28.zip
+held files moved to: Claude outputs/_to_delete/released_0.12.28
+
+held entries:
+  cooking_twine.py 484f3222 — Node Power: power cables alongside every teleport cable of the chain (Staggered / Zig-Zag pattern), plus each node's own link (Twine chain power 2026-12-20)
+  fondant.py ac1dc851 — Anchor gets a size (share of the full part) (Fondant phase C 2026-12-22)
+  fondant_uv.py e7e4a2d1 — plan_mesh takes a planner; candidate limit as an argument (Fondant phase C 2026-12-22)
+  fondant_preview.py e3e801d8 — Auto Turn, Mixed Sizes options and report lines; height steps at Place Parts (Fondant phase C 2026-12-22)
+  fondant_mix.py a0b079f1 — NEW: Auto Turn, Mixed Sizes 100/75/50%, height steps for overlapping parts (Fondant phase C 2026-12-22)
+  fondant.py 65e24331 — Data classes only (the old grid solver is gone); an Anchor is the center of a part's outer face, with its size (Fondant cell-fit 2026-12-22)
+  fondant_uv.py baa18238 — Mesh analysis and unwrap only: welds split vertices, ends islands at sharp edges, splits folded islands, mirrored targets, unusable UV maps (Fondant cell-fit 2026-12-22)
+  fondant_surface.py ddbdf725 — NEW PLANNER, cell fitting: one part per cell, outer faces flush, own uniform scale, full coverage by default (replaces plan_panel) (Fondant cell-fit 2026-12-22)
+  fondant_mix.py 7523f421 — Only step_heights is left (Auto Turn and Mixed Sizes dropped, never released) (Fondant cell-fit 2026-12-22)
+  fondant_preview.py 6ebd2242 — Panel for the cell planner: Rotation, Scale, Overlap, Gap Fill 100% default; new report; old settings hidden (Fondant cell-fit 2026-12-22)
+  fondant_uv.py d3f6b93b — Temporary unwrap: every add-on's depsgraph handlers set aside while it runs (crash with Outliner Pro) (Fondant unwrap crash 2026-12-22)
+  fondant_area.py c6a3783d — NEW: which faces belong together (grow, brush, pieces, sides), by vertex position; numpy only (Fondant mesh selection 2026-12-22)
+  fondant_pick.py f44e7e72 — NEW: Pick Area in the viewport (grow, paint, limits), patch objects, heads-up plate (Fondant mesh selection 2026-12-22)
+  fondant_preview.py a49fbf8e — Saved list of areas with their own part and settings, Flip Side (floating button and panel), Overhang (Fondant mesh selection 2026-12-22)
+  fondant_surface.py e4f61aec — Overhang: limit on how much of a part hangs past the target's open edge (100% = as before) (Fondant mesh selection 2026-12-22)
+  fondant_uv.py 1305a387 — Unwrap split so a patch without a UV map gets one of its own (Fondant mesh selection 2026-12-22)
+  __init__.py a9ca2859 — Reload list names every Fondant module (an update without a restart kept old ones) (Fondant mesh selection 2026-12-22)
+  fondant_edges.py 66040c7c — NEW: straight runs of the target's open edge, and the strips cut off along them; numpy only (Fondant follow edges 2026-12-22)
+  fondant.py 2d1916f5 — Anchor.edge: one of a course along the open edge (Fondant follow edges 2026-12-22)
+  fondant_surface.py 93946660 — Follow Edges: a course of parts along every straight open edge the rows would step along; parts next to an edge end on it (Fondant follow edges 2026-12-22)
+  fondant_mix.py cc26973c — Height steps: courses along an edge lie over the ends of the rows (Fondant follow edges 2026-12-22)
+  fondant_uv.py d5eb923d — A patch's second UV map (fresh unwrap); caches keep two maps (Fondant follow edges 2026-12-22)
+  fondant_pick.py 3f8953f8 — Highlight shows through placed parts; every patch gets a fresh unwrap beside the model's own map (Fondant follow edges 2026-12-22)
+  fondant_preview.py 98108bab — Follow Edges setting; plans from both maps and keeps the one with fewer parts (Fondant follow edges 2026-12-22)
+  __init__.py dab373f0 — Reload list names fondant_edges (Fondant follow edges 2026-12-22)
+  fondant_solid.py f0d4c925 — NEW: whole, shaded parts in the viewport (instanced on the graphics card, nothing in the scene) (Fondant redo 2026-12-22)
+  fondant_link.py 851c47b1 — NEW: which placed parts belong to an area; moved / added / deleted by hand; hiding while previewing (Fondant redo 2026-12-22)
+  fondant_spot.py ad3d7dee — NEW: Redo Spot, picking placed parts and open places in the viewport (Fondant redo 2026-12-22)
+  fondant_preview.py 31034428 — Whole-part preview; Update Parts, out of date sign, questions about parts changed by hand, floating button (Fondant redo 2026-12-22)
+  fondant_surface.py 4d0e3a9a — Plans around parts that stay: cover, leave, only (a spot) (Fondant redo 2026-12-22)
+  fondant_edges.py e61da683 — Cut: the surface that still needs parts, as islands; courses there too (Fondant redo 2026-12-22)
+  fondant_mix.py 7b25d89c — Height steps over and between parts already placed (Fondant redo 2026-12-22)
+  fondant_pick.py 5f1b3845 — Heads-up drawing shared with Redo Spot (Fondant redo 2026-12-22)
+  the_pass.py 040c6fa2 — Parts hidden by a Fondant preview still count as visible (Fondant redo 2026-12-22)
+  __init__.py 3ea3cdf6 — Reload list names the three new Fondant modules (Fondant redo 2026-12-22)
+  fondant_surface.py 607ac43c — Follow Edges: the part's long side along the edge, also when the Outward Axis makes that the width; reports where it was left out (Fondant edge side 2026-12-22)
+  fondant_edges.py c6c6f269 — Runs and clipped runs judged by the part's long side (Fondant edge side 2026-12-22)
+  fondant_preview.py d28c53b2 — Panel line when Follow Edges was left out (over 1.5x the parts) (Fondant edge side 2026-12-22)
+  fondant_preview.py eaece730 — Redo on whole meshes: a plain Target goes on the saved list at its first Place Parts; removing it keeps the mesh (Fondant whole meshes 2026-12-23)
+  fondant_pick.py 60575e0c — A whole mesh on the list can still be picked on (Fondant whole meshes 2026-12-23)
+  fondant_spot.py a5c4e87f — Redo Spot also when the mesh was deleted from the scene or its collection is off (Fondant whole meshes 2026-12-23)
+  fondant_link.py dd49954e — Parts are looked for by name only for areas picked before areas kept a list: a name used again no longer takes over (and deletes) a removed area's parts (Fondant rename 2026-12-23)
+  fondant_preview.py 50b9eb71 — Name field under the list; renaming an area renames its patch and the collection of its parts too, never the user's own mesh (Fondant rename 2026-12-23)
+
+md5s:
+  __init__.py 3ea3cdf626c8614b4e23d18c007f21b3
+  balance_scale.py 630b68fc4ff2fa2ddf89bcbc78d275b1
+  blender_manifest.toml 4b650cb651e2e34a1b9cff24b5a320e9
+  broom.py e45e356aec9da7d810783dd62af9454d
+  cable_rig.py bb155767f4d0107dba805a55edeb0852
+  chefs_tray.py 6f680b70b2ddb2d587b5300a035a9aac
+  chopping_board.py e0ad9c15ec1ca0bfbdb85e388476f808
+  cleaver.py 869dd3f3b46c653e5dd04c0fa8f9b4bb
+  collision_catalog.json 8816427067cab3f67a83e624f3f0076f
+  cooking_twine.py 484f3222e88fa18f5c429011ddccda33
+  core.py 878e3b58942e4a549945a88820eb4064
+  dpad.py e78e05dcfcead6a2fc9222db3867aa69
+  fondant.py 2d1916f553f0c1b62a4eed5383c868ac
+  fondant_area.py c6a3783d859ec9934e04a69f1eba65b7
+  fondant_edges.py c6c6f269cdba711188093c32d144df61
+  fondant_link.py dd49954e3256d55091250fb71c537f36
+  fondant_mix.py 7b25d89c9aaef6c60e9decc206c9e9ad
+  fondant_pick.py 60575e0ce914c2709b5bc2210038d97e
+  fondant_preview.py 50b9eb7159caccb5dc345d7cef0623dc
+  fondant_solid.py f0d4c925bb0f6d44765f3b279d6182d1
+  fondant_spot.py a5c4e87fe896efdfe6b0761e5e59c996
+  fondant_surface.py 607ac43c1edf61aa07bb48cde8bd6a4d
+  fondant_uv.py d5eb923d05ed5d72a6c38e56ba95594d
+  forward.py 5fc9283e9f8e974cd05a15f3d194b416
+  hangar_profiles_v2.json 822bb6c2a03f8a8511615c36bd2199a3
+  kitchen_window.py f930a28787ba9f021b4854362dbbff1d
+  known_issues.json c663ec0b7f499bf84899d3e464b2e435
+  mesh_curves.py 19bbc51b46d697c0a1d4da1babc2b9a0
+  mm_texmatch.py 38396002f70b9e29a0f6202715cec531
+  mm_threemf.py 8ff291120563eeeef5300fdfde1a9ab0
+  model_monkey.py ccaff79e43875ef43797825e772d6677
+  parts_table.json bf4283a16e77cdd2a9e1879a048a9214
+  sieve.py d6833773cc40ab901fdbaf64809a9700
+  sous_chefs.py 89333b6a4add6a42c4824de1abeff091
+  sous_chefs_assets.blend 6cd8e0a4df7f5268d659cd7843abea75
+  sous_chefs_figures.npz eb61e5fc67e8ea53212805cf408f2e3f
+  sous_chefs_heads.npz ecf7c5c4a497c4d1678d2e03dc09629e
+  sous_chefs_picker.npz 4113988232d843352f2b927c4e11a368
+  sous_chefs_pilot_extras.npz 1e03e032bf4ad2782adf2f6547e6dd43
+  sous_chefs_textures.pack 072c9db96c6d9797767dbaf915b11b66
+  the_pass.py 040c6fa2bf80d27ec3f04bf9aed1ec9f
+  twine_casing.py dfeaf6b31fa2b7674089f61453a80012
+  twine_sockets.json 26a818ceee771f49051c1b5e13eea308
+  z_referee.py c54a230e4105fa01562726a6eb11f7ec

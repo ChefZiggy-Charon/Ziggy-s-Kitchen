@@ -1,5 +1,5 @@
 """Fondant round 3 (user test of the 2026-12-10 test zip): outline level of detail instead
-of boxes, orange gap faces, end on panel collapse, Arrangement (Grid / Rows / Free),
+of boxes, orange gap faces, end on panel collapse,
 button order, Fondant spelling. bpy, background; ZK_ADDON = the add-on folder."""
 
 import os
@@ -15,9 +15,9 @@ import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
 import ziggys_kitchen as zk  # noqa: E402
-from ziggys_kitchen import core, fondant_surface  # noqa: E402
+from ziggys_kitchen import core  # noqa: E402
 from ziggys_kitchen import fondant_preview as tool  # noqa: E402
-from test_fondant_live_1209 import _disc, _panel  # noqa: E402
+from test_fondant_live_1209 import _disc, _panel, _tapered  # noqa: E402
 
 
 class FondantRound3(unittest.TestCase):
@@ -52,37 +52,29 @@ class FondantRound3(unittest.TestCase):
         bpy.ops.mesh.primitive_grid_add(x_subdivisions=20, y_subdivisions=20, size=10)
         s.target, s.source = bpy.context.object, self._lamp()
         p = self.preview()
-        per_part = len(p.lines) // 2 // len(p.anchors)
         self.assertGreater(len(p.anchors), 60)
-        self.assertLessEqual(per_part, tool.PART_EDGES)
-        self.assertGreater(per_part, tool.PART_EDGES // 2, "few parts: the finest level that fits")
-        # many parts: detail drops with the count, never to a box, within the budget
-        s.scale = 0.35
-        tool.flush()
+        self.assertFalse(p.parts.simplified)       # the part itself, all of it
+        mesh = s.source.data
+        mesh.calc_loop_triangles()
+        self.assertEqual(p.parts.shape.triangles, len(mesh.loop_triangles))
+        # many more parts than a redraw can take: a coarser copy, never a box, within the budget
+        from ziggys_kitchen import fondant_solid
+        saved, fondant_solid.MOST_TRIANGLES = fondant_solid.MOST_TRIANGLES, 500_000
+        try:
+            s.scale = 0.35
+            tool.flush()
+        finally:
+            fondant_solid.MOST_TRIANGLES = saved
         q = tool._preview
-        many = len(q.lines) // 2 // len(q.anchors)
-        self.assertGreater(len(q.anchors), tool.WIRE_POINTS // (2 * tool.PART_EDGES))
-        self.assertTrue(q.simplified)
-        self.assertLess(many, per_part)
-        lamp_levels = tool._wire_levels  # levels exist from coarse to the part's own edges
-        self.assertGreater(many, 12, "outlines must stay part-shaped, not 12-edge boxes")
-        self.assertLessEqual(len(q.lines), tool.WIRE_POINTS)
-
-    def test_cluster_levels_are_low_poly_copies(self):
-        local = np.random.default_rng(1).random((500, 3))
-        edges = np.array([(i, i + 1) for i in range(499)])
-        levels = tool._wire_levels(local, edges)
-        counts = [count for count, _ in levels]
-        self.assertEqual(counts, sorted(counts))
-        self.assertEqual(counts[-1], 499, "finest level is the part itself")
-        for count, points in levels:
-            self.assertEqual(len(points), 2 * count)
-            self.assertTrue((points.min(axis=0) >= -1e-6).all() and (points.max(axis=0) <= 1 + 1e-6).all())
+        self.assertTrue(q.parts.simplified)
+        self.assertIn("Shown simplified, placed in full", [text for text, _alert in tool.report_lines(q)])
+        self.assertGreater(q.parts.shape.triangles, 100, "part-shaped, not a 12-triangle box")
+        self.assertLessEqual(q.parts.shape.triangles * len(q.anchors), 500_000)
 
     def test_gaps_are_faces_in_their_cells(self):
         s = self.settings
-        s.target, s.source = _panel(), _disc()
-        s.arrangement = "GRID"     # D2-2 whole-count rule: Rows / Free now close the disc gaps
+        s.target, s.source = _tapered(), _disc()
+        s.fill = 0                 # (100% closes every gap)
         p = self.preview()
         self.assertGreater(len(p.gaps), 0)
         self.assertEqual(len(p.gaps) % 6, 0)
@@ -103,35 +95,6 @@ class FondantRound3(unittest.TestCase):
         self.assertIsNone(tool._preview)
         self.assertIsNone(tool._handle)
 
-    def test_arrangements(self):
-        corners = [(0, 0, 0), (6, 0, 0), (6, 4.3, 0), (0, 4.3, 0)]
-        tris = [(0, 1, 2), (0, 2, 3)]
-        size = (1.15, 0.85)
-        grid = fondant_surface.plan_panel(corners, tris, *size, arrangement="GRID")
-        rows = fondant_surface.plan_panel(corners, tris, *size, arrangement="ROWS")
-        free = fondant_surface.plan_panel(corners, tris, *size, arrangement="FREE")
-        grid_rows = {round(a.position[1], 4) for a in grid.anchors}
-        self.assertTrue({round(a.position[1], 4) for a in rows.anchors} <= grid_rows,
-                        "Rows keeps every part on a grid row")
-        xs = sorted({round(a.position[0], 4) for a in grid.anchors})
-        ys = sorted(grid_rows)
-        self.assertEqual(len(grid.anchors), len(xs) * len(ys), "Grid is a full lattice")
-        for layout in (grid, rows, free):
-            self.assertIsNotNone(layout.tangent)
-            self.assertEqual(len(layout.cell), 2)
-        with self.assertRaises(ValueError):
-            fondant_surface.plan_panel(corners, tris, *size, arrangement="DIAGONAL")
-        self.assertEqual(self.settings.arrangement, "ROWS")
-
-    def test_arrangement_setting_replans(self):
-        s = self.settings
-        s.target, s.source = _panel(), _disc()
-        self.preview()
-        plans = tool._stats["plans"]
-        s.arrangement = "GRID"
-        tool.flush()
-        self.assertEqual(tool._stats["plans"], plans + 1)
-
     def test_spelling_and_button_order(self):
         self.assertEqual(tool.TITLE, "Fondant")
         src = Path(tool.__file__).read_text()
@@ -139,7 +102,8 @@ class FondantRound3(unittest.TestCase):
         self.assertLess(draw.index("ZK_OT_fondant_clear"), draw.index("ZK_OT_fondant_commit"),
                         "Place Parts is the last button")
         old = "Fond" + "ont"   # the old misspelling (split so a search-and-replace can't flip it)
-        for module in ("fondant.py", "fondant_surface.py", "fondant_preview.py", "core.py", "__init__.py"):
+        for module in ("fondant.py", "fondant_surface.py", "fondant_uv.py", "fondant_mix.py", "fondant_preview.py",
+                       "core.py", "__init__.py"):
             text = (Path(tool.__file__).parent / module).read_text()
             self.assertNotIn(old.lower(), text.lower(), module)
 

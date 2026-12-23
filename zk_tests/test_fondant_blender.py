@@ -38,9 +38,9 @@ def run():
     area = next(area for area in bpy.context.screen.areas if area.type == 'VIEW_3D')
     with bpy.context.temp_override(area=area):
         assert bpy.ops.zk.fondant_preview() == {'FINISHED'}
-        assert tool._preview.anchors and len(tool._preview.lines)
+        assert tool._preview.anchors and tool._preview.parts.count == len(tool._preview.anchors)
         assert bpy.ops.zk.fondant_clear() == {'FINISHED'}
-        assert tool._preview is None and "Fondant" not in bpy.data.collections
+        assert tool._preview is None and "Fondant Panel" not in bpy.data.collections
         assert bpy.ops.zk.fondant_preview() == {'FINISHED'}
         # Live since the 0.12.25 feedback round: a change replans (after a pause), never clears.
         settings.overlap = 0
@@ -53,13 +53,14 @@ def run():
         tool.flush()
         assert bpy.ops.zk.fondant_commit() == {'FINISHED'}
         assert tool._preview is None
-        parts = list(bpy.data.collections["Fondant"].objects)
+        parts = list(bpy.data.collections["Fondant Panel"].objects)
         assert len(parts) == 6
         for copy in parts:
             assert copy["ObjectID"] == source["ObjectID"] and "curve_parent" not in copy
             assert copy.data != source.data and not copy.hide_select
             assert (copy.matrix_world.to_3x3() @ Vector((0, 0, -1))).z > 0.99
-            assert abs(min((copy.matrix_world @ vertex.co).z for vertex in copy.data.vertices)) < 1e-6
+            # cell fitting (2026-12-22): the outer face is flush, the body lies behind the surface
+            assert 0 < max((copy.matrix_world @ vertex.co).z for vertex in copy.data.vertices) < 0.012
         parts[0].location.z += 1
         assert parts[1].location.z != parts[0].location.z
 
@@ -75,8 +76,11 @@ def run():
         assert tool._preview.part_count == 12
         assert bpy.ops.ed.undo_push(message="Before Fondant groups") == {'FINISHED'}
         assert bpy.ops.zk.fondant_commit() == {'FINISHED'}
-        groups = list(bpy.data.collections["Fondant.001"].objects)
-        assert len(groups) == 6
+        # A whole mesh is on the saved list too (2026-12-23): the second time replaces the first,
+        # but not the part moved by hand above.
+        here = list(bpy.data.collections["Fondant Panel"].objects)
+        groups = [obj for obj in here if "GroupID" in obj]
+        assert (len(groups), len(here)) == (6, 7)
         assert len({group["GroupID"] for group in groups}) == 6
         assert all(group["GroupID"] != source["GroupID"] for group in groups)
 
@@ -86,8 +90,9 @@ def run():
         assert source["curve_parent"] == "Old controller"
         assert bpy.ops.ed.undo_push(message="After Fondant groups") == {'FINISHED'}
         assert bpy.ops.ed.undo() == {'FINISHED'}
-        assert "Fondant.001" not in bpy.data.collections
-        assert "Fondant" in bpy.data.collections
+        assert "Fondant Panel.001" not in bpy.data.collections
+        back = bpy.data.collections["Fondant Panel"].objects
+        assert len(back) == 6 and all("ObjectID" in obj for obj in back)
 
     zk.unregister()
 
